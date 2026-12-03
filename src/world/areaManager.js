@@ -61,6 +61,7 @@ export function createAreaManager({
   player,
   followCamera,
   loadingScreen,
+  village = null,
   getSystems = () => ({})
 }) {
   let currentAreaId = 'village';
@@ -97,7 +98,7 @@ export function createAreaManager({
 
     let instance;
     if (areaId === 'village') {
-      instance = createVillage();
+      instance = village ?? createVillage();
     } else if (areaId === 'forest') {
       const { inventorySystem, questSystem } = getSystems();
       instance = createForest(timeSystem, questSystem, inventorySystem);

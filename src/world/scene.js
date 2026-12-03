@@ -46,11 +46,15 @@ export function createScene(timeSystem) {
         dayNightCycle.update(playerPos, weatherEffects.getCurrentModifiers());
         if (currentAreaId === 'village') {
           nightEffects.update(dt, timeSystem, false);
-        } else if (areaManager) {
-          areaManager.update(dt, timeSystem.isNight());
+        } else {
+          nightEffects.firefliesGroup.visible = false;
+          if (areaManager) {
+            areaManager.update(dt, timeSystem.isNight());
+          }
         }
       } else {
         dayNightCycle.setIndoor(true);
+        nightEffects.firefliesGroup.visible = false;
       }
     },
   };

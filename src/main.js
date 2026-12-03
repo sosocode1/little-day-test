@@ -65,6 +65,7 @@ const areaManager = createAreaManager({
   player,
   followCamera,
   loadingScreen,
+  village: world.village,
   getSystems: () => ({ inventorySystem, questSystem, lighthousePuzzleSystem })
 });
 
@@ -202,7 +203,7 @@ renderer.setAnimationLoop((time) => {
   timeUI.update();
 
   // 밤 22:00 미스터리 이벤트 갱신 (시간 체크, 푸른빛 오라 및 반딧불이 애니메이션)
-  moonflowerEvent.update(dt, spaceManager.isIndoor());
+  moonflowerEvent.update(dt, spaceManager.getCurrentSpace() !== 'village');
 
   // I 키 입력 시 아이템 보관함 토글 (대화창 등 다른 상호작용 모달 오픈 중에는 무시)
   if (input.consumeInventoryToggle()) {
