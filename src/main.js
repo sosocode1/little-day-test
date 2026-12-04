@@ -20,7 +20,8 @@ import { createSpaceManager } from './systems/spaceManager.js';
 import { createLoadingScreen } from './ui/loadingScreen.js';
 import { createAreaManager } from './world/areaManager.js';
 import { createWorldMapUI } from './ui/worldMapUI.js';
-import { createSaveSystem } from './systems/saveSystem.js';
+import { createSaveSystem, loadSavedData } from './systems/saveSystem.js';
+import { showCharacterSelect } from './ui/characterSelectUI.js';
 import { createLighthousePuzzleSystem } from './systems/lighthousePuzzle.js';
 import { createClueUI } from './ui/clueUI.js';
 import { createLighthousePuzzleUI } from './ui/lighthousePuzzleUI.js';
@@ -42,8 +43,29 @@ const world = createScene(timeSystem);
 const { scene, spawn, npcs, weatherSystem } = world;
 onResize(renderer, camera);
 
+// 캐릭터 성별 결정 (URL ?char= 우선 > 기존 저장 데이터 > 첫 방문 선택 화면)
+const urlChar = new URLSearchParams(location.search).get('char');
+const existingSave = loadSavedData();
+let charType = 'female';
+let isFirstVisitSelect = false;
+
+if (urlChar === 'male' || urlChar === 'female') {
+  charType = urlChar;
+} else if (existingSave) {
+  charType = existingSave.player?.charType === 'male' ? 'male' : 'female';
+} else {
+  isFirstVisitSelect = true;
+  scene.add(world.village.group);
+  camera.position.set(0, 4.5, 19);
+  camera.lookAt(0, 1.2, 4);
+  renderer.setAnimationLoop(() => {
+    renderer.render(scene, camera);
+  });
+  charType = await showCharacterSelect();
+  renderer.setAnimationLoop(null);
+}
+
 // 캐릭터 생성
-const charType = new URLSearchParams(location.search).get('char') === 'male' ? 'male' : 'female';
 const player = createPlayer(charType, spawn);
 scene.add(player);
 
@@ -112,6 +134,7 @@ const timeUI = createTimeUI(timeSystem, moonflowerEvent, weatherSystem);
 // 통합 세이브 시스템 초기화 및 바인딩
 const saveSystem = createSaveSystem({
   player,
+  charType,
   areaManager,
   questSystem,
   inventorySystem,
@@ -130,6 +153,9 @@ setInterval(() => saveSystem.save(), 25000);
 
 // 세이브 데이터 복원 (외형, 장착, 퀘스트, 등대 퍼즐, 위치/지역)
 saveSystem.restore().then(() => {
+  if (isFirstVisitSelect) {
+    saveSystem.save(true);
+  }
   if (flowerManager && questSystem && typeof flowerManager.syncCollected === 'function') {
     flowerManager.syncCollected(questSystem.getCollectedFlowerIds());
   }

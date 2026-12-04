@@ -7,8 +7,24 @@
 const SAVE_KEY = 'littleday_save_data';
 const CURRENT_VERSION = 1;
 
+export function loadSavedData() {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      return parsed;
+    }
+  } catch (e) {
+    console.warn('[SaveSystem] Corrupted save data, falling back to defaults:', e);
+  }
+  return null;
+}
+
 export function createSaveSystem({
   player,
+  charType = 'female',
   areaManager,
   questSystem,
   inventorySystem,
@@ -18,6 +34,7 @@ export function createSaveSystem({
   weatherSystem = null,
   lighthousePuzzleSystem = null
 }) {
+  const normalizedCharType = charType === 'male' ? 'male' : 'female';
   let saveTimer = null;
 
   // 기존 개별 localStorage 키 마이그레이션 헬퍼
@@ -125,6 +142,7 @@ export function createSaveSystem({
       version: CURRENT_VERSION,
       timestamp: Date.now(),
       player: {
+        charType: normalizedCharType,
         areaId: currentAreaId,
         position: playerPos,
         rotationY: playerRotY
