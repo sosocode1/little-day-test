@@ -388,3 +388,228 @@ export function createFaceTextureSet(options = {}) {
     },
   };
 }
+
+// ---------- 시안 3 점 눈 전용 CanvasTexture 얼굴 렌더러 (여자 캐릭터용) ----------
+const DOT_EYE_DEFAULT = 0x2b1a16;
+
+function drawDotEye(ctx, x, y, side, { eyeColor, eyeStyle, expression, closed, lashes }) {
+  ctx.save();
+  ctx.lineCap = 'round';
+
+  if (closed || expression === 'sleepy') {
+    ctx.strokeStyle = '#2b1a16';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(x - 12, y);
+    ctx.quadraticCurveTo(x, y + 7, x + 12, y);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
+  if (expression === 'happy') {
+    ctx.strokeStyle = '#2b1a16';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(x - 12, y + 3);
+    ctx.quadraticCurveTo(x, y - 9, x + 12, y + 3);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
+  let rx = 13;
+  let ry = 16;
+  let tilt = 0;
+  if (eyeStyle === 'upturned') {
+    tilt = side * -0.10;
+  }
+  if (expression === 'surprised') {
+    rx = 15;
+    ry = 18;
+  }
+
+  const gazeX = expression === 'thinking' ? 3.5 : 0;
+  const gazeY = expression === 'thinking' ? -2.0 : 0;
+
+  ctx.translate(x, y);
+  ctx.rotate(tilt);
+
+  const isDefaultColor = (eyeColor & 0xffffff) === DOT_EYE_DEFAULT;
+  if (isDefaultColor) {
+    // 디자인 원본 단색 점 눈 (#2b1a16)
+    ctx.fillStyle = '#2b1a16';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // 화장대 눈동자 컬러 선택 시: 점 눈 실루엣은 유지하되 색감이 또렷하게 보이도록 렌더링
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.clip();
+
+    const grad = ctx.createLinearGradient(0, -ry, 0, ry);
+    grad.addColorStop(0, mixRgb(eyeColor, 0x1a0e0a, 0.38));
+    grad.addColorStop(0.45, toHex(eyeColor));
+    grad.addColorStop(1, mixRgb(eyeColor, 0xffffff, 0.28));
+    ctx.fillStyle = grad;
+    ctx.fillRect(-rx - 2, -ry - 2, rx * 2 + 4, ry * 2 + 4);
+
+    // 점 눈 특유의 깊은 중앙 동공
+    ctx.fillStyle = 'rgba(24, 14, 10, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(gazeX * 0.5, gazeY * 0.5 - 1, rx * 0.42, ry * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 또렷한 점 눈 외곽선
+    ctx.strokeStyle = '#2b1a16';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 기본 하이라이트 (원본: x - 4, y - 6, r = 4)
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(-4 + gazeX * 0.6, -6 + gazeY * 0.6, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (expression === 'excited' || eyeStyle === 'dewy') {
+    ctx.beginPath();
+    ctx.arc(4.2, 5.2, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (lashes) {
+    ctx.strokeStyle = '#2b1a16';
+    ctx.lineWidth = 3.6;
+    ctx.beginPath();
+    ctx.moveTo(side * 9, -8);
+    ctx.lineTo(side * 18, -14);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function drawDotMouth(ctx, expression) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#c4605e';
+
+  if (expression === 'happy') {
+    ctx.beginPath();
+    ctx.moveTo(496, 340);
+    ctx.quadraticCurveTo(512, 338, 528, 340);
+    ctx.quadraticCurveTo(525, 358, 512, 358);
+    ctx.quadraticCurveTo(499, 358, 496, 340);
+    ctx.closePath();
+    ctx.fillStyle = '#df7977';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(512, 352, 7.5, 4.2, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#f6aba7';
+    ctx.fill();
+  } else if (expression === 'excited') {
+    ctx.beginPath();
+    ctx.ellipse(512, 346, 10, 11, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#df7977';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(512, 350, 6, 4, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#f6aba7';
+    ctx.fill();
+  } else if (expression === 'surprised') {
+    ctx.beginPath();
+    ctx.ellipse(512, 345, 7, 9, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#d97674';
+    ctx.fill();
+  } else if (expression === 'thinking') {
+    ctx.lineWidth = 4.6;
+    ctx.beginPath();
+    ctx.moveTo(504, 346);
+    ctx.quadraticCurveTo(512, 342, 520, 345);
+    ctx.stroke();
+  } else if (expression === 'sleepy') {
+    ctx.lineWidth = 4.4;
+    ctx.beginPath();
+    ctx.moveTo(503, 344);
+    ctx.quadraticCurveTo(512, 350, 521, 344);
+    ctx.stroke();
+  } else {
+    // 디자인 원본 미소 (498, 342 -> 512, 355 -> 526, 342)
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(498, 342);
+    ctx.quadraticCurveTo(512, 355, 526, 342);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function renderDotFaceCanvas(options, closed = false) {
+  const {
+    skin = 0xffe3d3,
+    eyeColor = DOT_EYE_DEFAULT,
+    eyeStyle = 'round',
+    expression = 'smile',
+    lashes = true,
+  } = options;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = TEX_W;
+  canvas.height = TEX_H;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = toHex(skin);
+  ctx.fillRect(0, 0, TEX_W, TEX_H);
+
+  for (const s of [-1, 1]) {
+    // 디자인 원본 넓은 볼터치 (512 ± 108, y = 322)
+    ctx.save();
+    ctx.translate(512 + s * 108, 322);
+    ctx.scale(1.25, 1);
+    const b = ctx.createRadialGradient(0, 0, 2, 0, 0, 40);
+    b.addColorStop(0, 'rgba(255,112,118,0.62)');
+    b.addColorStop(0.6, 'rgba(255,128,130,0.3)');
+    b.addColorStop(1, 'rgba(255,140,140,0)');
+    ctx.fillStyle = b;
+    ctx.beginPath();
+    ctx.arc(0, 0, 40, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    drawDotEye(ctx, 512 + s * 66, 291, s, {
+      eyeColor,
+      eyeStyle,
+      expression,
+      closed,
+      lashes,
+    });
+  }
+
+  drawDotMouth(ctx, expression);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+export function createDotFaceTextureSet(options = {}) {
+  const open = renderDotFaceCanvas(options, false);
+  const closed = renderDotFaceCanvas(options, true);
+  return {
+    open,
+    closed,
+    dispose() {
+      open.dispose();
+      closed.dispose();
+    },
+  };
+}

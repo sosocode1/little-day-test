@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createFaceTextureSet } from './faceTexture.js';
+import { createFemaleChibi } from './femaleChibi.js';
 import { buildClayHair, buildKnitBeret } from './hairBuilder.js';
 import {
   getCableKnitTextures,
@@ -1076,6 +1077,10 @@ function buildLeg(side, preset) {
 }
 
 export function createCharacter(type = 'female') {
+  if (type !== 'male') {
+    return createFemaleChibi('garden');
+  }
+
   const basePreset = CHARACTER_PRESETS[type] ?? CHARACTER_PRESETS.female;
   const preset = { ...basePreset };
 

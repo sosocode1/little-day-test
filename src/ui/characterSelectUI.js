@@ -248,7 +248,7 @@ export function showCharacterSelect() {
             <span class="char-option-check">✓</span>
             <span class="char-option-avatar" aria-hidden="true">👧</span>
             <span class="char-option-name">여자 캐릭터</span>
-            <span class="char-option-sub">크림 니트 가디건 · 베레모</span>
+            <span class="char-option-sub">민트 가디건 · 큰 분홍 리본</span>
           </button>
 
           <button type="button" class="char-option-btn" data-char="male" aria-pressed="false">
