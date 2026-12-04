@@ -41,6 +41,7 @@ export function createSaveSystem({
   function migrateLegacyData() {
     const legacy = {
       unlockedAreas: ['village', 'forest'],
+      visitedAreas: ['village'],
       moonflowerDone: false,
       collectibles: {},
       guideSeen: false
@@ -59,11 +60,16 @@ export function createSaveSystem({
         legacy.guideSeen = true;
       }
 
-      // 3. 지역 해금 상태
+      // 3. 지역 해금 및 방문 상태
       for (const areaId of ['village', 'forest', 'moonlight_island', 'old_mansion']) {
         if (localStorage.getItem(`littleday_area_unlocked_${areaId}`) === '1') {
           if (!legacy.unlockedAreas.includes(areaId)) {
             legacy.unlockedAreas.push(areaId);
+          }
+        }
+        if (localStorage.getItem(`littleday_area_visited_${areaId}`) === '1') {
+          if (!legacy.visitedAreas.includes(areaId)) {
+            legacy.visitedAreas.push(areaId);
           }
         }
       }
@@ -127,6 +133,10 @@ export function createSaveSystem({
       ? areaManager.getUnlockedAreas()
       : legacy.unlockedAreas;
 
+    const visitedAreas = areaManager && typeof areaManager.getVisitedAreas === 'function'
+      ? areaManager.getVisitedAreas()
+      : legacy.visitedAreas;
+
     const moonflowerDone = moonflowerEvent && typeof moonflowerEvent.isCompleted === 'function'
       ? moonflowerEvent.isCompleted()
       : legacy.moonflowerDone;
@@ -162,6 +172,7 @@ export function createSaveSystem({
       quest: questData,
       world: {
         unlockedAreas,
+        visitedAreas,
         moonflowerDone,
         collectibles: legacy.collectibles
       },
@@ -212,6 +223,11 @@ export function createSaveSystem({
       if (Array.isArray(data.world?.unlockedAreas)) {
         for (const id of data.world.unlockedAreas) {
           localStorage.setItem(`littleday_area_unlocked_${id}`, '1');
+        }
+      }
+      if (Array.isArray(data.world?.visitedAreas)) {
+        for (const id of data.world.visitedAreas) {
+          localStorage.setItem(`littleday_area_visited_${id}`, '1');
         }
       }
       return true;
@@ -289,9 +305,12 @@ export function createSaveSystem({
         lighthousePuzzleSystem.restore(data.lighthousePuzzle);
       }
 
-      // 4. 지역 해금 상태 복원
+      // 4. 지역 해금 및 방문 상태 복원
       if (data.world?.unlockedAreas && areaManager && typeof areaManager.restoreUnlockedAreas === 'function') {
         areaManager.restoreUnlockedAreas(data.world.unlockedAreas);
+      }
+      if (data.world?.visitedAreas && areaManager && typeof areaManager.restoreVisitedAreas === 'function') {
+        areaManager.restoreVisitedAreas(data.world.visitedAreas);
       }
 
       // 5. 달빛 꽃 이벤트 완료 상태 복원

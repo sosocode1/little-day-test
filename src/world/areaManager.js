@@ -5,6 +5,7 @@
 // - 잠금/해금 상태 관리 및 영구 저장
 
 import * as THREE from 'three';
+import { ItemType } from '../data/items.js';
 import { createVillage, BOUNDARY_RADIUS as VILLAGE_BOUNDARY } from './village.js';
 import { createForest } from './forest.js';
 import { createMoonlightIsland } from './moonlightIsland.js';
@@ -90,6 +91,70 @@ export function createAreaManager({
     } catch (e) {}
   }
 
+  // 지역 방문 기록 확인 및 저장
+  const visitedAreas = new Set(['village']);
+  try {
+    if (typeof localStorage !== 'undefined') {
+      for (const id of Object.keys(AREA_CONFIGS)) {
+        if (localStorage.getItem(`littleday_area_visited_${id}`) === '1') {
+          visitedAreas.add(id);
+        }
+      }
+    }
+  } catch (e) {}
+
+  function hasVisited(areaId) {
+    if (visitedAreas.has(areaId)) return true;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem(`littleday_area_visited_${areaId}`) === '1') {
+          visitedAreas.add(areaId);
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function markVisited(areaId) {
+    if (!AREA_CONFIGS[areaId]) return;
+    visitedAreas.add(areaId);
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(`littleday_area_visited_${areaId}`, '1');
+      }
+    } catch (e) {}
+  }
+
+  // 현재 인벤토리에 보유 중인 수집품 고유 종류 수 계산
+  function getCollectibleKindCount() {
+    const { inventorySystem } = getSystems();
+    if (!inventorySystem || typeof inventorySystem.getAcquiredItems !== 'function') {
+      return 0;
+    }
+    const items = inventorySystem.getAcquiredItems(ItemType.COLLECTIBLE);
+    const uniqueIds = new Set();
+    for (const item of items) {
+      if (item && item.id && (item.quantity ?? 1) > 0) {
+        uniqueIds.add(item.id);
+      }
+    }
+    return uniqueIds.size;
+  }
+
+  // 지역별 해금 조건 충족 여부 판정
+  function canUnlock(areaId) {
+    if (!AREA_CONFIGS[areaId]) return false;
+    if (isUnlocked(areaId)) return true;
+    if (areaId === 'moonlight_island') {
+      return hasVisited('forest') || getCollectibleKindCount() >= 1;
+    }
+    if (areaId === 'old_mansion') {
+      return hasVisited('moonlight_island') || getCollectibleKindCount() >= 2;
+    }
+    return false;
+  }
+
   // 지역 인스턴스 팩토리
   function getOrCreateArea(areaId) {
     if (areaInstances.has(areaId)) {
@@ -156,8 +221,29 @@ export function createAreaManager({
     isUnlocked(areaId) {
       return isUnlocked(areaId);
     },
+    canUnlock(areaId) {
+      return canUnlock(areaId);
+    },
     unlockArea(areaId) {
       setUnlocked(areaId, true);
+    },
+    hasVisited(areaId) {
+      return hasVisited(areaId);
+    },
+    getVisitedAreas() {
+      const list = [];
+      for (const id of Object.keys(AREA_CONFIGS)) {
+        if (hasVisited(id)) list.push(id);
+      }
+      return list;
+    },
+    restoreVisitedAreas(areas) {
+      if (!Array.isArray(areas)) return;
+      for (const id of areas) {
+        if (AREA_CONFIGS[id]) {
+          markVisited(id);
+        }
+      }
     },
     getUnlockedAreas() {
       const list = [];
@@ -249,6 +335,9 @@ export function createAreaManager({
         }
 
         currentAreaId = targetAreaId;
+        if (AREA_CONFIGS[targetAreaId]) {
+          markVisited(targetAreaId);
+        }
 
         // 4. 플레이어 위치 및 카메라 스냅
         const spawn = customSpawnPos || newArea.spawnPos || newArea.spawn || new THREE.Vector3(0, 0, 0);

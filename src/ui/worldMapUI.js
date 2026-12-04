@@ -357,6 +357,7 @@ export function createWorldMapUI(areaManager, questSystem, inventorySystem) {
     for (const [id, area] of Object.entries(AREA_CONFIGS)) {
       const isCurrent = currentId === id;
       const isUnlocked = areaManager.isUnlocked(id);
+      const canUnlock = !isUnlocked && typeof areaManager.canUnlock === 'function' ? areaManager.canUnlock(id) : false;
 
       html += `
         <div class="area-card ${isCurrent ? 'current' : ''} ${!isUnlocked ? 'locked' : ''}">
@@ -387,10 +388,12 @@ export function createWorldMapUI(areaManager, questSystem, inventorySystem) {
                 ? `<button class="area-travel-btn disabled" disabled>🚩 머무는 중</button>`
                 : isUnlocked
                   ? `<button class="area-travel-btn" data-travel="${id}">🚀 지금 이동하기</button>`
-                  : `
+                  : canUnlock
+                    ? `
                     <button class="area-travel-btn disabled" disabled>🔒 지역 잠김</button>
                     <button class="area-unlock-btn" data-unlock="${id}">🔓 해금하기</button>
                   `
+                    : `<button class="area-travel-btn disabled" disabled>🔒 지역 잠김</button>`
             }
           </div>
         </div>
@@ -412,6 +415,10 @@ export function createWorldMapUI(areaManager, questSystem, inventorySystem) {
     gridContainer.querySelectorAll('[data-unlock]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const unlockId = btn.getAttribute('data-unlock');
+        if (typeof areaManager.canUnlock === 'function' && !areaManager.canUnlock(unlockId)) {
+          renderCards();
+          return;
+        }
         areaManager.unlockArea(unlockId);
         if (questSystem?.ui?.showToast) {
           const cfg = AREA_CONFIGS[unlockId];
