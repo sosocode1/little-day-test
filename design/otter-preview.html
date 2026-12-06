@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>LITTLE DAY 수달 주민 시안</title>
+<style>body{margin:0;overflow:hidden;background:#fff0cf;font-family:"Pretendard","Malgun Gothic",sans-serif;color:#5a3848}
+#ui{position:fixed;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap}
+button{border:2px solid #ffd6e2;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;color:#5a3848;cursor:pointer}
+button.on{background:#ff8fab;border-color:#ff8fab;color:#fff}</style></head>
+<body><div id="ui"></div>
+<script type="module">
+// 사용법: npm run dev 후 http://localhost:5173/design/otter-preview.html
+// ?mode=lineup → 플레이어와 수달 3종 나란히 / ?v=A|B|C&a=각도 → 한 마리씩
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { buildOtterGuard, buildOtterSailor, buildOtterRaincoat, animateOtter } from './chibiOtter.js';
+import { createFemaleChibi } from '../src/character/femaleChibi.js';
+
+const q = new URLSearchParams(location.search);
+const BUILD = { A: buildOtterGuard, B: buildOtterSailor, C: buildOtterRaincoat };
+const LABEL = { A: 'A 부두 경비원', B: 'B 꼬마 선원', C: 'C 우비 탐험가' };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xfff0cf);
+scene.add(new THREE.HemisphereLight(0xfffaf4, 0xead8c8, 1.9));
+const rim = new THREE.DirectionalLight(0xffc7da, 1.1); rim.position.set(3, 2, -2); scene.add(rim);
+const sun = new THREE.DirectionalLight(0xfff5e8, 1.15); sun.position.set(2, 4, 4); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(8, 48), new THREE.MeshStandardMaterial({ color: 0xf6e2bd, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 50);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enablePan = false;
+const otters = [];
+let holder = new THREE.Group(); scene.add(holder);
+
+function show(mode, v, angle = 0) {
+  scene.remove(holder); holder = new THREE.Group(); scene.add(holder); otters.length = 0;
+  if (mode === 'lineup') {
+    const p = createFemaleChibi('garden'); p.root.position.x = -1.65; holder.add(p.root);
+    ['A', 'B', 'C'].forEach((k, i) => { const o = BUILD[k](); o.root.position.x = -0.55 + i * 1.1; holder.add(o.root); otters.push(o); });
+    camera.position.set(0, 1.05, 7.2); controls.target.set(0, 0.75, 0);
+  } else {
+    const o = BUILD[v](); o.root.rotation.y = angle; holder.add(o.root); otters.push(o);
+    camera.position.set(0, 1.15, 4.2); controls.target.set(0, 0.8, 0);
+  }
+  controls.update();
+}
+const ui = document.getElementById('ui');
+for (const [label, fn] of [['나란히 보기', () => show('lineup')], ...Object.keys(BUILD).map((k) => [LABEL[k], () => show('one', k)])]) {
+  const b = document.createElement('button'); b.textContent = label; b.onclick = fn; ui.appendChild(b);
+}
+if (q.has('noui')) ui.style.display = 'none';
+show(q.get('mode') || 'one', q.get('v') || 'A', +(q.get('a') || 0));
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+renderer.setAnimationLoop((t) => { for (const o of otters) animateOtter(o, q.has('noui') ? 1 : t / 1000); renderer.render(scene, camera); window.done = true; });
+</script></body></html>
