@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LITTLE DAY 인트로 3D 연출 시안</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #fdf3f7; font-family: "Pretendard", "Malgun Gothic", sans-serif; }
+      #app { position: fixed; inset: 0; }
+      #fade { position: fixed; inset: 0; background: #fffaf6; opacity: 1; pointer-events: none; z-index: 50; }
+      .ctl {
+        position: fixed; top: 16px; right: 16px; z-index: 60;
+        border: 2px solid #ffd6e2; background: rgba(255, 253, 250, 0.92); color: #9e4866;
+        border-radius: 999px; padding: 8px 16px; font: 700 14px inherit; cursor: pointer;
+        box-shadow: 0 4px 12px rgba(130, 82, 102, 0.22);
+      }
+      #replay { right: auto; left: 16px; }
+      #time { position: fixed; left: 12px; bottom: 10px; z-index: 60; color: #b07a90; font: 600 12px monospace; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="fade"></div>
+    <button id="skip" class="ctl" type="button">건너뛰기 ⏭</button>
+    <button id="replay" class="ctl" type="button" hidden>처음부터 다시 보기 ↺</button>
+    <div id="time" hidden></div>
+    <script type="module" src="./introScene.js"></script>
+  </body>
+</html>
