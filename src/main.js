@@ -45,16 +45,26 @@ const world = createScene(timeSystem);
 const { scene, spawn, npcs, weatherSystem } = world;
 onResize(renderer, camera);
 
-// 캐릭터 성별 결정 (URL ?char= 우선 > 기존 저장 데이터 > 첫 방문 선택 화면)
+// 캐릭터 선택 화면 사용 여부 (나중에 다시 켜려면 true로 바꾸면 됩니다)
+const ENABLE_CHARACTER_SELECT = false;
+
+// 캐릭터 성별 결정 (URL ?char= 우선 > 기존 저장 데이터 > 첫 방문)
 const urlChar = new URLSearchParams(location.search).get('char');
 const existingSave = loadSavedData();
 let charType = 'female';
 let isFirstVisitSelect = false;
+let migratedFromMaleSave = false;
 
 if (urlChar === 'male' || urlChar === 'female') {
   charType = urlChar;
 } else if (existingSave) {
-  charType = existingSave.player?.charType === 'male' ? 'male' : 'female';
+  if (ENABLE_CHARACTER_SELECT) {
+    charType = existingSave.player?.charType === 'male' ? 'male' : 'female';
+  } else {
+    // 캐릭터 선택을 끈 동안에는 기존 남자 저장 데이터도 여자 캐릭터로 통일 (진행 기록은 유지)
+    charType = 'female';
+    migratedFromMaleSave = existingSave.player?.charType === 'male';
+  }
 } else {
   isFirstVisitSelect = true;
   scene.add(world.village.group);
@@ -63,8 +73,12 @@ if (urlChar === 'male' || urlChar === 'female') {
   const renderVillageBackground = () => {
     renderer.render(scene, camera);
   };
-  renderer.setAnimationLoop(renderVillageBackground);
-  charType = await showCharacterSelect();
+  if (ENABLE_CHARACTER_SELECT) {
+    renderer.setAnimationLoop(renderVillageBackground);
+    charType = await showCharacterSelect();
+  } else {
+    charType = 'female';
+  }
   // 오프닝 3D 인트로 (주인공의 작은 방 → 저녁 창밖에서 봉투가 날아와 책상에 안착)
   const introResult = await playOpeningIntro({ renderer, charType });
   // 인트로가 끝난 뒤 마을 배경을 다시 띄우고, 건너뛰지 않았을 때만 초대장 컷신으로 이어짐
@@ -163,8 +177,10 @@ vanityUI.onChange(() => saveSystem.save());
 setInterval(() => saveSystem.save(), 25000);
 
 // 세이브 데이터 복원 (외형, 장착, 퀘스트, 등대 퍼즐, 위치/지역)
-saveSystem.restore().then(() => {
-  if (isFirstVisitSelect) {
+// 기존 남자 저장에서 여자 캐릭터로 전환된 경우에는 외형만 여자 기본값으로 두고 나머지 기록을 복원합니다.
+const restorePayload = migratedFromMaleSave ? { ...existingSave, appearance: null } : null;
+saveSystem.restore(restorePayload).then(() => {
+  if (isFirstVisitSelect || migratedFromMaleSave) {
     saveSystem.save(true);
   }
   if (flowerManager && questSystem && typeof flowerManager.syncCollected === 'function') {
