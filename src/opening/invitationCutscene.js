@@ -31,7 +31,7 @@ export function hasSeenInvitation() {
   }
 }
 
-function markInvitationSeen() {
+export function markInvitationSeen() {
   try {
     localStorage.setItem(INVITATION_SEEN_KEY, '1');
   } catch (e) {

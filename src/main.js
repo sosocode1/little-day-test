@@ -22,6 +22,7 @@ import { createAreaManager } from './world/areaManager.js';
 import { createWorldMapUI } from './ui/worldMapUI.js';
 import { createSaveSystem, loadSavedData } from './systems/saveSystem.js';
 import { showCharacterSelect } from './ui/characterSelectUI.js';
+import { playOpeningIntro } from './opening/openingIntro.js';
 import { playInvitationCutscene } from './opening/invitationCutscene.js';
 import { createLighthousePuzzleSystem } from './systems/lighthousePuzzle.js';
 import { createClueUI } from './ui/clueUI.js';
@@ -59,12 +60,19 @@ if (urlChar === 'male' || urlChar === 'female') {
   scene.add(world.village.group);
   camera.position.set(0, 4.5, 19);
   camera.lookAt(0, 1.2, 4);
-  renderer.setAnimationLoop(() => {
+  const renderVillageBackground = () => {
     renderer.render(scene, camera);
-  });
+  };
+  renderer.setAnimationLoop(renderVillageBackground);
   charType = await showCharacterSelect();
-  // 오프닝 1단계: 신비한 초대장 컷신 (처음 한 번만, 끝날 때까지 기다린 뒤 마을 입장)
-  await playInvitationCutscene();
+  // 오프닝 3D 인트로 (주인공의 작은 방 → 저녁 창밖에서 봉투가 날아와 책상에 안착)
+  const introResult = await playOpeningIntro({ renderer, charType });
+  // 인트로가 끝난 뒤 마을 배경을 다시 띄우고, 건너뛰지 않았을 때만 초대장 컷신으로 이어짐
+  renderer.setAnimationLoop(renderVillageBackground);
+  if (!introResult.skipped) {
+    // 오프닝 1단계: 신비한 초대장 컷신 (처음 한 번만, 끝날 때까지 기다린 뒤 마을 입장)
+    await playInvitationCutscene();
+  }
   renderer.setAnimationLoop(null);
 }
 
