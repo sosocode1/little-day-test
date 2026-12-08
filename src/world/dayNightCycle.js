@@ -325,14 +325,29 @@ export function createDayNightCycle(scene, timeSystem) {
   const sunGroup = new THREE.Group();
   const sunMat = new THREE.MeshBasicMaterial({ color: 0xfff0a8, fog: false });
   const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(1.8, 18, 14), sunMat);
-  const sunHaloMat = new THREE.MeshBasicMaterial({
-    color: 0xffe28a,
+  const sunHaloInnerMat = new THREE.MeshBasicMaterial({
+    color: 0xffe9a0,
     transparent: true,
-    opacity: 0.48,
+    opacity: 0.5,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
     side: THREE.DoubleSide,
     fog: false
   });
-  const sunHalo = new THREE.Mesh(new THREE.RingGeometry(2.1, 3.4, 24), sunHaloMat);
+  const sunHaloOuterMat = new THREE.MeshBasicMaterial({
+    color: 0xffe9a0,
+    transparent: true,
+    opacity: 0.2,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false
+  });
+  const sunHalo = new THREE.Group();
+  sunHalo.add(
+    new THREE.Mesh(new THREE.RingGeometry(1.75, 2.6, 32), sunHaloInnerMat),
+    new THREE.Mesh(new THREE.RingGeometry(2.6, 3.9, 32), sunHaloOuterMat)
+  );
   sunGroup.add(sunMesh, sunHalo);
   skyGroup.add(sunGroup);
 
@@ -360,6 +375,7 @@ export function createDayNightCycle(scene, timeSystem) {
   const currentSkyHorizon = new THREE.Color();
   const currentGlowColor = new THREE.Color();
   const currentGlowDir = new THREE.Vector3();
+  const sunGlowDirTmp = new THREE.Vector3();
   const currentFogColor = new THREE.Color();
   const currentHemiSky = new THREE.Color();
   const currentHemiGround = new THREE.Color();
@@ -549,10 +565,14 @@ export function createDayNightCycle(scene, timeSystem) {
       const sunZ = Math.sin(sunAngle) * 8.0 - 10.0;
 
       sunGroup.position.set(sunX, sunY, sunZ);
+      sunGlowDirTmp.set(sunX, sunY, sunZ).normalize();
+      const followSun = smoothstep(-4.0, 6.0, sunY);
+      skyUniforms.uSunDir.value.copy(currentGlowDir).lerp(sunGlowDirTmp, followSun).normalize();
       sunHalo.lookAt(playerPos.x, playerPos.y, playerPos.z);
       const glowFactor = weatherMod ? weatherMod.sunGlowStrength : 1.0;
       sunGroup.visible = sunY > -4.0 && glowFactor > 0.05;
-      sunHaloMat.opacity = 0.48 * glowFactor;
+      sunHaloInnerMat.opacity = 0.5 * glowFactor;
+      sunHaloOuterMat.opacity = 0.2 * glowFactor;
 
       // 달은 태양 반대편 (위상차 180도) — 밤 방향광 궤도는 유지하고 기존 작은 달 메시만 숨김(고리 달 표시)
       const moonX = -sunX;
