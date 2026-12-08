@@ -74,6 +74,73 @@ export function clampToBox(pos, radius, box) {
   pos.z = Math.max(box.minZ + radius, Math.min(box.maxZ - radius, pos.z));
 }
 
+// 섬(원형) + 남쪽 부두(사각 통로) 경계 안에 있는지 판정한다.
+export function isInsideBoundary(x, z, radius, boundary) {
+  if (boundary == null) return true;
+  if (typeof boundary === 'number') {
+    return Math.hypot(x, z) <= boundary - radius;
+  }
+  if (boundary.type === 'island_with_dock') {
+    const cx = boundary.cx || 0;
+    const cz = boundary.cz || 0;
+    const r = boundary.radius - radius;
+    if (Math.hypot(x - cx, z - cz) <= r) return true;
+    const d = boundary.dock;
+    if (
+      d &&
+      x >= d.minX + radius &&
+      x <= d.maxX - radius &&
+      z >= d.minZ &&
+      z <= d.maxZ - radius
+    ) {
+      return true;
+    }
+    return false;
+  }
+  if (boundary.minX !== undefined) {
+    return (
+      x >= boundary.minX + radius &&
+      x <= boundary.maxX - radius &&
+      z >= boundary.minZ + radius &&
+      z <= boundary.maxZ - radius
+    );
+  }
+  return true;
+}
+
+// 섬(원형) + 부두(직사각 통로) 합집합 밖으로 나가지 못하게 부드럽게 제한한다.
+export function clampToIslandWithDock(pos, radius, boundary) {
+  if (isInsideBoundary(pos.x, pos.z, radius, boundary)) return;
+
+  const cx = boundary.cx || 0;
+  const cz = boundary.cz || 0;
+  const r = Math.max(0.1, boundary.radius - radius);
+
+  // 1) 원형 섬 경계 위의 가장 가까운 점
+  const dx = pos.x - cx;
+  const dz = pos.z - cz;
+  const dist = Math.hypot(dx, dz) || 0.0001;
+  const circX = cx + (dx / dist) * r;
+  const circZ = cz + (dz / dist) * r;
+  const dCircSq = (pos.x - circX) ** 2 + (pos.z - circZ) ** 2;
+
+  // 2) 부두 통로 위의 가장 가까운 점
+  const d = boundary.dock;
+  if (d) {
+    const dockX = Math.max(d.minX + radius, Math.min(d.maxX - radius, pos.x));
+    const dockZ = Math.max(d.minZ, Math.min(d.maxZ - radius, pos.z));
+    const dDockSq = (pos.x - dockX) ** 2 + (pos.z - dockZ) ** 2;
+    if (dDockSq < dCircSq) {
+      pos.x = dockX;
+      pos.z = dockZ;
+      return;
+    }
+  }
+
+  pos.x = circX;
+  pos.z = circZ;
+}
+
 // 카메라 등 점이 콜라이더 안(또는 margin 이내)에 있는지
 export function isBlocked(x, z, margin, colliders) {
   const p = { x, z };

@@ -1,19 +1,27 @@
+// LITTLE DAY 달맞이 마을 (1단계 배치 리뉴얼 — 시안 A: 아늑한 광장 상점가)
+// 소품 생성은 villageProps.js, 구역별 배치와 충돌체는 villageLayout.js에 분리했습니다.
+// createVillage() 반환 구조(group, colliders, spawn, houses, npcs, doorFronts, cottageEntrance, forestEntrance)를 유지합니다.
+
 import * as THREE from 'three';
-import { createTerrain } from './terrain.js';
-import { createPlaza, createPathSegment } from './paths.js';
-import { createHouse, houseCollider } from './buildings.js';
-import { createTree, createBush, createFlowerBed, createForest, createHedgeRing } from './plants.js';
+import { createPathSegment } from './paths.js';
+import { createHouse } from './buildings.js';
+import { createTree, createBush, createFlowerBed } from './plants.js';
 import { createLamp, createBench, createFountain, createGate, createSign } from './props.js';
 import { createNPC } from '../character/npc.js';
-import { createRng } from './materials.js';
+import { createIsland } from './villageProps.js';
+import {
+  faceTo,
+  buildNorthForest,
+  addPlazaAndShops,
+  addSouthAvenueAndHarbor,
+  addFencedHome
+} from './villageLayout.js';
 
-// 맵 크기
-export const VILLAGE_RADIUS = 26; // 마을 잔디 영역
-export const BOUNDARY_RADIUS = 23.2; // 플레이어가 이동 가능한 최대 반경
-const PLAZA_RADIUS = 6;
+// 맵 크기 (섬 잔디 반지름 32, 플레이어 이동 가능 반경 28 + 남쪽 부두 통로)
+export const VILLAGE_RADIUS = 32;
+export const BOUNDARY_RADIUS = 28;
 
-// 오브젝트 팩토리 레지스트리: 나중에 GLB 로더 함수로 교체하면 배치/충돌 코드는 그대로 쓸 수 있다.
-//   예) assetFactories.house = (opts) => cloneGlb('house.glb', opts)
+// 오브젝트 팩토리 레지스트리 (추후 집/소품 교체용 호환 유지)
 export const assetFactories = {
   house: createHouse,
   tree: createTree,
@@ -23,10 +31,10 @@ export const assetFactories = {
   bench: createBench,
   fountain: createFountain,
   gate: createGate,
-  sign: createSign,
+  sign: createSign
 };
 
-// 마을 레이아웃. 좌표: x = 동(+), z = 남(+). 입구는 남쪽(+z), 플레이어 시작 위치도 남쪽.
+// 마을 레이아웃. 좌표: x = 동(+), z = 남(+). 남쪽 바다에 부두와 입구 아치, 북쪽에 가게 4채와 숲 입구.
 export function createVillage() {
   const group = new THREE.Group();
   group.name = 'village';
@@ -40,161 +48,167 @@ export function createVillage() {
     return obj;
   };
   const circle = (x, z, r) => colliders.push({ type: 'circle', x, z, r });
-  const faceTo = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
 
-  // ----- 지형 / 경계 -----
-  group.add(createTerrain({ villageRadius: VILLAGE_RADIUS, outerRadius: 90 }));
-  group.add(createHedgeRing(24.4));
+  // ----- 1. 섬 지형 (잔디 + 모래 + 바다) & 북쪽 숲 -----
+  group.add(createIsland({ cx: 0, cz: -4, radius: VILLAGE_RADIUS, beach: 3.5, sea: 140 }));
+  group.add(buildNorthForest(0, -4, 25, 31, 21, 95, 2));
 
-  // 바깥 숲 (입구 도로는 비워 둔다)
-  const rng = createRng(11);
-  const forestPos = [];
-  for (let i = 0; i < 110; i++) {
-    const a = rng() * Math.PI * 2;
-    const r = 27.5 + rng() * 16;
-    const x = Math.cos(a) * r;
-    const z = Math.sin(a) * r;
-    if (z > 0 && Math.abs(x) < 5) continue;
-    forestPos.push([x, z]);
-  }
-  group.add(createForest(forestPos));
+  // ----- 2. 중앙 타일 광장 + 가랜드 + 노점 2개 + 의뢰 게시판 + 벤치 + 북쪽 가게 4채 -----
+  addPlazaAndShops(group, colliders, place, circle, f);
 
-  // ----- 광장 -----
-  group.add(createPlaza(PLAZA_RADIUS));
-  place(f.fountain(), 0, 0);
-  circle(0, 0, 1.75);
-  for (const [x, z] of [[3.9, 3.9], [-3.9, 3.9], [3.9, -3.9], [-3.9, -3.9]]) {
-    place(f.lamp(), x, z);
-    circle(x, z, 0.2);
-  }
+  // ----- 3. 남쪽 큰길(가로등 3쌍 + 화단 상자) + 입구 아치 + 입도 안내소 + 부두 & 배 -----
+  const { otterPos } = addSouthAvenueAndHarbor(group, colliders, place, circle, f);
 
-  // ----- 집 3채 (모두 광장을 향한다) -----
+  // ----- 4. 북쪽 숲 가는 길 & 숲 입구 아치 (0, -22.5) -----
+  group.add(createPathSegment([0, -7], [0, -22], 2.4));
+  place(f.gate(1.5), 0, -22.5);
+  colliders.push({ type: 'box', x: -1.5, z: -22.5, hw: 0.35, hd: 0.35, rot: 0 });
+  colliders.push({ type: 'box', x: 1.5, z: -22.5, hw: 0.35, hd: 0.35, rot: 0 });
+
+  place(f.sign(0x9bd7ae), -2.2, -21, 0.3);
+  circle(-2.2, -21, 0.25);
+
+  const forestEntrance = {
+    x: 0,
+    z: -22.5,
+    radius: 1.9,
+    // 숲에서 마을로 돌아올 때 아치 지붕에 카메라가 가려지지 않는 산책로 앞쪽 위치
+    returnPos: new THREE.Vector3(0, 0, -18.5),
+    returnYaw: Math.PI
+  };
+
+  // ----- 5. 남쪽 양옆 주거지: 울타리 마당 집 3채 (별장 포함) -----
   const houses = [
-    { id: 'player-cottage', x: -13, z: -8, opts: { wall: 0xcfeedd, roof: 0xffc2d4, door: 0xf0a8b8, isPlayerHouse: true } },
-    { id: 'villager-a', x: 13, z: -9, opts: { wall: 0xffdcc8, roof: 0xb7d5f5, door: 0x9fc7ea } },
-    { id: 'villager-b', x: 14.5, z: 8, opts: { wall: 0xfff0b8, roof: 0xe3c7f0, door: 0xc9a7dc } },
+    {
+      id: 'player-cottage',
+      x: -13,
+      z: 10,
+      rot: faceTo(-13, 10, 0, 10),
+      yardW: 8,
+      mailColor: 0xffccd9,
+      opts: { wall: 0xcfeedd, roof: 0xffc2d4, door: 0xf0a8b8, isPlayerHouse: true }
+    },
+    {
+      id: 'villager-a',
+      x: 13,
+      z: 9,
+      rot: faceTo(13, 9, 0, 9),
+      yardW: 8,
+      mailColor: 0xbfe3f0,
+      opts: { wall: 0xffdcc8, roof: 0xb7d5f5, door: 0x9fc7ea }
+    },
+    {
+      id: 'villager-b',
+      x: 14,
+      z: 19,
+      rot: faceTo(14, 19, 0, 19),
+      yardW: 7,
+      mailColor: 0xe3c7f0,
+      opts: { wall: 0xfff0b8, roof: 0xe3c7f0, door: 0xc9a7dc }
+    }
   ];
+
   const doorFronts = {};
   for (const h of houses) {
-    const rot = faceTo(h.x, h.z, 0, 0);
-    const house = place(f.house(h.opts), h.x, h.z, rot);
-    house.name = h.id;
-    colliders.push(houseCollider(h.x, h.z, rot));
-    // 현관 앞 지점 (길의 시작점)
+    addFencedHome(group, colliders, {
+      id: h.id,
+      x: h.x,
+      z: h.z,
+      rot: h.rot,
+      houseOpts: h.opts,
+      yardW: h.yardW,
+      mailColor: h.mailColor,
+      makeHouse: f.house
+    });
     const front = 2.2 + 1.3;
-    doorFronts[h.id] = [h.x + Math.sin(rot) * front, h.z + Math.cos(rot) * front];
+    doorFronts[h.id] = [h.x + Math.sin(h.rot) * front, h.z + Math.cos(h.rot) * front];
   }
 
-  // ----- 길 -----
-  const dist = (p) => Math.hypot(p[0], p[1]);
-  group.add(createPathSegment([0, 26], [0, PLAZA_RADIUS - 0.5], 3.2)); // 입구 ~ 광장
-  group.add(createPathSegment([0, -(PLAZA_RADIUS - 0.5)], [0, -19], 2.6)); // 북쪽 산책로
-  group.add(createPathSegment([0, -18], [-3.8, -20.5], 2.0)); // 북쪽 산책로 ~ 속삭이는 숲 입구
-  for (const p of Object.values(doorFronts)) {
-    const k = (PLAZA_RADIUS - 0.5) / dist(p);
-    group.add(createPathSegment([p[0] * k, p[1] * k], p, 2));
-  }
+  // 각 집 마당 문에서 남쪽 큰길로 이어지는 연결 길
+  group.add(createPathSegment([-2, 10], [-8.5, 10], 1.8));
+  group.add(createPathSegment([2, 9], [8.5, 9], 1.8));
+  group.add(createPathSegment([2, 19], [9.5, 19], 1.8));
 
-  // ----- 입구 -----
-  place(f.gate(2.5), 0, 22);
-  colliders.push({ type: 'box', x: -2.5, z: 22, hw: 0.45, hd: 0.45, rot: 0 });
-  colliders.push({ type: 'box', x: 2.5, z: 22, hw: 0.45, hd: 0.45, rot: 0 });
-  for (const [x, z] of [[-2.4, 13], [2.4, 13], [-2.4, 18], [2.4, 18]]) {
-    place(f.lamp(), x, z);
-    circle(x, z, 0.2);
-  }
+  // 플레이어 별장 새 위치(-13, 10) 기준 현관 입장 트리거 및 퇴장 위치
+  const cottageHome = houses[0];
+  const cottageRot = cottageHome.rot;
+  const cottageEntrance = {
+    x: cottageHome.x + Math.sin(cottageRot) * 2.65,
+    z: cottageHome.z + Math.cos(cottageRot) * 2.65,
+    radius: 1.8,
+    returnPos: new THREE.Vector3(
+      cottageHome.x + Math.sin(cottageRot) * 3.45,
+      0,
+      cottageHome.z + Math.cos(cottageRot) * 3.45
+    ),
+    returnYaw: cottageRot
+  };
 
-  // ----- 산책로 (북쪽): 벤치 + 가로등 + 끝의 벚나무 -----
-  for (const s of [-1, 1]) {
-    place(f.bench(), s * 2.4, -10, s < 0 ? Math.PI / 2 : -Math.PI / 2);
-    colliders.push({ type: 'box', x: s * 2.4, z: -10, hw: 0.4, hd: 0.9, rot: 0 });
-    place(f.lamp(), s * 2, -15);
-    circle(s * 2, -15, 0.2);
-  }
-  place(f.tree('cherry', 1.5), 0, -21.5);
-  circle(0, -21.5, 0.7);
-
-  // ----- 꽃밭과 정원 -----
-  const beds = [
-    [-5, 9, 1.4], [5, 9, 1.4], // 입구 쪽
-    [-15, -3.5, 1.6], [-8.5, -12.5, 1.4], // 별장 정원
-    [17.5, -3.5, 1.5], [9, -14, 1.3], // 이웃집 정원
-    [10, 14.5, 1.3], [-9, 4, 1.2],
-  ];
-  beds.forEach(([x, z, r], i) => {
-    place(f.flowerBed(r, 100 + i), x, z);
-    circle(x, z, r * 0.9);
-  });
-  for (const [x, z, s] of [[-17.5, -5.5, 1], [-17.5, -11, 1.1], [-8, -9.5, 0.9], [18, 14, 1], [18.5, -9, 1]]) {
-    place(f.bush(s), x, z);
-    circle(x, z, 0.6 * s);
-  }
-  place(f.sign(), -8.6, -3.0, faceTo(-8.6, -3.0, 0, 0));
-  circle(-8.6, -3.0, 0.2);
-
-  // ----- 마을 나무 -----
+  // ----- 6. 마을 나무와 꽃밭 -----
   const trees = [
-    ['round', -20, -3, 1.1], ['round', -18, 6, 1], ['cherry', -10, 14, 1.2], ['round', 10, 18, 1],
-    ['pine', 19.5, 0, 1.1], ['round', 20, -15, 1.1], ['pine', -19, -15, 1.1], ['round', -6, -19, 1],
-    ['cherry', 7, -19, 1.2], ['round', -15, 17, 1], ['round', 17, 17, 1], ['pine', -21, 11, 1.1],
-    ['pine', 21, 9, 1], ['cherry', -7, 17, 1.1],
+    ['cherry', -20, 2, 1.2],
+    ['round', -19, 18, 1.1],
+    ['round', 21, 3, 1],
+    ['cherry', 21, 13, 1.1],
+    ['round', -8, 20, 1],
+    ['pine', -22, -8, 1.1],
+    ['pine', 22, -9, 1.1],
+    ['round', 8, 23, 0.9]
   ];
   for (const [type, x, z, s] of trees) {
     place(f.tree(type, s), x, z);
-    circle(x, z, 0.5 * s);
+    circle(x, z, 0.55 * s);
   }
 
-  // ----- 마을 주민 (NPC) -----
-  const rabbitNPC = createNPC('rabbit', -4.2, 0.8, Math.PI * 0.4);
-  const foxNPC = createNPC('fox', 4.2, -0.8, -Math.PI * 0.4);
-  // 배를 타고 마을 입구(0, 0, 11)에 도착했을 때 바로 근처에서 반겨 주는 수달 부두 경비원 '달이'
-  const otterNPC = createNPC('otter', 2.1, 9.2, -Math.PI * 0.28);
+  const beds = [
+    [-6, 15, 1.1],
+    [6, 14, 1.0],
+    [-17, -2, 1.2],
+    [17, -2, 1.2]
+  ];
+  beds.forEach(([x, z, r]) => {
+    place(f.flowerBed(r, Math.floor(Math.abs(x * 3 + z))), x, z);
+    circle(x, z, r * 0.9);
+  });
+
+  // ----- 7. 마을 주민 (NPC): 광장의 토끼·여우 + 부두/입도 안내소 앞 수달 '달이' -----
+  const spawn = new THREE.Vector3(0, 0, 27.6);
+  const rabbitNPC = createNPC('rabbit', -4.2, -1.6, Math.PI * 0.35);
+  const foxNPC = createNPC('fox', 4.2, -1.6, -Math.PI * 0.35);
+  const otterNPC = createNPC(
+    'otter',
+    otterPos[0],
+    otterPos[1],
+    faceTo(otterPos[0], otterPos[1], spawn.x, spawn.z)
+  );
   group.add(rabbitNPC.root, foxNPC.root, otterNPC.root);
   colliders.push(rabbitNPC.collider, foxNPC.collider, otterNPC.collider);
   const npcs = [rabbitNPC, foxNPC, otterNPC];
 
-  // 플레이어 별장 현관 입장 트리거 위치
-  const cottageRot = faceTo(-13, -8, 0, 0);
-  const cottageEntrance = {
-    x: -13 + Math.sin(cottageRot) * 2.65,
-    z: -8 + Math.cos(cottageRot) * 2.65,
-    radius: 1.8,
-    returnPos: new THREE.Vector3(
-      -13 + Math.sin(cottageRot) * 4.6,
-      0,
-      -8 + Math.cos(cottageRot) * 4.6
-    ),
-    returnYaw: cottageRot // 마을 광장을 바라보는 각도
-  };
-
-  // 속삭이는 숲 (Whispering Forest) 입구 아치 및 입장 트리거 (북쪽 산책로 좌측)
-  const forestGate = f.gate(1.5);
-  place(forestGate, -3.8, -20.5, Math.PI * 0.1);
-  colliders.push({ type: 'box', x: -3.8 - 1.5, z: -20.5, hw: 0.35, hd: 0.35, rot: 0 });
-  colliders.push({ type: 'box', x: -3.8 + 1.5, z: -20.5, hw: 0.35, hd: 0.35, rot: 0 });
-
-  // 숲 안내 표지판
-  place(f.sign(0x9bd7ae), -5.5, -19.5, Math.PI * 0.25);
-  circle(-5.5, -19.5, 0.2);
-
-  const forestEntrance = {
-    x: -3.8,
-    z: -20.5,
-    radius: 1.8,
-    // 아치 지붕에 카메라가 가려지지 않도록 산책로 앞쪽으로 스폰 위치 조정
-    returnPos: new THREE.Vector3(-2.0, 0, -14.0),
-    returnYaw: Math.PI // 마을 광장을 바라보는 각도
+  // 마을 이동 경계: 반경 28 원형 섬 + 남쪽 부두 끝(z = 36)까지 이어지는 통로
+  const boundary = {
+    type: 'island_with_dock',
+    cx: 0,
+    cz: 0,
+    radius: BOUNDARY_RADIUS,
+    dock: {
+      minX: -1.15,
+      maxX: 1.15,
+      minZ: 24.5,
+      maxZ: 36.0
+    }
   };
 
   return {
     group,
     colliders,
-    // 월드맵 귀환 시 남쪽 게이트 아치 지붕에 카메라가 가려지지 않도록 안전한 산책로 위치로 조정
-    spawn: new THREE.Vector3(0, 0, 11),
+    spawn,
     houses,
     npcs,
     doorFronts,
     cottageEntrance,
-    forestEntrance
+    forestEntrance,
+    boundary,
+    boundaryRadius: BOUNDARY_RADIUS
   };
 }

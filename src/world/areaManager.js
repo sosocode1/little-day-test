@@ -274,12 +274,13 @@ export function createAreaManager({
       return cur ? cur.colliders : [];
     },
 
-    // 현재 활성화된 지역의 경계 반경 또는 박스
+    // 현재 활성화된 지역의 경계 반경 또는 박스 (마을은 섬 + 부두 통로 경계 지원)
     getActiveBoundary() {
       if (currentAreaId === 'cottage') {
         return cottage.boundaryBox;
       }
       const cur = areaInstances.get(currentAreaId);
+      if (cur && cur.boundary) return cur.boundary;
       if (cur && cur.boundaryRadius) return cur.boundaryRadius;
       return VILLAGE_BOUNDARY;
     },

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createCharacter } from './character.js';
-import { resolveCollisions, clampToBoundary, clampToBox } from '../systems/collision.js';
+import { resolveCollisions, clampToBoundary, clampToBox, clampToIslandWithDock } from '../systems/collision.js';
 
 const SPEED = 5;
 export const PLAYER_RADIUS = 0.3;
@@ -53,6 +53,8 @@ export function updatePlayer(player, axis, cameraYaw, dt, colliders = [], bounda
     if (boundaryRadius != null) {
       if (typeof boundaryRadius === 'number') {
         clampToBoundary(player.position, boundaryRadius - PLAYER_RADIUS);
+      } else if (boundaryRadius.type === 'island_with_dock') {
+        clampToIslandWithDock(player.position, PLAYER_RADIUS, boundaryRadius);
       } else if (boundaryRadius.minX !== undefined) {
         clampToBox(player.position, PLAYER_RADIUS, boundaryRadius);
       }

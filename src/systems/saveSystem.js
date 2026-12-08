@@ -4,6 +4,8 @@
 // - 기존 개별 localStorage 데이터 마이그레이션 및 하위 호환성 완벽 지원
 // - 데이터 버전 관리 및 손상 시 안전한 기본값 폴백
 
+import { isBlocked, isInsideBoundary } from './collision.js';
+
 const SAVE_KEY = 'littleday_save_data';
 const CURRENT_VERSION = 1;
 
@@ -328,8 +330,25 @@ export function createSaveSystem({
           // 마을 이외의 지역으로 시작 복원
           await areaManager.travelTo(savedAreaId, savedPos, savedRotY);
         } else if (savedPos && player) {
-          player.position.set(savedPos.x, savedPos.y, savedPos.z);
-          player.rotation.y = savedRotY;
+          // 예전 배치에서 저장된 위치가 새 건물·울타리 안이거나 바다 위라면 부두(spawn)로 안전하게 이동
+          const villageArea = typeof areaManager.getArea === 'function' ? areaManager.getArea('village') : null;
+          const villageColliders = villageArea?.colliders || areaManager.getActiveColliders?.() || [];
+          const villageBoundary = areaManager.getActiveBoundary?.();
+          const safeMargin = 0.35;
+          const isInvalidOrBlocked =
+            !Number.isFinite(savedPos.x) ||
+            !Number.isFinite(savedPos.z) ||
+            !isInsideBoundary(savedPos.x, savedPos.z, safeMargin, villageBoundary) ||
+            isBlocked(savedPos.x, savedPos.z, safeMargin, villageColliders);
+
+          if (isInvalidOrBlocked && villageArea?.spawn) {
+            player.position.copy(villageArea.spawn);
+            player.rotation.y = Math.PI;
+            save(true);
+          } else {
+            player.position.set(savedPos.x, savedPos.y || 0, savedPos.z);
+            player.rotation.y = savedRotY;
+          }
         }
       }
 
