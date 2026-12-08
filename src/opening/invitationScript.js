@@ -33,5 +33,7 @@ export const INVITATION_UI_TEXT = {
   letterNext: '계속하기 ▶',
   dialogueNext: '▼',
   depart: '출발하기 🌿',
+  adventureStart: '모험하러 가볼까요? ⛵',
+  voyageLoading: '달맞이 섬으로 향하는 중… ⛵',
   skip: '건너뛰기 ⏭'
 };

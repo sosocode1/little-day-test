@@ -23,7 +23,8 @@ import { createWorldMapUI } from './ui/worldMapUI.js';
 import { createSaveSystem, loadSavedData } from './systems/saveSystem.js';
 import { showCharacterSelect } from './ui/characterSelectUI.js';
 import { playOpeningIntro } from './opening/openingIntro.js';
-import { playInvitationCutscene } from './opening/invitationCutscene.js';
+import { playBoatVoyage } from './opening/boatVoyage.js';
+// (기존 2D 분홍 봉투 컷신 invitationCutscene.js는 파일 보관만 하고 현재 흐름에서는 사용하지 않음)
 import { createLighthousePuzzleSystem } from './systems/lighthousePuzzle.js';
 import { createClueUI } from './ui/clueUI.js';
 import { createLighthousePuzzleUI } from './ui/lighthousePuzzleUI.js';
@@ -67,25 +68,22 @@ if (urlChar === 'male' || urlChar === 'female') {
   }
 } else {
   isFirstVisitSelect = true;
-  scene.add(world.village.group);
-  camera.position.set(0, 4.5, 19);
-  camera.lookAt(0, 1.2, 4);
-  const renderVillageBackground = () => {
-    renderer.render(scene, camera);
-  };
   if (ENABLE_CHARACTER_SELECT) {
-    renderer.setAnimationLoop(renderVillageBackground);
+    scene.add(world.village.group);
+    camera.position.set(0, 4.5, 19);
+    camera.lookAt(0, 1.2, 4);
+    renderer.setAnimationLoop(() => {
+      renderer.render(scene, camera);
+    });
     charType = await showCharacterSelect();
   } else {
     charType = 'female';
   }
-  // 오프닝 3D 인트로 (주인공의 작은 방 → 저녁 창밖에서 봉투가 날아와 책상에 안착)
+  // 오프닝 1단계: 3D 작은 방 인트로 → 방 위에서 바로 편지·대사 → "모험하러 가볼까요?"
   const introResult = await playOpeningIntro({ renderer, charType });
-  // 인트로가 끝난 뒤 마을 배경을 다시 띄우고, 건너뛰지 않았을 때만 초대장 컷신으로 이어짐
-  renderer.setAnimationLoop(renderVillageBackground);
   if (!introResult.skipped) {
-    // 오프닝 1단계: 신비한 초대장 컷신 (처음 한 번만, 끝날 때까지 기다린 뒤 마을 입장)
-    await playInvitationCutscene();
+    // 오프닝 2단계: 3~5초 3D 배 타고 가는 장면 (마을 로딩 화면 역할) → 종료 후 마을 입장
+    await playBoatVoyage({ renderer, charType });
   }
   renderer.setAnimationLoop(null);
 }

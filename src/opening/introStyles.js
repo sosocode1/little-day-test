@@ -32,9 +32,9 @@ export const INTRO_CSS = `
     position: fixed;
     inset: 0;
     z-index: 820;
-    background: #fff9fc;
+    background: #fff8fb;
     opacity: 0;
-    transition: opacity 0.9s ease;
+    transition: opacity 0.45s ease;
     pointer-events: none;
   }
   .ld-intro-fade-white.show {
