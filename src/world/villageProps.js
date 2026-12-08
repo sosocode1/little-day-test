@@ -437,3 +437,16 @@ export function createPlanter(color = 0xe3c29f, flower = 0xffb3c8) {
   }
   return g;
 }
+
+// ---------- 가랜드용 높은 깃발 기둥 (높이 약 4.45) ----------
+export function createFlagPole(flag = 0xff7f9f) {
+  const g = new THREE.Group();
+  g.name = 'flag-pole';
+  mk(cyl(0.2, 0.24, 0.25, 14), 0xe6d8c3, [0, 0.125, 0], g);
+  mk(cyl(0.07, 0.09, 4.2, 10), 0x9a6440, [0, 2.3, 0], g);
+  mk(sphere, 0xffc531, [0, 4.45, 0], g).scale.setScalar(0.14);
+  const f = mk(new THREE.ConeGeometry(0.28, 0.7, 3), flag, [0.36, 4.15, 0], g);
+  f.rotation.z = -Math.PI / 2;
+  f.scale.set(1, 1, 0.25);
+  return g;
+}

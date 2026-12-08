@@ -18,8 +18,23 @@ import {
   createGuardBooth,
   createTiledPlaza,
   createPlanter,
-  createVeggiePatch
+  createVeggiePatch,
+  createFlagPole
 } from './villageProps.js';
+
+const VILLAGE_LAMP_SCALE = 1.35;
+const VILLAGE_LAMP_LIGHT_DISTANCE = 11.0;
+
+// 마을 가로등을 1.35배로 키우고, 높아진 위치에 맞춰 밤 불빛 도달 거리도 11로 조정
+function createScaledLamp(makeLamp) {
+  const lamp = makeLamp();
+  lamp.scale.setScalar(VILLAGE_LAMP_SCALE);
+  const lampLight = lamp.getObjectByName('lamp-light');
+  if (lampLight) {
+    lampLight.distance = VILLAGE_LAMP_LIGHT_DISTANCE;
+  }
+  return lamp;
+}
 
 export const faceTo = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
 
@@ -73,7 +88,7 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
   place(makeFountain(), 0, 0);
   circle(0, 0, 1.75);
 
-  // 광장 가로등 4개 + 가랜드 2줄 (가로등끼리 X자로 연결)
+  // 광장 가로등 4개 (1.35배 크기, 콜라이더 반지름 0.27)
   const lampPos = [
     [4.6, 4.6],
     [-4.6, 4.6],
@@ -81,11 +96,25 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
     [-4.6, -4.6]
   ];
   for (const [x, z] of lampPos) {
-    place(makeLamp(), x, z);
+    place(createScaledLamp(makeLamp), x, z);
+    circle(x, z, 0.27);
+  }
+
+  // 가랜드 전용 높은 깃발 기둥 4개 (광장 테두리 대각선, 가로등과 겹치지 않게 ±5.15 배치)
+  // 기둥 꼭대기(높이 4.1)끼리 X자로 연결 (sag 0.45 → 제일 낮은 깃발 끝 약 3.32m로 머리·카메라와 안 겹침)
+  const poleOffset = 5.15;
+  const poles = [
+    [-poleOffset, -poleOffset],
+    [poleOffset, -poleOffset],
+    [poleOffset, poleOffset],
+    [-poleOffset, poleOffset]
+  ];
+  for (const [x, z] of poles) {
+    place(createFlagPole(), x, z);
     circle(x, z, 0.25);
   }
-  group.add(createBunting([-4.6, 2.3, -4.6], [4.6, 2.3, 4.6]));
-  group.add(createBunting([4.6, 2.3, -4.6], [-4.6, 2.3, 4.6]));
+  group.add(createBunting([-poleOffset, 4.1, -poleOffset], [poleOffset, 4.1, poleOffset], { sag: 0.45 }));
+  group.add(createBunting([poleOffset, 4.1, -poleOffset], [-poleOffset, 4.1, poleOffset], { sag: 0.45 }));
 
   // 노점 2개 + 충돌 박스
   place(createStall([0x9fd2f0, 0xfffaf2]), -5.3, 0.8, Math.PI / 2);
@@ -147,11 +176,11 @@ export function addSouthAvenueAndHarbor(group, colliders, place, circle, factori
   // 큰길: 부두(z = 28) → 광장(z = 6.8)
   group.add(createPathSegment([0, 28], [0, 6.8], 3.4));
 
-  // 남쪽 큰길 양옆 가로등 3쌍 + 화단 상자 6개 + 충돌체
+  // 남쪽 큰길 양옆 가로등 3쌍 (1.35배, 반지름 0.27) + 화단 상자 6개 + 충돌체
   for (const z of [11, 16, 21]) {
     for (const s of [-1, 1]) {
-      place(makeLamp(), s * 2.5, z);
-      circle(s * 2.5, z, 0.25);
+      place(createScaledLamp(makeLamp), s * 2.5, z);
+      circle(s * 2.5, z, 0.27);
 
       place(createPlanter(0xe3c29f, s < 0 ? 0xffb3c8 : 0xffe08a), s * 2.6, z + 2.5, Math.PI / 2);
       colliders.push({ type: 'box', x: s * 2.6, z: z + 2.5, hw: 0.32, hd: 0.68, rot: 0 });
