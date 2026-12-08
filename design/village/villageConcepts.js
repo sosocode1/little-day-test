@@ -10,7 +10,7 @@ import { createRng } from '../../src/world/materials.js';
 import {
   createIsland, createFence, createMailbox, createShop, createStall, createBunting, createNoticeBoard,
   createDock, createBoat, createGuardBooth, createLighthouse, createCrates, createStream, createBridge,
-  createCurvedPath, createSteppingStones, createVeggiePatch, createTiledPlaza, createPlanter,
+  createCurvedPath, createSteppingStones, createVeggiePatch, createTiledPlaza, createPlanter, createFlagPole,
 } from './villageProps.js';
 
 const faceTo = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
@@ -77,7 +77,8 @@ function harborEntrance(group, { coastZ, gateZ, dockLen = 10, booth = [4.6, gate
 // =====================================================================
 // 시안 A: 아늑한 광장 상점가 — 광장을 가게들이 빙 둘러싸서 "마을 중심"이 확실하게 보인다
 // =====================================================================
-export function createConceptA({ makeHouse = createHouse, makeShop = createShop, shops: shopOverride = null, homes = null } = {}) {
+export function createConceptA({ makeHouse = createHouse, makeShop = createShop, shops: shopOverride = null, homes = null, lampScale = 1, tallBunting = false } = {}) {
+  const lamp = () => { const l = createLamp(); l.scale.setScalar(lampScale); return l; };
   const group = new THREE.Group();
   const place = placer(group);
   group.add(createIsland({ cx: 0, cz: -4, radius: 32 }));
@@ -87,9 +88,18 @@ export function createConceptA({ makeHouse = createHouse, makeShop = createShop,
   group.add(createTiledPlaza(7.2));
   place(createFountain(), 0, 0);
   const lampPos = [[4.6, 4.6], [-4.6, 4.6], [4.6, -4.6], [-4.6, -4.6]];
-  for (const [x, z] of lampPos) place(createLamp(), x, z);
-  group.add(createBunting([-4.6, 2.3, -4.6], [4.6, 2.3, 4.6]));
-  group.add(createBunting([4.6, 2.3, -4.6], [-4.6, 2.3, 4.6]));
+  for (const [x, z] of lampPos) place(lamp(), x, z);
+  if (tallBunting) {
+    // 가랜드 전용 높은 깃발 기둥 4개 (광장 테두리 대각선). 줄 높이 약 4.1, 가장 낮은 깃발도 캐릭터 머리보다 한참 위
+    const P = 6.2 / Math.SQRT2;
+    const poles = [[-P, -P], [P, -P], [P, P], [-P, P]];
+    for (const [x, z] of poles) place(createFlagPole(), x, z);
+    group.add(createBunting([-P, 4.1, -P], [P, 4.1, P], { sag: 0.45 }));
+    group.add(createBunting([P, 4.1, -P], [-P, 4.1, P], { sag: 0.45 }));
+  } else {
+    group.add(createBunting([-4.6, 2.3, -4.6], [4.6, 2.3, 4.6]));
+    group.add(createBunting([4.6, 2.3, -4.6], [-4.6, 2.3, 4.6]));
+  }
   place(createStall([0x9fd2f0, 0xfffaf2]), -5.3, 0.8, Math.PI / 2);
   place(createStall([0xffc2a8, 0xfffaf2], [0xffe08a, 0xc9b3ff, 0xff8f8f]), 5.3, 0.8, -Math.PI / 2);
   place(createNoticeBoard(), 3.2, 5.8, faceTo(3.2, 5.8, 0, 14));
@@ -115,7 +125,7 @@ export function createConceptA({ makeHouse = createHouse, makeShop = createShop,
   group.add(createPathSegment([0, 28], [0, 6.8], 3.4));
   for (const z of [11, 16, 21]) {
     for (const s of [-1, 1]) {
-      place(createLamp(), s * 2.5, z);
+      place(lamp(), s * 2.5, z);
       place(createPlanter(0xe3c29f, s < 0 ? 0xffb3c8 : 0xffe08a), s * 2.6, z + 2.5, Math.PI / 2);
     }
   }

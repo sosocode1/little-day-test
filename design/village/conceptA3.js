@@ -1,0 +1,25 @@
+// 시안 A 3차: 같은 배치 + 동글동글 집(houseRound) + 진한 색 + 높은 가로등·가랜드
+import { createConceptA } from './villageConcepts.js';
+import { createRoundHouse, createRoundShop } from './houseRound.js';
+import { applyVividPalette } from './vividPalette.js';
+import { A2_HOMES } from './conceptA2.js';
+
+export const A3_SHOPS = [
+  { a: -58, name: '카페', icon: 'cup', wall: 0xf6e2c4, roof: 0x4fae6a, door: 0x2f7d4a, stripe: [0x4fae6a, 0xfff6e6] },
+  { a: -27, name: '잡화점', icon: 'basket', style: 'tall', wall: 0xffe0cf, roof: 0xe8604c, door: 0xb8452f, stripe: [0xe8604c, 0xfff6e6] },
+  { a: 27, name: '꽃집', icon: 'flower', wall: 0xfff3c4, roof: 0xb46fd6, door: 0x7a4fb0, stripe: [0xb46fd6, 0xfff6e6] },
+  { a: 58, name: '우체국', icon: 'letter', style: 'tall', wall: 0xe4f0fb, roof: 0x3a7fc7, door: 0x2a5f99, stripe: [0x3a7fc7, 0xfff6e6] },
+];
+
+export function createConceptA3() {
+  const res = createConceptA({
+    makeHouse: createRoundHouse,
+    makeShop: createRoundShop,
+    shops: A3_SHOPS,
+    homes: A2_HOMES,
+    lampScale: 1.35,
+    tallBunting: true,
+  });
+  applyVividPalette(res.group);
+  return res;
+}

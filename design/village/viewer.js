@@ -8,10 +8,12 @@ import { createNPC } from '../../src/character/npc.js';
 import { createPlayer } from '../../src/character/player.js';
 import { createConceptA, createConceptB, createConceptC } from './villageConcepts.js';
 import { createConceptA2 } from './conceptA2.js';
+import { createConceptA3 } from './conceptA3.js';
 
 const INFO = {
   current: ['지금 마을', '넓은 잔디 위에 집 3채가 멀리 떨어져 있고, 둘레는 생울타리 + 숲'],
   A2: ['A 수정판. 새 집 디자인 + 진한 색', '박공지붕·나무 기둥·돌 기단·문 차양으로 집을 다듬고, 파스텔을 줄여 색을 또렷하게. 조명도 그림자가 더 보이게 조정'],
+  A3: ['A 3차. 동글동글 집', '모서리가 둥근 몸통, 빵처럼 부푼 지붕, 둥근 창과 문, 매달린 그림 간판. 가로등을 키우고 가랜드는 높은 깃발 기둥에'],
   A: ['A. 아늑한 광장 상점가', '가게 4채가 광장을 반원으로 감싸고, 노점·가랜드·의뢰 게시판으로 "마을 중심"을 만든다'],
   B: ['B. 항구 거리 마을', '배에서 내리면 바닷가에 집과 가게가 한 줄로 늘어선 항구. 등대가 보이는 섬 마을'],
   C: ['C. 개울과 오솔길 정원 마을', '구불구불한 길, 개울 위 아치 다리, 울타리 마당이 있는 조용한 동네'],
@@ -51,7 +53,7 @@ function build() {
     scene.add(v.group);
     current = { startPos: [0, 13], plaza: [0, 0] };
   } else {
-    current = { A: createConceptA, A2: createConceptA2, B: createConceptB, C: createConceptC }[conceptId]();
+    current = { A: createConceptA, A2: createConceptA2, A3: createConceptA3, B: createConceptB, C: createConceptC }[conceptId]();
     scene.add(current.group);
     // 크기 비교용 주민 2명 (광장)
     const [px, pz] = current.plaza;
@@ -59,7 +61,7 @@ function build() {
     const f = createNPC('fox', px + 3.4, pz + 2.2, -0.5);
     scene.add(r.root, f.root);
   }
-  if (conceptId === 'A2') vividLighting();
+  if (conceptId === 'A2' || conceptId === 'A3') vividLighting();
   const [sx, sz] = current.startPos;
   const player = createPlayer('female', new THREE.Vector3(sx, 0, sz));
   player.position.set(sx, conceptId === 'B' ? 0.1 : 0, sz);
@@ -94,6 +96,14 @@ function setView(v) {
     // 부두에서 마을 쪽을 바라보는 게임 카메라 비슷한 시점
     camera.position.set(sx, 5.2, sz + 9);
     controls.target.set(sx, 1.5, sz - 8);
+  } else if (v === 'shops') {
+    // 광장 북쪽 가게들 정면 (플레이어 눈높이에 가깝게)
+    camera.position.set(0, 3.2, 5.5);
+    controls.target.set(0, 2.2, -8);
+  } else if (v === 'shopclose') {
+    // 잡화점 가까이 (간판·차양 확인)
+    camera.position.set(-2.2, 2.6, -4.6);
+    controls.target.set(-5.4, 2.2, -10.6);
   } else if (v === 'house') {
     // 시안 A 의 플레이어 집과 옆 주민 집 가까이
     camera.position.set(-3.5, 4.2, 15.5);
