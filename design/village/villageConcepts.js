@@ -40,9 +40,9 @@ function northForest(cx, cz, rIn, rOut, seed, count = 90, maxZ = 4) {
 }
 
 // 집 + 울타리 마당 + 우편함 (마당 문은 집 정면 쪽에 뚫려 있다)
-function fencedHome(group, x, z, rot, houseOpts, { yardW = 8, yardFront = 4.4, yardBack = 3, mailColor = 0xffccd9, extras = true } = {}) {
+function fencedHome(group, x, z, rot, houseOpts, { yardW = 8, yardFront = 4.4, yardBack = 3, mailColor = 0xffccd9, extras = true, makeHouse = createHouse } = {}) {
   const g = new THREE.Group();
-  g.add(createHouse(houseOpts));
+  g.add(makeHouse(houseOpts));
   const hw = yardW / 2;
   const gate = 1.0;
   // 로컬 좌표(정면 +z)로 울타리 그리기
@@ -77,7 +77,7 @@ function harborEntrance(group, { coastZ, gateZ, dockLen = 10, booth = [4.6, gate
 // =====================================================================
 // 시안 A: 아늑한 광장 상점가 — 광장을 가게들이 빙 둘러싸서 "마을 중심"이 확실하게 보인다
 // =====================================================================
-export function createConceptA() {
+export function createConceptA({ makeHouse = createHouse, makeShop = createShop, shops: shopOverride = null, homes = null } = {}) {
   const group = new THREE.Group();
   const place = placer(group);
   group.add(createIsland({ cx: 0, cz: -4, radius: 32 }));
@@ -102,11 +102,11 @@ export function createConceptA() {
     { a: 27, name: '꽃집', wall: 0xfff6c8, roof: 0xe3c7f0, door: 0xc9a7dc, stripe: [0xd8b8ee, 0xfffaf2] },
     { a: 58, name: '우체국', wall: 0xe9f4ff, roof: 0x9fc7ea, door: 0x7fb6d9, stripe: [0x9fc7ea, 0xfffaf2] },
   ];
-  for (const s of shops) {
+  for (const s of shopOverride || shops) {
     const r = 12.4;
     const x = Math.sin((s.a * Math.PI) / 180) * r;
     const z = -Math.cos((s.a * Math.PI) / 180) * r;
-    place(createShop({ ...s, width: 4.8 }), x, z, faceTo(x, z, 0, 0));
+    place(makeShop({ ...s, width: 4.8 }), x, z, faceTo(x, z, 0, 0));
     const k = 7 / r;
     group.add(createPathSegment([x * k, z * k], [x * 0.78, z * 0.78], 1.8));
   }
@@ -127,9 +127,14 @@ export function createConceptA() {
   place(createSign(0x9bd7ae), -2.2, -21, 0.3);
 
   // 주거지: 남쪽 양옆에 울타리 마당 집 3채
-  fencedHome(group, -13, 10, faceTo(-13, 10, 0, 10), { wall: 0xcfeedd, roof: 0xffc2d4, door: 0xf0a8b8, isPlayerHouse: true }, { mailColor: 0xffccd9 });
-  fencedHome(group, 13, 9, faceTo(13, 9, 0, 9), { wall: 0xffdcc8, roof: 0xb7d5f5, door: 0x9fc7ea }, { mailColor: 0xbfe3f0 });
-  fencedHome(group, 14, 19, faceTo(14, 19, 0, 19), { wall: 0xfff0b8, roof: 0xe3c7f0, door: 0xc9a7dc }, { mailColor: 0xe3c7f0, yardW: 7 });
+  const H = homes || [
+    { wall: 0xcfeedd, roof: 0xffc2d4, door: 0xf0a8b8, isPlayerHouse: true, mail: 0xffccd9 },
+    { wall: 0xffdcc8, roof: 0xb7d5f5, door: 0x9fc7ea, mail: 0xbfe3f0 },
+    { wall: 0xfff0b8, roof: 0xe3c7f0, door: 0xc9a7dc, mail: 0xe3c7f0 },
+  ];
+  fencedHome(group, -13, 10, faceTo(-13, 10, 0, 10), H[0], { mailColor: H[0].mail, makeHouse });
+  fencedHome(group, 13, 9, faceTo(13, 9, 0, 9), H[1], { mailColor: H[1].mail, makeHouse });
+  fencedHome(group, 14, 19, faceTo(14, 19, 0, 19), H[2], { mailColor: H[2].mail, yardW: 7, makeHouse });
   group.add(createPathSegment([-2, 10], [-8.5, 10], 1.8));
   group.add(createPathSegment([2, 9], [8.5, 9], 1.8));
   group.add(createPathSegment([2, 19], [9.5, 19], 1.8));

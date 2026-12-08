@@ -36,7 +36,7 @@ function textTexture(text, { bg = '#fffaf2', fg = '#6b3f2c', w = 512, h = 160, s
   return t;
 }
 
-function textBoard(text, w, h, opts) {
+export function textBoard(text, w, h, opts) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: textTexture(text, opts) }));
   return m;
 }
@@ -103,7 +103,7 @@ export function createMailbox(color = 0xffccd9) {
 }
 
 // ---------- 줄무늬 차양 ----------
-function awning(width, colors, parent, [x, y, z]) {
+export function awning(width, colors, parent, [x, y, z]) {
   const n = 6;
   const sw = width / n;
   for (let i = 0; i < n; i++) {

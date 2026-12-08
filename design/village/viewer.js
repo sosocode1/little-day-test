@@ -7,9 +7,11 @@ import { createVillage } from '../../src/world/village.js';
 import { createNPC } from '../../src/character/npc.js';
 import { createPlayer } from '../../src/character/player.js';
 import { createConceptA, createConceptB, createConceptC } from './villageConcepts.js';
+import { createConceptA2 } from './conceptA2.js';
 
 const INFO = {
   current: ['지금 마을', '넓은 잔디 위에 집 3채가 멀리 떨어져 있고, 둘레는 생울타리 + 숲'],
+  A2: ['A 수정판. 새 집 디자인 + 진한 색', '박공지붕·나무 기둥·돌 기단·문 차양으로 집을 다듬고, 파스텔을 줄여 색을 또렷하게. 조명도 그림자가 더 보이게 조정'],
   A: ['A. 아늑한 광장 상점가', '가게 4채가 광장을 반원으로 감싸고, 노점·가랜드·의뢰 게시판으로 "마을 중심"을 만든다'],
   B: ['B. 항구 거리 마을', '배에서 내리면 바닷가에 집과 가게가 한 줄로 늘어선 항구. 등대가 보이는 섬 마을'],
   C: ['C. 개울과 오솔길 정원 마을', '구불구불한 길, 개울 위 아치 다리, 울타리 마당이 있는 조용한 동네'],
@@ -49,7 +51,7 @@ function build() {
     scene.add(v.group);
     current = { startPos: [0, 13], plaza: [0, 0] };
   } else {
-    current = { A: createConceptA, B: createConceptB, C: createConceptC }[conceptId]();
+    current = { A: createConceptA, A2: createConceptA2, B: createConceptB, C: createConceptC }[conceptId]();
     scene.add(current.group);
     // 크기 비교용 주민 2명 (광장)
     const [px, pz] = current.plaza;
@@ -57,6 +59,7 @@ function build() {
     const f = createNPC('fox', px + 3.4, pz + 2.2, -0.5);
     scene.add(r.root, f.root);
   }
+  if (conceptId === 'A2') vividLighting();
   const [sx, sz] = current.startPos;
   const player = createPlayer('female', new THREE.Vector3(sx, 0, sz));
   player.position.set(sx, conceptId === 'B' ? 0.1 : 0, sz);
@@ -67,6 +70,17 @@ function build() {
   document.getElementById('title').innerHTML = `<b>${INFO[conceptId][0]}</b><br>${INFO[conceptId][1]}`;
   setView(viewId);
   document.querySelectorAll('[data-c]').forEach((b) => b.classList.toggle('on', b.dataset.c === conceptId));
+}
+
+// 진한 색 시안용 조명: 은은한 전체 빛(반구광)을 줄이고 햇빛을 키워 그림자와 입체감을 살린다
+function vividLighting() {
+  scene.traverse((o) => {
+    if (o.isHemisphereLight) { o.intensity = 1.05; o.groundColor.set(0xe9d8c8); }
+  });
+  env.sun.intensity = 1.9;
+  env.sun.shadow.intensity = 0.6;
+  scene.background.set(0xcfeaf7);
+  scene.fog.color.set(0xcfeaf7);
 }
 
 function setView(v) {
@@ -80,6 +94,10 @@ function setView(v) {
     // 부두에서 마을 쪽을 바라보는 게임 카메라 비슷한 시점
     camera.position.set(sx, 5.2, sz + 9);
     controls.target.set(sx, 1.5, sz - 8);
+  } else if (v === 'house') {
+    // 시안 A 의 플레이어 집과 옆 주민 집 가까이
+    camera.position.set(-3.5, 4.2, 15.5);
+    controls.target.set(-12, 2.2, 9.5);
   } else {
     camera.position.set(px + 9, 9, pz + 15);
     controls.target.set(px, 1, pz - 2);
