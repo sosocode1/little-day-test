@@ -3,6 +3,7 @@ import { createConceptA } from './villageConcepts.js';
 import { createRoundHouse, createRoundShop } from './houseRound.js';
 import { applyVividPalette } from './vividPalette.js';
 import { A2_HOMES } from './conceptA2.js';
+import { createTallLamp, TALL_LAMP_HOOK_Y } from './villageProps.js';
 
 export const A3_SHOPS = [
   { a: -58, name: '카페', icon: 'cup', wall: 0xf6e2c4, roof: 0x4fae6a, door: 0x2f7d4a, stripe: [0x4fae6a, 0xfff6e6] },
@@ -19,6 +20,20 @@ export function createConceptA3() {
     homes: A2_HOMES,
     lampScale: 1.35,
     tallBunting: true,
+  });
+  applyVividPalette(res.group);
+  return res;
+}
+
+// A 4차: 깃발 기둥 없이 키 큰 둥근 가로등에 가랜드를 바로 건다
+export function createConceptA4() {
+  const res = createConceptA({
+    makeHouse: createRoundHouse,
+    makeShop: createRoundShop,
+    shops: A3_SHOPS,
+    homes: A2_HOMES,
+    makeLamp: createTallLamp,
+    lampBuntingY: TALL_LAMP_HOOK_Y,
   });
   applyVividPalette(res.group);
   return res;

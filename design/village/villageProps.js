@@ -423,3 +423,52 @@ export function createFlagPole(flag = 0xff7f9f) {
   f.scale.set(1, 1, 0.25);
   return g;
 }
+
+// ---------- 키 큰 둥근 가로등 (높이 약 4.5, 가랜드 고리 포함) ----------
+// 동글동글 집과 어울리게: 둥근 받침, 동그란 마디가 있는 기둥, 버섯 모자 등갓, 동그란 전구.
+// 가랜드는 높이 3.6 의 도넛 고리(buntingRing)에 건다. 밤 연출용 이름 'lamp-bulb', 'lamp-light' 유지.
+export const TALL_LAMP_HOOK_Y = 3.6;
+export function createTallLamp({ pole = 0x6b4a3a, cap = 0xff7f9f, accent = 0xffc531 } = {}) {
+  const g = new THREE.Group();
+  g.name = 'lamp';
+  // 받침: 둥근 2단
+  mk(cyl(0.34, 0.4, 0.22, 20), 0xe6d8c3, [0, 0.11, 0], g);
+  mk(sphere, 0xe6d8c3, [0, 0.26, 0], g).scale.set(0.3, 0.14, 0.3);
+  // 기둥 + 동그란 마디 3개
+  mk(cyl(0.075, 0.09, 3.85, 12), pole, [0, 2.15, 0], g);
+  for (const y of [0.55, 1.8, 3.0]) mk(sphere, pole, [0, y, 0], g).scale.set(0.15, 0.1, 0.15);
+  // 가랜드 고리: 기둥을 감싼 도넛 + 양옆 작은 동그라미
+  const ring = mk(new THREE.TorusGeometry(0.17, 0.05, 8, 20), accent, [0, TALL_LAMP_HOOK_Y, 0], g);
+  ring.rotation.x = Math.PI / 2;
+  ring.name = 'bunting-ring';
+  // 위쪽 꼬부랑 장식 팔 2개
+  for (const s of [-1, 1]) {
+    const arm = mk(new THREE.TorusGeometry(0.22, 0.04, 8, 16, Math.PI * 1.2), pole, [s * 0.22, 3.95, 0], g);
+    arm.rotation.z = s > 0 ? -0.3 : Math.PI + 0.3;
+    mk(sphere, accent, [s * 0.44, 3.86, 0], g).scale.setScalar(0.06);
+  }
+  // 전구 (주간/야간 발광 제어용 독립 재질)
+  const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff1b8, emissive: 0xffdf88, emissiveIntensity: 0.1, roughness: 1 });
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.3, 18, 14), bulbMat);
+  bulb.name = 'lamp-bulb';
+  bulb.position.set(0, 4.28, 0);
+  g.add(bulb);
+  const light = new THREE.PointLight(0xffdf88, 0, 11.0, 1.3);
+  light.name = 'lamp-light';
+  light.position.set(0, 4.2, 0);
+  g.add(light);
+  // 버섯 모자 등갓 + 꼭지
+  const hat = mk(new THREE.SphereGeometry(0.46, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), cap, [0, 4.42, 0], g);
+  hat.scale.set(1, 0.62, 1);
+  mk(new THREE.TorusGeometry(0.42, 0.06, 8, 24), cap, [0, 4.43, 0], g).rotation.x = Math.PI / 2;
+  mk(sphere, accent, [0, 4.78, 0], g).scale.setScalar(0.08);
+  // 모자 위 흰 점 (버섯 느낌)
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + 0.4;
+    mk(sphere, 0xfff6e6, [Math.cos(a) * 0.3, 4.6, Math.sin(a) * 0.3], g).scale.set(0.07, 0.035, 0.07);
+  }
+  g.traverse((o) => {
+    if (o.isMesh && o.name === 'lamp-bulb') o.castShadow = false;
+  });
+  return g;
+}

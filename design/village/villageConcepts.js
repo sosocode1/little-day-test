@@ -77,8 +77,8 @@ function harborEntrance(group, { coastZ, gateZ, dockLen = 10, booth = [4.6, gate
 // =====================================================================
 // 시안 A: 아늑한 광장 상점가 — 광장을 가게들이 빙 둘러싸서 "마을 중심"이 확실하게 보인다
 // =====================================================================
-export function createConceptA({ makeHouse = createHouse, makeShop = createShop, shops: shopOverride = null, homes = null, lampScale = 1, tallBunting = false } = {}) {
-  const lamp = () => { const l = createLamp(); l.scale.setScalar(lampScale); return l; };
+export function createConceptA({ makeHouse = createHouse, makeShop = createShop, shops: shopOverride = null, homes = null, lampScale = 1, tallBunting = false, makeLamp = null, lampBuntingY = 2.3 } = {}) {
+  const lamp = () => { if (makeLamp) return makeLamp(); const l = createLamp(); l.scale.setScalar(lampScale); return l; };
   const group = new THREE.Group();
   const place = placer(group);
   group.add(createIsland({ cx: 0, cz: -4, radius: 32 }));
@@ -97,8 +97,10 @@ export function createConceptA({ makeHouse = createHouse, makeShop = createShop,
     group.add(createBunting([-P, 4.1, -P], [P, 4.1, P], { sag: 0.45 }));
     group.add(createBunting([P, 4.1, -P], [-P, 4.1, P], { sag: 0.45 }));
   } else {
-    group.add(createBunting([-4.6, 2.3, -4.6], [4.6, 2.3, 4.6]));
-    group.add(createBunting([4.6, 2.3, -4.6], [-4.6, 2.3, 4.6]));
+    // 가로등에 바로 건다 (키 큰 가로등이면 lampBuntingY = 고리 높이)
+    const sag = lampBuntingY > 3 ? 0.4 : 0.6;
+    group.add(createBunting([-4.6, lampBuntingY, -4.6], [4.6, lampBuntingY, 4.6], { sag }));
+    group.add(createBunting([4.6, lampBuntingY, -4.6], [-4.6, lampBuntingY, 4.6], { sag }));
   }
   place(createStall([0x9fd2f0, 0xfffaf2]), -5.3, 0.8, Math.PI / 2);
   place(createStall([0xffc2a8, 0xfffaf2], [0xffe08a, 0xc9b3ff, 0xff8f8f]), 5.3, 0.8, -Math.PI / 2);
