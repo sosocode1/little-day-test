@@ -9,6 +9,7 @@ import { createPlayer } from '../../src/character/player.js';
 import { createConceptA, createConceptB, createConceptC } from './villageConcepts.js';
 import { createConceptA2 } from './conceptA2.js';
 import { createFantasySky } from './fantasySky.js';
+import { FOUNTAINS } from './fountainConcepts.js';
 import { createConceptA3, createConceptA4, createConceptA5, createConceptA5g1, createConceptA5g2, createConceptA5g3, createConceptA5g4, createConceptA6 } from './conceptA3.js';
 
 const INFO = {
@@ -44,7 +45,8 @@ const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 30
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 
-let scene, env, current, sky = null;
+let scene, env, current, sky = null, fountain = null;
+const fountainId = Number(params.get('f') || 0); // 1~3 = 분수 시안
 const skyVariant = Number(params.get('sky') || 0); // 0 = 하늘 시안 끔, 1 / 2 = 판타지 하늘 안
 const skyTime = params.get('t') || 'day';
 
@@ -72,6 +74,15 @@ function build() {
     scene.add(r.root, f.root);
   }
   if (['A2', 'A3', 'A4', 'A5', 'A5g1', 'A5g2', 'A5g3', 'A5g4', 'A6'].includes(conceptId)) vividLighting();
+  fountain = null;
+  if (fountainId && FOUNTAINS[fountainId]) {
+    // 기존 분수를 찾아 같은 자리에 시안 분수로 바꿔 끼운다
+    let old = null;
+    current.group.traverse((o) => { if (!old && o.name === 'fountain') old = o; });
+    fountain = FOUNTAINS[fountainId]();
+    if (old) { fountain.position.copy(old.position); old.parent.add(fountain); old.parent.remove(old); }
+    else scene.add(fountain);
+  }
   sky = null;
   if (skyVariant) {
     sky = createFantasySky(scene, { preset: skyTime, variant: skyVariant });
@@ -156,6 +167,13 @@ function setView(v) {
     // 광장 가로등 + 가랜드 가까이 (캐릭터 높이 비교)
     camera.position.set(-1.5, 2.6, 11.5);
     controls.target.set(-3.2, 2.6, 3.5);
+  } else if (v === 'fountain') {
+    // 광장 분수 가까이 (게임 카메라 높이 비슷하게)
+    camera.position.set(1.2, 3.0, 6.2);
+    controls.target.set(0, 1.2, 0);
+  } else if (v === 'fountainside') {
+    camera.position.set(4.6, 2.2, 3.2);
+    controls.target.set(0, 1.1, 0);
   } else if (v === 'house') {
     // 시안 A 의 플레이어 집과 옆 주민 집 가까이
     camera.position.set(-3.5, 4.2, 15.5);
@@ -180,6 +198,7 @@ build();
 renderer.setAnimationLoop((t) => {
   controls.update();
   if (sky) sky.update(t / 1000 + 3);
+  if (fountain) fountain.userData.update(t / 1000);
   renderer.render(scene, camera);
 });
 window.__ready = true;
