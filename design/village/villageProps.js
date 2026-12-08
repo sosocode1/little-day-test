@@ -499,7 +499,26 @@ function boatEmblemTexture(bg = '#3a7fc7') {
   return t;
 }
 
-export function createRoundGate({ halfWidth = 2.7, pillar = 0xfff1dc, arch = 0x3a7fc7, cap = 0xff7f9f, accent = 0xffc531, top = 'arch' } = {}) {
+// 꽃 장식: 앞(+z)을 보는 5장 꽃잎 + 노란 가운데 + 잎 2장 (버섯 모자 대신 꼭대기에)
+function flowerTopper(parent, [x, y, z], size = 1, petal = 0xff7f9f) {
+  const f = new THREE.Group();
+  f.position.set(x, y, z);
+  f.scale.setScalar(size);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + Math.PI / 2;
+    mk(sphere, petal, [Math.cos(a) * 0.28, Math.sin(a) * 0.28, 0], f).scale.set(0.2, 0.2, 0.1);
+  }
+  mk(sphere, 0xffc531, [0, 0, 0.06], f).scale.set(0.15, 0.15, 0.1);
+  for (const s of [-1, 1]) {
+    const leaf = mk(sphere, 0x5fb35a, [s * 0.36, -0.42, -0.02], f);
+    leaf.scale.set(0.2, 0.09, 0.08);
+    leaf.rotation.z = s * 0.5;
+  }
+  parent.add(f);
+  return f;
+}
+
+export function createRoundGate({ halfWidth = 2.7, pillar = 0xfff1dc, arch = 0x3a7fc7, cap = 0xff7f9f, accent = 0xffc531, top = 'arch', topper = 'mushroom' } = {}) {
   const g = new THREE.Group();
   g.name = 'gate';
   const PH = top === 'arch' ? 3.0 : 3.6; // 기둥 높이 (아치 없는 안은 기둥을 조금 더 높게)
@@ -511,6 +530,11 @@ export function createRoundGate({ halfWidth = 2.7, pillar = 0xfff1dc, arch = 0x3
     for (const [y, r] of knots) mk(sphere, pillar, [x, y, 0], g).scale.set(r, 0.52, r);
     mk(cyl(0.38, 0.38, PH - 0.3, 16), pillar, [x, PH / 2 + 0.15, 0], g);
     // 버섯 모자 + 꼭지
+    if (topper === 'flower') {
+      mk(sphere, pillar, [x, PH + 0.2, 0], g).scale.set(0.44, 0.4, 0.44); // 둥근 마무리 구슬
+      flowerTopper(g, [x, PH + 0.95, 0], 1.0, cap);
+      continue;
+    }
     const hat = mk(new THREE.SphereGeometry(0.62, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), cap, [x, PH + 0.05, 0], g);
     hat.scale.set(1, 0.7, 1);
     mk(sphere, accent, [x, PH + 0.55, 0], g).scale.setScalar(0.11);
@@ -570,6 +594,9 @@ export function createRoundGate({ halfWidth = 2.7, pillar = 0xfff1dc, arch = 0x3
       const x = -halfWidth + ((i + 0.5) * halfWidth * 2) / n;
       mk(sphere, pillar, [x, y, 0], g).scale.set(0.5, 0.46, 0.46);
     }
+    if (topper === 'flower') {
+      flowerTopper(g, [0, y + 0.95, 0], 1.35, cap);
+    } else {
     // 가운데 버섯 모자 + 꼭지 (기둥 모자보다 조금 크게)
     const hat = mk(new THREE.SphereGeometry(0.78, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), cap, [0, y + 0.3, 0], g);
     hat.scale.set(1, 0.7, 1);
@@ -577,6 +604,7 @@ export function createRoundGate({ halfWidth = 2.7, pillar = 0xfff1dc, arch = 0x3
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2 + 0.3;
       mk(sphere, 0xfff6e6, [Math.cos(a) * 0.5, y + 0.6, Math.sin(a) * 0.5], g).scale.set(0.09, 0.045, 0.09);
+    }
     }
     // 가로대 앞면에 작은 배 엠블럼 (매달지 않고 붙임)
     em = emblem(0.36);
