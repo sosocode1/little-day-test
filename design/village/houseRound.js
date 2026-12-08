@@ -309,7 +309,7 @@ function signTexture(kind, name, bg) {
   ctx.arc(128, 128, 112, 0, Math.PI * 2);
   ctx.stroke();
   // 글자 없이 그림만 크게 (한글 이름은 넣지 않는다)
-  drawIcon(ctx, kind, 128, 128, 180);
+  drawIcon(ctx, kind, 128, 128, 128); // 원 안에 여백이 넉넉하게
   void name;
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
