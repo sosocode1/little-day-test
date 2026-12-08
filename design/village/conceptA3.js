@@ -38,3 +38,22 @@ export function createConceptA4() {
   applyVividPalette(res.group);
   return res;
 }
+
+// 둥근 집 지붕 꼭대기 장식 공 높이 (houseRound.js 치수 기준)
+export const roundPeakY = (o) => (o.style === 'tall' ? 0.32 + 4.0 - 0.35 + 2.0 + 0.1 : 0.32 + 2.6 - 0.35 + 2.2 + 0.1);
+
+// A 5차: 광장을 탁 트이게. 광장 가로등·깃발 기둥 없음, 큰길 가로등 2쌍(원래 크기), 가랜드는 지붕 꼭대기끼리
+export function createConceptA5() {
+  const res = createConceptA({
+    makeHouse: createRoundHouse,
+    makeShop: createRoundShop,
+    shops: A3_SHOPS,
+    homes: A2_HOMES,
+    plazaLamps: false,
+    roadLampZ: [12, 20],
+    roadPlanterZ: [16],
+    roofPeakY: roundPeakY,
+  });
+  applyVividPalette(res.group);
+  return res;
+}

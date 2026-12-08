@@ -77,7 +77,8 @@ function harborEntrance(group, { coastZ, gateZ, dockLen = 10, booth = [4.6, gate
 // =====================================================================
 // 시안 A: 아늑한 광장 상점가 — 광장을 가게들이 빙 둘러싸서 "마을 중심"이 확실하게 보인다
 // =====================================================================
-export function createConceptA({ makeHouse = createHouse, makeShop = createShop, shops: shopOverride = null, homes = null, lampScale = 1, tallBunting = false, makeLamp = null, lampBuntingY = 2.3 } = {}) {
+export function createConceptA({ makeHouse = createHouse, makeShop = createShop, shops: shopOverride = null, homes = null, lampScale = 1, tallBunting = false, makeLamp = null, lampBuntingY = 2.3, plazaLamps = true, roadLampZ = [11, 16, 21], roadPlanterZ = null, roofPeakY = null } = {}) {
+  const peaks = {}; // roofPeakY 가 있으면 지붕 꼭대기 좌표를 모아 가랜드를 잇는다
   const lamp = () => { if (makeLamp) return makeLamp(); const l = createLamp(); l.scale.setScalar(lampScale); return l; };
   const group = new THREE.Group();
   const place = placer(group);
@@ -88,8 +89,10 @@ export function createConceptA({ makeHouse = createHouse, makeShop = createShop,
   group.add(createTiledPlaza(7.2));
   place(createFountain(), 0, 0);
   const lampPos = [[4.6, 4.6], [-4.6, 4.6], [4.6, -4.6], [-4.6, -4.6]];
-  for (const [x, z] of lampPos) place(lamp(), x, z);
-  if (tallBunting) {
+  if (plazaLamps) for (const [x, z] of lampPos) place(lamp(), x, z);
+  if (roofPeakY) {
+    // 가랜드는 아래에서 지붕 꼭대기끼리 잇는다 (광장에는 기둥 없음)
+  } else if (tallBunting) {
     // 가랜드 전용 높은 깃발 기둥 4개 (광장 테두리 대각선). 줄 높이 약 4.1, 가장 낮은 깃발도 캐릭터 머리보다 한참 위
     const P = 6.2 / Math.SQRT2;
     const poles = [[-P, -P], [P, -P], [P, P], [-P, P]];
@@ -119,17 +122,16 @@ export function createConceptA({ makeHouse = createHouse, makeShop = createShop,
     const x = Math.sin((s.a * Math.PI) / 180) * r;
     const z = -Math.cos((s.a * Math.PI) / 180) * r;
     place(makeShop({ ...s, width: 4.8 }), x, z, faceTo(x, z, 0, 0));
+    if (roofPeakY) peaks[s.name] = [x, roofPeakY(s), z];
     const k = 7 / r;
     group.add(createPathSegment([x * k, z * k], [x * 0.78, z * 0.78], 1.8));
   }
 
   // 큰길: 부두 → 아치 → 광장. 길가에 가로등과 화단 상자
   group.add(createPathSegment([0, 28], [0, 6.8], 3.4));
-  for (const z of [11, 16, 21]) {
-    for (const s of [-1, 1]) {
-      place(lamp(), s * 2.5, z);
-      place(createPlanter(0xe3c29f, s < 0 ? 0xffb3c8 : 0xffe08a), s * 2.6, z + 2.5, Math.PI / 2);
-    }
+  for (const z of roadLampZ) for (const s of [-1, 1]) place(lamp(), s * 2.5, z);
+  for (const z of roadPlanterZ || roadLampZ.map((v) => v + 2.5)) {
+    for (const s of [-1, 1]) place(createPlanter(0xe3c29f, s < 0 ? 0xffb3c8 : 0xffe08a), s * 2.6, z, Math.PI / 2);
   }
   harborEntrance(group, { coastZ: 28, gateZ: 24.5 });
 
@@ -147,6 +149,21 @@ export function createConceptA({ makeHouse = createHouse, makeShop = createShop,
   fencedHome(group, -13, 10, faceTo(-13, 10, 0, 10), H[0], { mailColor: H[0].mail, makeHouse });
   fencedHome(group, 13, 9, faceTo(13, 9, 0, 9), H[1], { mailColor: H[1].mail, makeHouse });
   fencedHome(group, 14, 19, faceTo(14, 19, 0, 19), H[2], { mailColor: H[2].mail, yardW: 7, makeHouse });
+  if (roofPeakY) {
+    peaks.home0 = [-13, roofPeakY(H[0]), 10];
+    peaks.home1 = [13, roofPeakY(H[1]), 9];
+    // 집 → 카페 → 잡화점 → (숲길 위) → 꽃집 → 우체국 → 주민 집: 광장을 빙 둘러 지붕 꼭대기끼리
+    const names = Object.keys(peaks);
+    const order = ['home0', names[0], names[1], names[2], names[3], 'home1'];
+    for (let i = 0; i < order.length - 1; i++) {
+      const a = peaks[order[i]];
+      const b = peaks[order[i + 1]];
+      const len = Math.hypot(b[0] - a[0], b[2] - a[2]);
+      group.add(createBunting(a, b, { sag: Math.min(1.6, 0.25 + len * 0.08), size: 1.5 }));
+    }
+    // 광장 위를 가로지르는 긴 줄 1개 (카페 ↔ 우체국)
+    group.add(createBunting(peaks[names[0]], peaks[names[3]], { sag: 1.6, size: 1.5 }));
+  }
   group.add(createPathSegment([-2, 10], [-8.5, 10], 1.8));
   group.add(createPathSegment([2, 9], [8.5, 9], 1.8));
   group.add(createPathSegment([2, 19], [9.5, 19], 1.8));

@@ -153,14 +153,14 @@ export function createStall(roofColors = [0x9fd2f0, 0xfffaf2], goods = [0xff8f8f
 }
 
 // ---------- 가랜드 (삼각 깃발 줄) ----------
-export function createBunting(a, b, { sag = 0.6, colors = [0xffb3c8, 0xffe08a, 0xa8d8ff, 0xb9e8b0] } = {}) {
+export function createBunting(a, b, { sag = 0.6, size = 1, colors = [0xffb3c8, 0xffe08a, 0xa8d8ff, 0xb9e8b0] } = {}) {
   const g = new THREE.Group();
   g.name = 'bunting';
   const [ax, ay, az] = a;
   const [bx, by, bz] = b;
   const len = Math.hypot(bx - ax, bz - az);
-  const n = Math.max(4, Math.floor(len / 0.55));
-  const flag = new THREE.ConeGeometry(0.16, 0.32, 3);
+  const n = Math.max(4, Math.floor(len / (0.55 * size)));
+  const flag = new THREE.ConeGeometry(0.16 * size, 0.32 * size, 3);
   const pts = [];
   for (let i = 0; i <= n; i++) {
     const t = i / n;
@@ -170,7 +170,7 @@ export function createBunting(a, b, { sag = 0.6, colors = [0xffb3c8, 0xffe08a, 0
   g.add(rope);
   const rot = Math.atan2(bx - ax, bz - az);
   for (let i = 1; i < n; i++) {
-    const f = mk(flag, colors[i % colors.length], [pts[i].x, pts[i].y - 0.17, pts[i].z], g);
+    const f = mk(flag, colors[i % colors.length], [pts[i].x, pts[i].y - 0.17 * size, pts[i].z], g);
     f.rotation.set(Math.PI, rot, 0);
   }
   return g;
