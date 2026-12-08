@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { clay, createRng } from './materials.js';
 import { createHouse } from './buildings.js';
+import { createRoundIconBadge } from './houseRound.js';
 
 const rbox = (w, h, d, r = 0.06) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2));
 const cyl = (rt, rb, h, seg = 14) => new THREE.CylinderGeometry(rt, rb, h, seg);
@@ -279,9 +280,9 @@ export function createNoticeBoard() {
     mk(paperGeo, c, [x, y, 0.07], g).rotation.z = (x * 0.3) % 0.2;
   }
 
-  const title = textBoard('의뢰 게시판', 1.2, 0.26, { size: 70, h: 150 });
-  title.position.set(0, 1.83, 0.08);
-  g.add(title);
+  const iconBadge = createRoundIconBadge('notice', '#c8503c', 0.24);
+  iconBadge.position.set(0, 2.36, 0.2);
+  g.add(iconBadge);
   return g;
 }
 
@@ -342,9 +343,15 @@ export function createGuardBooth() {
   const roof = mk(new THREE.ConeGeometry(1, 0.9, 4, 1).rotateY(Math.PI / 4), 0x3a7fc7, [0, 2.3, 0], g);
   roof.scale.set(1.35, 1, 1.25);
 
-  const sign = textBoard('입도 안내소', 1.3, 0.3, { size: 72, h: 150, bg: '#fffaf2', fg: '#3f6b8c' });
-  sign.position.set(0, 1.72, 0.77);
-  g.add(sign);
+  // 지붕 아래에서 처마 앞으로 뻗은 짧은 나무 팔 + 가는 끈 2개 + 동그란 안내 그림 간판
+  mk(rbox(0.08, 0.08, 0.6, 0.02), 0x7a4a2c, [0, 2.0, 1.05], g);
+  for (const dx of [-0.08, 0.08]) {
+    const cord = mk(cyl(0.012, 0.012, 0.14, 6), 0x5a3a24, [dx, 1.98, 1.32], g);
+    cord.rotation.z = dx > 0 ? 0.42 : -0.42;
+  }
+  const iconBadge = createRoundIconBadge('info', '#3a7fc7', 0.21);
+  iconBadge.position.set(0, 1.8, 1.32);
+  g.add(iconBadge);
 
   // 달이(수달 경비원)가 서는 자리 앞 노란 안내 링 (길가 방향 왼쪽 앞)
   const ring = mk(cyl(0.48, 0.48, 0.03, 20), 0xffc531, [-1.55, 0.02, 1.05], g);

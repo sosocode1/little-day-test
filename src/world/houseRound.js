@@ -388,6 +388,40 @@ function drawIcon(ctx, kind, cx, cy, s) {
     ctx.bezierCurveTo(hx - k * 2, hy - k * 0.2, hx - k * 0.8, hy - k * 1.6, hx, hy - k * 0.5);
     ctx.bezierCurveTo(hx + k * 0.8, hy - k * 1.6, hx + k * 2, hy - k * 0.2, hx, hy + k * 1.2);
     ctx.fill();
+  } else if (kind === 'info') {
+    ctx.fillStyle = '#fff6e6';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 0.34 * s, 0.12 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(cx - 0.1 * s, cy - 0.1 * s, 0.2 * s, 0.56 * s, 0.1 * s);
+    ctx.fill();
+  } else if (kind === 'notice') {
+    ctx.save();
+    ctx.translate(cx, cy + 0.04 * s);
+    ctx.rotate(-0.08);
+    const pw = 0.72 * s;
+    const ph = 0.78 * s;
+    ctx.fillStyle = '#fff6e6';
+    ctx.beginPath();
+    ctx.roundRect(-pw / 2, -ph / 2, pw, ph, 0.08 * s);
+    ctx.fill();
+    ctx.fillStyle = '#d94436';
+    ctx.beginPath();
+    ctx.roundRect(-0.065 * s, -0.22 * s, 0.13 * s, 0.34 * s, 0.065 * s);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0.23 * s, 0.075 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#e09f1f';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 0.36 * s, 0.115 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffc531';
+    ctx.beginPath();
+    ctx.arc(cx - 0.015 * s, cy - 0.38 * s, 0.095 * s, 0, Math.PI * 2);
+    ctx.fill();
   }
 }
 
@@ -409,6 +443,33 @@ function signTexture(kind, bg) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
+}
+
+// 막대 없이 동그란 나무 테두리 그림 간판만 생성 (정면 +z, 양면 그림, 글자 없음)
+export function createRoundIconBadge(kind, bg, radius = 0.4, rimColor = 0x9a6440) {
+  const g = new THREE.Group();
+  g.name = `round-icon-badge-${kind}`;
+  const rim = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius * 1.1, radius * 1.1, 0.1, 32),
+    clay(rimColor)
+  );
+  rim.rotation.x = Math.PI / 2;
+  rim.castShadow = true;
+  g.add(rim);
+
+  const tex = signTexture(kind, bg);
+  const faceMat = new THREE.MeshStandardMaterial({
+    map: tex,
+    roughness: 1,
+    metalness: 0
+  });
+  for (const s of [-1, 1]) {
+    const face = new THREE.Mesh(new THREE.CircleGeometry(radius, 32), faceMat);
+    face.position.z = s * 0.056;
+    face.rotation.y = s > 0 ? 0 : Math.PI;
+    g.add(face);
+  }
+  return g;
 }
 
 // 가게 앞 오른쪽 나무 막대 + 매달린 둥근 그림 간판 (글자 없음)
