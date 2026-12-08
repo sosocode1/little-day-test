@@ -413,15 +413,36 @@ export function createInteractionSystem(
                   questSystem && typeof questSystem.hasCompletedDialogue === 'function'
                     ? questSystem.hasCompletedDialogue(npcId, period)
                     : false;
+                const hasMet =
+                  questSystem && typeof questSystem.hasMetNpc === 'function'
+                    ? questSystem.hasMetNpc(npcId)
+                    : hasCompleted;
                 const hasSeenFoxCompletion =
                   questSystem && typeof questSystem.hasSeenFoxCompletion === 'function'
                     ? questSystem.hasSeenFoxCompletion()
                     : false;
+                const seenHints =
+                  questSystem && typeof questSystem.getSeenHints === 'function'
+                    ? questSystem.getSeenHints()
+                    : [];
+                const storyFlags =
+                  questSystem && typeof questSystem.getStoryFlags === 'function'
+                    ? questSystem.getStoryFlags()
+                    : [];
+                const lqState =
+                  questSystem && typeof questSystem.getLighthouseQuestState === 'function'
+                    ? questSystem.getLighthouseQuestState()
+                    : null;
 
                 const resolvedTree = resolveNpcDialogueTree(npcId, {
                   isNight,
                   hasCompleted,
+                  hasMet,
                   hasSeenFoxCompletion,
+                  seenHints,
+                  storyFlags,
+                  lighthouseQuestActive: Boolean(lqState && lqState.active),
+                  lighthouseQuestDone: Boolean(lqState && lqState.completed),
                   foxQuestState: questSystem ? questSystem.getState() : null,
                   foxCollectedCount: questSystem ? questSystem.getCollectedCount() : 0,
                   foxInventoryCount:
@@ -440,6 +461,9 @@ export function createInteractionSystem(
                     cooldownTimer = 0.35;
 
                     if (result.completed && questSystem) {
+                      if (resolvedTree?.hintId && typeof questSystem.markHintSeen === 'function') {
+                        questSystem.markHintSeen(resolvedTree.hintId);
+                      }
                       if (typeof questSystem.onNpcDialogueCompleted === 'function') {
                         questSystem.onNpcDialogueCompleted(npcId, result, { isNight, player, npc });
                       }

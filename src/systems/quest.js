@@ -30,8 +30,10 @@ export function createQuestSystem(inventorySystem = null) {
     }
   };
 
-  // NPC 대화 완료 상태, 밤 전용 단서 기록 및 추후 퀘스트 확장용 훅 레지스트리
+  // NPC 대화 완료 상태, 1회성 암시 대사 열람 기록, 이야기 플래그, 밤 전용 단서 기록 및 퀘스트 훅 레지스트리
   let completedDialogues = new Set();
+  let seenHints = new Set();
+  let storyFlags = new Set();
   let discoveredClues = new Set();
   let triggeredQuestHooks = new Set();
   const questHookHandlers = new Map();
@@ -203,6 +205,8 @@ export function createQuestSystem(inventorySystem = null) {
         trackedQuestId,
         manualUntrack,
         completedDialogues: Array.from(completedDialogues),
+        seenHints: Array.from(seenHints),
+        storyFlags: Array.from(storyFlags),
         discoveredClues: Array.from(discoveredClues),
         triggeredQuestHooks: Array.from(triggeredQuestHooks),
         mainQuests: {
@@ -444,6 +448,39 @@ export function createQuestSystem(inventorySystem = null) {
       if (!npcId) return false;
       return completedDialogues.has(`${npcId}:${period}`);
     },
+    hasMetNpc(npcId) {
+      if (!npcId) return false;
+      return completedDialogues.has(`${npcId}:day`) || completedDialogues.has(`${npcId}:night`);
+    },
+    hasSeenHint(hintId) {
+      if (!hintId) return false;
+      return seenHints.has(hintId);
+    },
+    getSeenHints() {
+      return Array.from(seenHints);
+    },
+    markHintSeen(hintId) {
+      if (!hintId || seenHints.has(hintId)) return false;
+      seenHints.add(hintId);
+      notify();
+      return true;
+    },
+    hasStoryFlag(flag) {
+      if (!flag) return false;
+      return storyFlags.has(flag);
+    },
+    getStoryFlags() {
+      return Array.from(storyFlags);
+    },
+    setStoryFlag(flag, enabled = true) {
+      if (!flag) return false;
+      const changed = enabled ? !storyFlags.has(flag) : storyFlags.has(flag);
+      if (!changed) return false;
+      if (enabled) storyFlags.add(flag);
+      else storyFlags.delete(flag);
+      notify();
+      return true;
+    },
     hasSeenFoxCompletion() {
       return completedDialogues.has('fox:quest_complete');
     },
@@ -661,6 +698,8 @@ export function createQuestSystem(inventorySystem = null) {
         trackedQuestId,
         manualUntrack,
         completedDialogues: Array.from(completedDialogues),
+        seenHints: Array.from(seenHints),
+        storyFlags: Array.from(storyFlags),
         discoveredClues: Array.from(discoveredClues),
         triggeredQuestHooks: Array.from(triggeredQuestHooks),
         mainQuests: {
@@ -705,6 +744,16 @@ export function createQuestSystem(inventorySystem = null) {
 
       if (Array.isArray(savedData.completedDialogues)) {
         completedDialogues = new Set(savedData.completedDialogues);
+      }
+      if (Array.isArray(savedData.seenHints)) {
+        seenHints = new Set(savedData.seenHints);
+      } else {
+        seenHints = new Set();
+      }
+      if (Array.isArray(savedData.storyFlags)) {
+        storyFlags = new Set(savedData.storyFlags);
+      } else {
+        storyFlags = new Set();
       }
       if (Array.isArray(savedData.discoveredClues)) {
         discoveredClues = new Set(savedData.discoveredClues);
