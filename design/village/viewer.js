@@ -8,6 +8,7 @@ import { createNPC } from '../../src/character/npc.js';
 import { createPlayer } from '../../src/character/player.js';
 import { createConceptA, createConceptB, createConceptC } from './villageConcepts.js';
 import { createConceptA2 } from './conceptA2.js';
+import { createFantasySky } from './fantasySky.js';
 import { createConceptA3, createConceptA4, createConceptA5, createConceptA5g1, createConceptA5g2, createConceptA5g3, createConceptA5g4, createConceptA6 } from './conceptA3.js';
 
 const INFO = {
@@ -43,7 +44,9 @@ const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 30
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 
-let scene, env, current;
+let scene, env, current, sky = null;
+const skyVariant = Number(params.get('sky') || 0); // 0 = 하늘 시안 끔, 1 / 2 = 판타지 하늘 안
+const skyTime = params.get('t') || 'day';
 
 function build() {
   scene = new THREE.Scene();
@@ -69,6 +72,18 @@ function build() {
     scene.add(r.root, f.root);
   }
   if (['A2', 'A3', 'A4', 'A5', 'A5g1', 'A5g2', 'A5g3', 'A5g4', 'A6'].includes(conceptId)) vividLighting();
+  sky = null;
+  if (skyVariant) {
+    sky = createFantasySky(scene, { preset: skyTime, variant: skyVariant });
+    if (skyTime !== 'day') {
+      // 저녁·밤: 가로등과 창문 불 켜기 (미리보기용)
+      scene.traverse((o) => {
+        if (o.name === 'lamp-light') o.intensity = 2.2;
+        if (o.name === 'lamp-bulb') o.material.emissiveIntensity = 1.4;
+        if (o.name === 'window-glass') { o.material = o.material.clone(); o.material.emissive.set(0xffc86b); o.material.emissiveIntensity = skyTime === 'night' ? 0.9 : 0.5; }
+      });
+    }
+  }
   const [sx, sz] = current.startPos;
   const player = createPlayer('female', new THREE.Vector3(sx, 0, sz));
   player.position.set(sx, conceptId === 'B' ? 0.1 : 0, sz);
@@ -115,6 +130,10 @@ function setView(v) {
     // 잡화점 가까이 (간판·차양 확인)
     camera.position.set(-2.2, 2.6, -4.6);
     controls.target.set(-5.4, 2.2, -10.6);
+  } else if (v === 'skyview') {
+    // 광장 쪽 하늘이 넓게 보이게 (게임 카메라보다 살짝 위를 봄)
+    camera.position.set(0, 2.6, 15);
+    controls.target.set(0, 7.5, -10);
   } else if (v === 'board') {
     camera.position.set(1.6, 2.4, 10.6);
     controls.target.set(3.2, 1.7, 5.8);
@@ -158,8 +177,9 @@ addEventListener('resize', () => {
 });
 
 build();
-renderer.setAnimationLoop(() => {
+renderer.setAnimationLoop((t) => {
   controls.update();
+  if (sky) sky.update(t / 1000 + 3);
   renderer.render(scene, camera);
 });
 window.__ready = true;
