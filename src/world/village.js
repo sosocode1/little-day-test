@@ -4,7 +4,7 @@
 
 import * as THREE from 'three';
 import { createPathSegment } from './paths.js';
-import { createHouse } from './buildings.js';
+import { createRoundHouse } from './houseRound.js';
 import { createTree, createBush, createFlowerBed } from './plants.js';
 import { createLamp, createBench, createFountain, createGate, createSign } from './props.js';
 import { createNPC } from '../character/npc.js';
@@ -21,9 +21,9 @@ import {
 export const VILLAGE_RADIUS = 32;
 export const BOUNDARY_RADIUS = 28;
 
-// 오브젝트 팩토리 레지스트리 (추후 집/소품 교체용 호환 유지)
+// 오브젝트 팩토리 레지스트리 (2단계: 동글동글 집 createRoundHouse 적용, 기존 buildings.js는 보관 유지)
 export const assetFactories = {
-  house: createHouse,
+  house: createRoundHouse,
   tree: createTree,
   bush: createBush,
   flowerBed: createFlowerBed,
@@ -77,7 +77,7 @@ export function createVillage() {
     returnYaw: Math.PI
   };
 
-  // ----- 5. 남쪽 양옆 주거지: 울타리 마당 집 3채 (별장 포함) -----
+  // ----- 5. 남쪽 양옆 주거지: 동글동글 울타리 마당 집 3채 (A2_HOMES 색감, villager-a는 2층) -----
   const houses = [
     {
       id: 'player-cottage',
@@ -85,8 +85,8 @@ export function createVillage() {
       z: 10,
       rot: faceTo(-13, 10, 0, 10),
       yardW: 8,
-      mailColor: 0xffccd9,
-      opts: { wall: 0xcfeedd, roof: 0xffc2d4, door: 0xf0a8b8, isPlayerHouse: true }
+      mailColor: 0xff6f8e,
+      opts: { wall: 0xfff1dc, roof: 0xff6f8e, door: 0x4aa3c9, isPlayerHouse: true }
     },
     {
       id: 'villager-a',
@@ -94,8 +94,8 @@ export function createVillage() {
       z: 9,
       rot: faceTo(13, 9, 0, 9),
       yardW: 8,
-      mailColor: 0xbfe3f0,
-      opts: { wall: 0xffdcc8, roof: 0xb7d5f5, door: 0x9fc7ea }
+      mailColor: 0x3f8fd1,
+      opts: { wall: 0xffd3a8, roof: 0x3f8fd1, door: 0x2f6f9f, style: 'tall' }
     },
     {
       id: 'villager-b',
@@ -103,8 +103,8 @@ export function createVillage() {
       z: 19,
       rot: faceTo(14, 19, 0, 19),
       yardW: 7,
-      mailColor: 0xe3c7f0,
-      opts: { wall: 0xfff0b8, roof: 0xe3c7f0, door: 0xc9a7dc }
+      mailColor: 0x9a6bd1,
+      opts: { wall: 0xfff0a8, roof: 0x9a6bd1, door: 0x7a4fb0 }
     }
   ];
 
@@ -129,17 +129,17 @@ export function createVillage() {
   group.add(createPathSegment([2, 9], [8.5, 9], 1.8));
   group.add(createPathSegment([2, 19], [9.5, 19], 1.8));
 
-  // 플레이어 별장 새 위치(-13, 10) 기준 현관 입장 트리거 및 퇴장 위치
+  // 플레이어 별장 새 위치(-13, 10) 기준 현관 입장 트리거 및 퇴장 위치 (둥근 기단 + 디딤돌 반영)
   const cottageHome = houses[0];
   const cottageRot = cottageHome.rot;
   const cottageEntrance = {
-    x: cottageHome.x + Math.sin(cottageRot) * 2.65,
-    z: cottageHome.z + Math.cos(cottageRot) * 2.65,
+    x: cottageHome.x + Math.sin(cottageRot) * 2.85,
+    z: cottageHome.z + Math.cos(cottageRot) * 2.85,
     radius: 1.8,
     returnPos: new THREE.Vector3(
-      cottageHome.x + Math.sin(cottageRot) * 3.45,
+      cottageHome.x + Math.sin(cottageRot) * 3.55,
       0,
-      cottageHome.z + Math.cos(cottageRot) * 3.45
+      cottageHome.z + Math.cos(cottageRot) * 3.55
     ),
     returnYaw: cottageRot
   };

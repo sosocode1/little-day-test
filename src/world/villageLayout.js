@@ -2,7 +2,7 @@
 // village.js가 길어지지 않도록 지형·광장·상점가·부두 입구·울타리 주택지 배치와 충돌체(colliders) 생성을 분리했습니다.
 
 import * as THREE from 'three';
-import { createHouse, houseCollider } from './buildings.js';
+import { createRoundHouse, createRoundShop, roundHouseCollider } from './houseRound.js';
 import { createPathSegment } from './paths.js';
 import { createFlowerBed, createForest } from './plants.js';
 import { createLamp, createBench, createFountain, createGate, createSign } from './props.js';
@@ -10,7 +10,6 @@ import { createRng } from './materials.js';
 import {
   createFence,
   createMailbox,
-  createShop,
   createStall,
   createBunting,
   createNoticeBoard,
@@ -106,27 +105,32 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
     colliders.push({ type: 'box', x: s * 2.6, z: 3.6, hw: 0.9, hd: 0.45, rot: Math.PI });
   }
 
-  // 광장 북쪽 반원 가게 4채 (카페 · 잡화점 · 꽃집 · 우체국) + 충돌 박스
+  // 광장 북쪽 반원 동글동글 가게 4채 (A3_SHOPS: 카페 · 잡화점 2층 · 꽃집 · 우체국 2층) + 그림 간판 막대 충돌
   const shops = [
-    { a: -58, name: '카페', wall: 0xfff0d6, roof: 0xb6dcb0, door: 0x9fcf96, stripe: [0x9fcf96, 0xfffaf2] },
-    { a: -27, name: '잡화점', wall: 0xffe4d6, roof: 0xffb7a8, door: 0xf3a6a0, stripe: [0xff9fb0, 0xfffaf2] },
-    { a: 27, name: '꽃집', wall: 0xfff6c8, roof: 0xe3c7f0, door: 0xc9a7dc, stripe: [0xd8b8ee, 0xfffaf2] },
-    { a: 58, name: '우체국', wall: 0xe9f4ff, roof: 0x9fc7ea, door: 0x7fb6d9, stripe: [0x9fc7ea, 0xfffaf2] }
+    { a: -58, name: '카페', icon: 'cup', wall: 0xf6e2c4, roof: 0x4fae6a, door: 0x2f7d4a, stripe: [0x4fae6a, 0xfff6e6] },
+    { a: -27, name: '잡화점', icon: 'basket', style: 'tall', wall: 0xffe0cf, roof: 0xe8604c, door: 0xb8452f, stripe: [0xe8604c, 0xfff6e6] },
+    { a: 27, name: '꽃집', icon: 'flower', wall: 0xfff3c4, roof: 0xb46fd6, door: 0x7a4fb0, stripe: [0xb46fd6, 0xfff6e6] },
+    { a: 58, name: '우체국', icon: 'letter', style: 'tall', wall: 0xe4f0fb, roof: 0x3a7fc7, door: 0x2a5f99, stripe: [0x3a7fc7, 0xfff6e6] }
   ];
   const r = 12.4;
+  const shopW = 4.8;
+  const shopD = 4.4;
+  const shopZf = shopD / 2;
   for (const s of shops) {
     const rad = (s.a * Math.PI) / 180;
     const x = Math.sin(rad) * r;
     const z = -Math.cos(rad) * r;
     const rot = faceTo(x, z, 0, 0);
-    place(createShop({ ...s, width: 4.8 }), x, z, rot);
-    colliders.push(houseCollider(x, z, rot, { width: 4.8, depth: 4.4 }));
+    place(createRoundShop({ ...s, width: shopW, depth: shopD }), x, z, rot);
+    colliders.push(roundHouseCollider(x, z, rot, { width: shopW, depth: shopD }));
 
-    // 가게 앞 양쪽 화분 2개 충돌
-    for (const side of [-1, 1]) {
-      const [px, pz] = localToWorld(x, z, rot, side * 1.9, 3.1);
-      circle(px, pz, 0.35);
-    }
+    // 가게 앞 오른쪽 그림 간판 막대 원형 콜라이더 (반지름 0.2)
+    const [signX, signZ] = localToWorld(x, z, rot, shopW / 2 - 0.35, shopZf + 1.25);
+    circle(signX, signZ, 0.2);
+
+    // 가게 앞 왼쪽 화분 원형 콜라이더
+    const [potX, potZ] = localToWorld(x, z, rot, -1.0, shopZf + 0.95);
+    circle(potX, potZ, 0.32);
 
     // 광장에서 각 가게 앞으로 이어지는 작은 길
     const k = 7 / r;
@@ -191,7 +195,7 @@ export function addSouthAvenueAndHarbor(group, colliders, place, circle, factori
 export function addFencedHome(
   group,
   colliders,
-  { id, x, z, rot, houseOpts, yardW = 8, yardFront = 4.4, yardBack = 3, mailColor = 0xffccd9, makeHouse = createHouse }
+  { id, x, z, rot, houseOpts, yardW = 8, yardFront = 4.4, yardBack = 3, mailColor = 0xffccd9, makeHouse = createRoundHouse }
 ) {
   const homeGroup = new THREE.Group();
   homeGroup.name = id || 'fenced-home';
@@ -244,8 +248,8 @@ export function addFencedHome(
   const [fbX, fbZ] = localToWorld(x, z, rot, fbLocal[0], fbLocal[1]);
   colliders.push({ type: 'circle', x: fbX, z: fbZ, r: 0.65 });
 
-  // 집 본체 충돌 박스
-  colliders.push(houseCollider(x, z, rot));
+  // 집 본체 충돌 박스 (둥근 기단 폭+0.5, 깊이+0.5 기준)
+  colliders.push(roundHouseCollider(x, z, rot, { width: houseOpts?.width ?? 5, depth: houseOpts?.depth ?? 4.4 }));
 
   homeGroup.position.set(x, 0, z);
   homeGroup.rotation.y = rot;
