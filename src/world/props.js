@@ -14,8 +14,8 @@ function mk(geo, material, [x, y, z]) {
 export function createLamp() {
   const g = new THREE.Group();
   g.name = 'lamp';
-  g.add(mk(cyl(0.1, 0.14, 0.2), clay(0xd9c7b3), [0, 0.1, 0]));
-  g.add(mk(cyl(0.045, 0.06, 1.9), clay(0xd9c7b3), [0, 1.05, 0]));
+  g.add(mk(cyl(0.1, 0.14, 0.2), clay(0x7a6658), [0, 0.1, 0]));
+  g.add(mk(cyl(0.045, 0.06, 1.9), clay(0x7a6658), [0, 1.05, 0]));
 
   // 가로등 전구: 주간/야간 발광 제어가 가능한 독립 재질
   const bulbMat = new THREE.MeshStandardMaterial({
@@ -35,7 +35,7 @@ export function createLamp() {
   lampLight.position.set(0, 2.05, 0);
   g.add(lampLight);
 
-  g.add(mk(new THREE.ConeGeometry(0.26, 0.2, 12), clay(0xffc2d4), [0, 2.38, 0]));
+  g.add(mk(new THREE.ConeGeometry(0.26, 0.2, 12), clay(0xff7f9f), [0, 2.38, 0]));
   g.traverse((o) => {
     if (o.isMesh && o.name !== 'lamp-bulb') o.castShadow = true;
   });
@@ -46,11 +46,11 @@ export function createLamp() {
 export function createBench() {
   const g = new THREE.Group();
   g.name = 'bench';
-  const wood = clay(0xe3c29f);
+  const wood = clay(0xc98d5a);
   g.add(mk(rbox(1.6, 0.1, 0.5), wood, [0, 0.45, 0]));
   g.add(mk(rbox(1.6, 0.45, 0.08), wood, [0, 0.78, -0.22]));
-  g.add(mk(rbox(0.1, 0.45, 0.45), clay(0xd9b48c), [-0.65, 0.22, 0]));
-  g.add(mk(rbox(0.1, 0.45, 0.45), clay(0xd9b48c), [0.65, 0.22, 0]));
+  g.add(mk(rbox(0.1, 0.45, 0.45), clay(0xb27a4c), [-0.65, 0.22, 0]));
+  g.add(mk(rbox(0.1, 0.45, 0.45), clay(0xb27a4c), [0.65, 0.22, 0]));
   g.traverse((o) => (o.castShadow = o.isMesh));
   return g;
 }
@@ -58,11 +58,11 @@ export function createBench() {
 export function createFountain() {
   const g = new THREE.Group();
   g.name = 'fountain';
-  g.add(mk(cyl(1.6, 1.7, 0.4, 32), clay(0xf6ecdd), [0, 0.2, 0]));
-  g.add(mk(cyl(1.35, 1.35, 0.06, 32), clay(0xbfe4f2), [0, 0.38, 0]));
-  g.add(mk(cyl(0.2, 0.28, 1.1, 14), clay(0xf6ecdd), [0, 0.9, 0]));
-  g.add(mk(new THREE.SphereGeometry(0.34, 16, 12), clay(0xbfe4f2), [0, 1.5, 0]));
-  g.add(mk(cyl(0.7, 0.5, 0.15, 24), clay(0xf6ecdd), [0, 1.05, 0]));
+  g.add(mk(cyl(1.6, 1.7, 0.4, 32), clay(0xe6d8c3), [0, 0.2, 0]));
+  g.add(mk(cyl(1.35, 1.35, 0.06, 32), clay(0x5cc0e6), [0, 0.38, 0]));
+  g.add(mk(cyl(0.2, 0.28, 1.1, 14), clay(0xe6d8c3), [0, 0.9, 0]));
+  g.add(mk(new THREE.SphereGeometry(0.34, 16, 12), clay(0x5cc0e6), [0, 1.5, 0]));
+  g.add(mk(cyl(0.7, 0.5, 0.15, 24), clay(0xe6d8c3), [0, 1.05, 0]));
   g.traverse((o) => (o.castShadow = o.isMesh));
   return g;
 }
@@ -74,19 +74,19 @@ export function createGate(halfWidth = 2.5) {
   const trim = clay(0xfffaf2);
   for (const s of [-1, 1]) {
     g.add(mk(rbox(0.7, 2.4, 0.7, 0.15), trim, [s * halfWidth, 1.2, 0]));
-    g.add(mk(new THREE.SphereGeometry(0.42, 14, 10), clay(0xffc2d4), [s * halfWidth, 2.55, 0]));
+    g.add(mk(new THREE.SphereGeometry(0.42, 14, 10), clay(0xff7f9f), [s * halfWidth, 2.55, 0]));
   }
-  g.add(mk(rbox(halfWidth * 2 + 0.7, 0.45, 0.55, 0.15), clay(0xffc2d4), [0, 2.3, 0]));
-  g.add(mk(rbox(1.7, 0.6, 0.12, 0.06), clay(0xbfe3d0), [0, 1.8, 0.05]));
+  g.add(mk(rbox(halfWidth * 2 + 0.7, 0.45, 0.55, 0.15), clay(0xff7f9f), [0, 2.3, 0]));
+  g.add(mk(rbox(1.7, 0.6, 0.12, 0.06), clay(0x6fc79a), [0, 1.8, 0.05]));
   g.traverse((o) => (o.castShadow = o.isMesh));
   return g;
 }
 
 // 안내 표지판
-export function createSign(color = 0xbfe3d0) {
+export function createSign(color = 0x6fc79a) {
   const g = new THREE.Group();
   g.name = 'sign';
-  g.add(mk(cyl(0.05, 0.05, 1.2, 8), clay(0xd9b48c), [0, 0.6, 0]));
+  g.add(mk(cyl(0.05, 0.05, 1.2, 8), clay(0xb27a4c), [0, 0.6, 0]));
   g.add(mk(rbox(0.8, 0.45, 0.08), clay(color), [0, 1.2, 0]));
   g.traverse((o) => (o.castShadow = o.isMesh));
   return g;

@@ -66,20 +66,20 @@ export function createIsland({ cx = 0, cz = 0, radius = 32, beach = 3.5, sea = 1
   const g = new THREE.Group();
   g.name = 'island';
 
-  const seaMesh = new THREE.Mesh(new THREE.CircleGeometry(sea, 48), clay(0x9fd9ec));
+  const seaMesh = new THREE.Mesh(new THREE.CircleGeometry(sea, 48), clay(0x4fb8dc));
   seaMesh.rotation.x = -Math.PI / 2;
   seaMesh.position.y = -0.25;
   seaMesh.receiveShadow = true;
 
-  const shallow = new THREE.Mesh(new THREE.CircleGeometry(radius + beach + 4, 64), clay(0xb9e7ef));
+  const shallow = new THREE.Mesh(new THREE.CircleGeometry(radius + beach + 4, 64), clay(0x86d6e8));
   shallow.rotation.x = -Math.PI / 2;
   shallow.position.set(cx, -0.22, cz);
 
-  const sand = new THREE.Mesh(cyl(radius + beach, radius + beach + 0.6, 0.4, 72), clay(0xf7e6c4));
+  const sand = new THREE.Mesh(cyl(radius + beach, radius + beach + 0.6, 0.4, 72), clay(0xf3d08e));
   sand.position.set(cx, -0.25, cz);
   sand.receiveShadow = true;
 
-  const grass = new THREE.Mesh(cyl(radius, radius + 0.3, 0.3, 72), clay(0xcdeebf));
+  const grass = new THREE.Mesh(cyl(radius, radius + 0.3, 0.3, 72), clay(0x9fd46e));
   grass.position.set(cx, -0.15, cz);
   grass.receiveShadow = true;
 
@@ -182,18 +182,18 @@ export function createShop({
   // 가게 앞 화분 2개
   const potGeo = cyl(0.26, 0.2, 0.4, 12);
   for (const s of [-1, 1]) {
-    mk(potGeo, 0xde8b6a, [s * 1.9, 0.2, zf + 0.9], g);
-    mk(sphere, 0x8fcf96, [s * 1.9, 0.52, zf + 0.9], g).scale.set(0.3, 0.26, 0.3);
-    mk(sphere, 0xffb3c8, [s * 1.9 + 0.1, 0.7, zf + 0.95], g).scale.setScalar(0.08);
+    mk(potGeo, 0xc8643e, [s * 1.9, 0.2, zf + 0.9], g);
+    mk(sphere, 0x4f9a4a, [s * 1.9, 0.52, zf + 0.9], g).scale.set(0.3, 0.26, 0.3);
+    mk(sphere, 0xff6f91, [s * 1.9 + 0.1, 0.7, zf + 0.95], g).scale.setScalar(0.08);
   }
   return g;
 }
 
 // ---------- 시장 노점 ----------
-export function createStall(roofColors = [0x9fd2f0, 0xfffaf2], goods = [0xff8f8f, 0xffd36e, 0x9be08f]) {
+export function createStall(roofColors = [0x4aa8e0, 0xfffaf2], goods = [0xff8f8f, 0xffd36e, 0x9be08f]) {
   const g = new THREE.Group();
   g.name = 'stall';
-  mk(rbox(1.8, 0.75, 0.9, 0.08), 0xe3c29f, [0, 0.375, 0], g);
+  mk(rbox(1.8, 0.75, 0.9, 0.08), 0xc98d5a, [0, 0.375, 0], g);
 
   const postGeo = cyl(0.05, 0.05, 1.9, 8);
   for (const [x, z] of [
@@ -202,7 +202,7 @@ export function createStall(roofColors = [0x9fd2f0, 0xfffaf2], goods = [0xff8f8f
     [-0.8, 0.38],
     [0.8, 0.38]
   ]) {
-    mk(postGeo, 0xd9b48c, [x, 0.95, z], g);
+    mk(postGeo, 0xb27a4c, [x, 0.95, z], g);
   }
 
   const n = 5;
@@ -220,7 +220,7 @@ export function createStall(roofColors = [0x9fd2f0, 0xfffaf2], goods = [0xff8f8f
 }
 
 // ---------- 가랜드 (삼각 깃발 줄) ----------
-export function createBunting(a, b, { sag = 0.6, colors = [0xffb3c8, 0xffe08a, 0xa8d8ff, 0xb9e8b0] } = {}) {
+export function createBunting(a, b, { sag = 0.6, colors = [0xff6f91, 0xffc531, 0x5fb0f0, 0x8fd16a] } = {}) {
   const g = new THREE.Group();
   g.name = 'bunting';
   const [ax, ay, az] = a;
@@ -240,7 +240,7 @@ export function createBunting(a, b, { sag = 0.6, colors = [0xffb3c8, 0xffe08a, 0
       )
     );
   }
-  const rope = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.015, 4), clay(0xb98b6a));
+  const rope = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.015, 4), clay(0x92603e));
   g.add(rope);
 
   const rot = Math.atan2(bx - ax, bz - az);
@@ -262,9 +262,9 @@ export function createNoticeBoard() {
   g.name = 'notice-board';
   const postGeo = cyl(0.07, 0.08, 1.9, 8);
   for (const s of [-1, 1]) mk(postGeo, 0x9c6c4c, [s * 0.85, 0.95, 0], g);
-  mk(rbox(1.9, 1.1, 0.1, 0.06), 0xd9b48c, [0, 1.35, 0], g);
+  mk(rbox(1.9, 1.1, 0.1, 0.06), 0xb27a4c, [0, 1.35, 0], g);
 
-  const roof = mk(new THREE.ConeGeometry(1, 0.4, 4, 1).rotateY(Math.PI / 4), 0xffb7a8, [0, 2.1, 0], g);
+  const roof = mk(new THREE.ConeGeometry(1, 0.4, 4, 1).rotateY(Math.PI / 4), 0xe8604c, [0, 2.1, 0], g);
   roof.scale.set(1.5, 1, 0.45);
 
   const paperGeo = rbox(0.38, 0.32, 0.03, 0.01);
@@ -298,8 +298,8 @@ export function createDock(length = 10, width = 2.6) {
     if (i % 2) darkPlanks.push(tr);
     else lightPlanks.push(tr);
   }
-  if (darkPlanks.length) g.add(makeInstanced(plankGeo, 0xd9b48c, darkPlanks, { castShadow: false, receiveShadow: true }));
-  if (lightPlanks.length) g.add(makeInstanced(plankGeo, 0xe3c29f, lightPlanks, { castShadow: false, receiveShadow: true }));
+  if (darkPlanks.length) g.add(makeInstanced(plankGeo, 0xb27a4c, darkPlanks, { castShadow: false, receiveShadow: true }));
+  if (lightPlanks.length) g.add(makeInstanced(plankGeo, 0xc98d5a, lightPlanks, { castShadow: false, receiveShadow: true }));
 
   const pilings = [];
   const caps = [];
@@ -310,23 +310,23 @@ export function createDock(length = 10, width = 2.6) {
       caps.push({ x: px, y: 0.48, z: i, sx: 0.13, sy: 0.05, sz: 0.13 });
     }
   }
-  g.add(makeInstanced(cyl(0.12, 0.14, 1.4, 10), 0xb98b6a, pilings));
+  g.add(makeInstanced(cyl(0.12, 0.14, 1.4, 10), 0x92603e, pilings));
   g.add(makeInstanced(sphere, 0xfffaf2, caps, { castShadow: false }));
   return g;
 }
 
 // ---------- 부두 옆 정박된 배 ----------
-export function createBoat(hull = 0xffc2d4) {
+export function createBoat(hull = 0xff7f9f) {
   const g = new THREE.Group();
   g.name = 'boat';
   const body = mk(sphere, hull, [0, 0.1, 0], g);
   body.scale.set(1.3, 0.55, 2.8);
-  mk(rbox(2.2, 0.1, 4.6, 0.05), 0xe3c29f, [0, 0.42, 0], g);
-  mk(cyl(0.07, 0.08, 3.2, 8), 0xb98b6a, [0, 2.0, -0.2], g);
+  mk(rbox(2.2, 0.1, 4.6, 0.05), 0xc98d5a, [0, 0.42, 0], g);
+  mk(cyl(0.07, 0.08, 3.2, 8), 0x92603e, [0, 2.0, -0.2], g);
   const sail = mk(new THREE.ConeGeometry(1, 1, 3), 0xfffaf2, [0, 2.1, 0.5], g);
   sail.scale.set(0.08, 2.4, 1.2);
   sail.rotation.y = Math.PI / 2;
-  mk(sphere, 0xffe08a, [0, 3.65, -0.2], g).scale.setScalar(0.14);
+  mk(sphere, 0xffc531, [0, 3.65, -0.2], g).scale.setScalar(0.14);
   return g;
 }
 
@@ -334,12 +334,12 @@ export function createBoat(hull = 0xffc2d4) {
 export function createGuardBooth() {
   const g = new THREE.Group();
   g.name = 'guard-booth';
-  mk(rbox(1.7, 1.9, 1.5, 0.18), 0xbfe3f0, [0, 0.95, 0], g);
+  mk(rbox(1.7, 1.9, 1.5, 0.18), 0x7cc3e6, [0, 0.95, 0], g);
   mk(rbox(1.2, 0.6, 0.1, 0.05), 0xfffaf2, [0, 1.25, 0.76], g);
   mk(rbox(1.0, 0.45, 0.12, 0.05), 0xd8f1fa, [0, 1.25, 0.78], g);
-  mk(rbox(1.9, 0.12, 0.5, 0.04), 0xe3c29f, [0, 0.95, 0.9], g);
+  mk(rbox(1.9, 0.12, 0.5, 0.04), 0xc98d5a, [0, 0.95, 0.9], g);
 
-  const roof = mk(new THREE.ConeGeometry(1, 0.9, 4, 1).rotateY(Math.PI / 4), 0x7fb6d9, [0, 2.3, 0], g);
+  const roof = mk(new THREE.ConeGeometry(1, 0.9, 4, 1).rotateY(Math.PI / 4), 0x3a7fc7, [0, 2.3, 0], g);
   roof.scale.set(1.35, 1, 1.25);
 
   const sign = textBoard('입도 안내소', 1.3, 0.3, { size: 72, h: 150, bg: '#fffaf2', fg: '#3f6b8c' });
@@ -347,7 +347,7 @@ export function createGuardBooth() {
   g.add(sign);
 
   // 달이(수달 경비원)가 서는 자리 앞 노란 안내 링 (길가 방향 왼쪽 앞)
-  const ring = mk(cyl(0.48, 0.48, 0.03, 20), 0xffe08a, [-1.55, 0.02, 1.05], g);
+  const ring = mk(cyl(0.48, 0.48, 0.03, 20), 0xffc531, [-1.55, 0.02, 1.05], g);
   ring.castShadow = false;
   return g;
 }
@@ -373,7 +373,7 @@ export function createVeggiePatch(w = 2.2, d = 1.6) {
       else greens.push(tr);
     }
   }
-  g.add(makeInstanced(sphere, 0x8fcf96, greens));
+  g.add(makeInstanced(sphere, 0x4f9a4a, greens));
   g.add(makeInstanced(sphere, 0xffa86b, carrots));
   return g;
 }
@@ -383,7 +383,7 @@ export function createTiledPlaza(radius = 7.2) {
   const g = new THREE.Group();
   g.name = 'tiled-plaza';
 
-  const base = mk(cyl(radius, radius, 0.06, 48), 0xf3e4cc, [0, 0.03, 0], g);
+  const base = mk(cyl(radius, radius, 0.06, 48), 0xf0d3a4, [0, 0.03, 0], g);
   base.castShadow = false;
   base.receiveShadow = true;
 
@@ -403,8 +403,8 @@ export function createTiledPlaza(radius = 7.2) {
     if (i % 2) stoneA.push(tr);
     else stoneB.push(tr);
   }
-  g.add(makeInstanced(stoneGeo, 0xe9d4b6, stoneA, { castShadow: false, receiveShadow: true }));
-  g.add(makeInstanced(stoneGeo, 0xdcc6a6, stoneB, { castShadow: false, receiveShadow: true }));
+  g.add(makeInstanced(stoneGeo, 0xd9ae78, stoneA, { castShadow: false, receiveShadow: true }));
+  g.add(makeInstanced(stoneGeo, 0xc99a62, stoneB, { castShadow: false, receiveShadow: true }));
 
   // 바닥 별 무늬 (분수에서 바깥쪽으로 뻗는 방사형 줄)
   const rayGeo = rbox(0.22, 0.02, radius - 2.6, 0.01);
@@ -419,20 +419,20 @@ export function createTiledPlaza(radius = 7.2) {
       ry: Math.PI / 2 - a
     });
   }
-  g.add(makeInstanced(rayGeo, 0xe9d4b6, rays, { castShadow: false, receiveShadow: true }));
+  g.add(makeInstanced(rayGeo, 0xd9ae78, rays, { castShadow: false, receiveShadow: true }));
 
-  const ring = mk(cyl(2.6, 2.6, 0.02, 40), 0xe9d4b6, [0, 0.062, 0], g);
+  const ring = mk(cyl(2.6, 2.6, 0.02, 40), 0xd9ae78, [0, 0.062, 0], g);
   ring.castShadow = false;
   return g;
 }
 
 // ---------- 화분 상자 (길가 장식) ----------
-export function createPlanter(color = 0xe3c29f, flower = 0xffb3c8) {
+export function createPlanter(color = 0xc98d5a, flower = 0xff6f91) {
   const g = new THREE.Group();
   g.name = 'planter';
   mk(rbox(1.2, 0.45, 0.5, 0.08), color, [0, 0.22, 0], g);
   for (let i = 0; i < 4; i++) {
-    mk(sphere, 0x8fcf96, [-0.42 + i * 0.28, 0.5, 0], g).scale.set(0.17, 0.14, 0.17);
+    mk(sphere, 0x4f9a4a, [-0.42 + i * 0.28, 0.5, 0], g).scale.set(0.17, 0.14, 0.17);
     mk(sphere, i % 2 ? flower : 0xfffaf2, [-0.42 + i * 0.28, 0.62, 0.05], g).scale.setScalar(0.07);
   }
   return g;

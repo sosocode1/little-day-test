@@ -6,11 +6,11 @@ export function createTerrain({ villageRadius, outerRadius }) {
   const group = new THREE.Group();
   group.name = 'terrain';
 
-  const village = new THREE.Mesh(new THREE.CircleGeometry(villageRadius, 64), clay(0xcdeebf));
+  const village = new THREE.Mesh(new THREE.CircleGeometry(villageRadius, 64), clay(0x9fd46e));
   village.rotation.x = -Math.PI / 2;
   village.receiveShadow = true;
 
-  const outer = new THREE.Mesh(new THREE.CircleGeometry(outerRadius, 48), clay(0xb5dba9));
+  const outer = new THREE.Mesh(new THREE.CircleGeometry(outerRadius, 48), clay(0x86c45e));
   outer.rotation.x = -Math.PI / 2;
   outer.position.y = -0.03;
   outer.receiveShadow = true;

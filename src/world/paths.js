@@ -8,13 +8,13 @@ const boxGeo = new THREE.BoxGeometry(1, 1, 1);
 export function createPlaza(radius = 6) {
   const group = new THREE.Group();
   group.name = 'plaza';
-  const base = new THREE.Mesh(discGeo, clay(0xf3e4cc));
+  const base = new THREE.Mesh(discGeo, clay(0xf0d3a4));
   base.scale.set(radius, 0.05, radius);
   base.position.y = 0.025;
-  const ring = new THREE.Mesh(discGeo, clay(0xe9d4b6));
+  const ring = new THREE.Mesh(discGeo, clay(0xd9ae78));
   ring.scale.set(radius * 0.72, 0.05, radius * 0.72);
   ring.position.y = 0.04;
-  const inner = new THREE.Mesh(discGeo, clay(0xf3e4cc));
+  const inner = new THREE.Mesh(discGeo, clay(0xf0d3a4));
   inner.scale.set(radius * 0.66, 0.05, radius * 0.66);
   inner.position.y = 0.045;
   for (const m of [base, ring, inner]) m.receiveShadow = true;
@@ -29,7 +29,7 @@ export function createPathSegment(a, b, width = 2) {
   const dx = b[0] - a[0];
   const dz = b[1] - a[1];
   const len = Math.hypot(dx, dz);
-  const color = 0xf0dfc4;
+  const color = 0xeac48c;
 
   const strip = new THREE.Mesh(boxGeo, clay(color));
   strip.scale.set(width, 0.03, len);

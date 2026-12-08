@@ -117,10 +117,10 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
   group.add(createBunting([poleOffset, 4.1, -poleOffset], [-poleOffset, 4.1, poleOffset], { sag: 0.45 }));
 
   // 노점 2개 + 충돌 박스
-  place(createStall([0x9fd2f0, 0xfffaf2]), -5.3, 0.8, Math.PI / 2);
+  place(createStall([0x4aa8e0, 0xfffaf2]), -5.3, 0.8, Math.PI / 2);
   colliders.push({ type: 'box', x: -5.3, z: 0.8, hw: 1.0, hd: 0.6, rot: Math.PI / 2 });
 
-  place(createStall([0xffc2a8, 0xfffaf2], [0xffe08a, 0xc9b3ff, 0xff8f8f]), 5.3, 0.8, -Math.PI / 2);
+  place(createStall([0xff8a5c, 0xfffaf2], [0xffc531, 0xa07cf0, 0xff6a5c]), 5.3, 0.8, -Math.PI / 2);
   colliders.push({ type: 'box', x: 5.3, z: 0.8, hw: 1.0, hd: 0.6, rot: -Math.PI / 2 });
 
   // 의뢰 게시판 + 충돌 박스
@@ -182,7 +182,7 @@ export function addSouthAvenueAndHarbor(group, colliders, place, circle, factori
       place(createScaledLamp(makeLamp), s * 2.5, z);
       circle(s * 2.5, z, 0.27);
 
-      place(createPlanter(0xe3c29f, s < 0 ? 0xffb3c8 : 0xffe08a), s * 2.6, z + 2.5, Math.PI / 2);
+      place(createPlanter(0xc98d5a, s < 0 ? 0xff6f91 : 0xffc531), s * 2.6, z + 2.5, Math.PI / 2);
       colliders.push({ type: 'box', x: s * 2.6, z: z + 2.5, hw: 0.32, hd: 0.68, rot: 0 });
     }
   }
@@ -212,7 +212,7 @@ export function addSouthAvenueAndHarbor(group, colliders, place, circle, factori
   colliders.push({ type: 'box', x: boothX, z: boothZ, hw: 1.05, hd: 1.05, rot: boothRot });
 
   // 입구 반대편 안내 표지판 + 충돌
-  place(makeSign(0xbfe3f0), -3.6, 26.1, 0.3);
+  place(makeSign(0x7cc3e6), -3.6, 26.1, 0.3);
   circle(-3.6, 26.1, 0.3);
 
   // 수달 경비원 '달이'가 설 자리 (입도 안내소 노란 링 위, 부두 바로 앞)

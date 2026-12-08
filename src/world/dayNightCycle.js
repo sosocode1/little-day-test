@@ -44,14 +44,34 @@ const KEYFRAMES = [
     dirInt: 0.95
   },
   {
-    time: 12.0, // 정오 (12:00) - 기존 기준 키프레임 (안개 등 레거시 호환)
+    time: 8.0, // 오전 낮 시작 (08:00) — 또렷한 낮 조명 구간
     sky: 0xfbeee4,
     fog: 0xfbeee4,
     hemiSky: 0xffffff,
     hemiGround: 0xffe3ee,
-    hemiInt: 1.70,
+    hemiInt: 1.05,
     dirColor: 0xfff1dd,
-    dirInt: 1.15
+    dirInt: 1.90
+  },
+  {
+    time: 12.0, // 정오 (12:00) — 또렷한 낮 조명 기준
+    sky: 0xfbeee4,
+    fog: 0xfbeee4,
+    hemiSky: 0xffffff,
+    hemiGround: 0xffe3ee,
+    hemiInt: 1.05,
+    dirColor: 0xfff1dd,
+    dirInt: 1.90
+  },
+  {
+    time: 16.0, // 오후 낮 유지 (16:00)
+    sky: 0xfbeee4,
+    fog: 0xfbeee4,
+    hemiSky: 0xffffff,
+    hemiGround: 0xffe3ee,
+    hemiInt: 1.05,
+    dirColor: 0xfff1dd,
+    dirInt: 1.90
   },
   {
     time: 17.5, // 늦은 오후 골든 아워 (17:30)
@@ -125,13 +145,13 @@ export function createDayNightCycle(scene, timeSystem) {
   scene.background = new THREE.Color(0xd6efff);
   scene.fog = new THREE.Fog(0xd2ecfc, 36, 95);
 
-  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xffe3ee, 1.5);
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xffe3ee, 1.05);
   scene.add(hemiLight);
 
-  const mainLight = new THREE.DirectionalLight(0xfff1dd, 1.15);
+  const mainLight = new THREE.DirectionalLight(0xfff1dd, 1.9);
   mainLight.name = 'celestial-light';
   mainLight.castShadow = true;
-  mainLight.shadow.intensity = 0.45;
+  mainLight.shadow.intensity = 0.6;
   mainLight.shadow.mapSize.set(2048, 2048);
   const cam = mainLight.shadow.camera;
   cam.left = cam.bottom = -16;
@@ -420,7 +440,7 @@ export function createDayNightCycle(scene, timeSystem) {
       );
 
       const shadowFactor = weatherMod?.shadowMult ?? 1.0;
-      mainLight.shadow.intensity = (isDaytime ? 0.45 : 0.32) * shadowFactor;
+      mainLight.shadow.intensity = (isDaytime ? 0.6 : 0.32) * shadowFactor;
     }
   };
 }

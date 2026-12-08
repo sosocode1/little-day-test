@@ -5,8 +5,8 @@ const sphereGeo = new THREE.SphereGeometry(1, 16, 12);
 const trunkGeo = new THREE.CylinderGeometry(0.18, 0.26, 1.6, 8);
 const coneGeo = new THREE.ConeGeometry(1, 1, 10);
 
-const GREENS = [0x9fd8a0, 0xb4e3a8, 0xa8dcae, 0xbfe8b0];
-const FLOWER_COLORS = [0xffb3c8, 0xffe08a, 0xffffff, 0xc9b3ff, 0xffa8a8, 0xa8d8ff];
+const GREENS = [0x5fb35a, 0x7cc65f, 0x58a85e, 0x8fd16a];
+const FLOWER_COLORS = [0xff6f91, 0xffc531, 0xffffff, 0xa07cf0, 0xff6a5c, 0x5fb0f0];
 
 function sph(color, r, [sx, sy, sz], [x, y, z]) {
   const m = new THREE.Mesh(sphereGeo, clay(color));
@@ -19,20 +19,20 @@ function sph(color, r, [sx, sy, sz], [x, y, z]) {
 export function createTree(type = 'round', scale = 1) {
   const g = new THREE.Group();
   g.name = `tree-${type}`;
-  const trunk = new THREE.Mesh(trunkGeo, clay(0xb98b6a));
+  const trunk = new THREE.Mesh(trunkGeo, clay(0x92603e));
   trunk.position.y = 0.8;
   g.add(trunk);
 
   if (type === 'pine') {
-    for (const [r, h, y, c] of [[1.2, 1.4, 1.6, 0x8fcfa5], [0.95, 1.3, 2.4, 0x9ad7ae], [0.65, 1.2, 3.1, 0xa8e0ba]]) {
+    for (const [r, h, y, c] of [[1.2, 1.4, 1.6, 0x3f9465], [0.95, 1.3, 2.4, 0x4aa36f], [0.65, 1.2, 3.1, 0x5cb27a]]) {
       const cone = new THREE.Mesh(coneGeo, clay(c));
       cone.scale.set(r, h, r);
       cone.position.y = y;
       g.add(cone);
     }
   } else {
-    const c1 = type === 'cherry' ? 0xffc5d8 : 0x9fd8a0;
-    const c2 = type === 'cherry' ? 0xffb3cc : 0xb4e3a8;
+    const c1 = type === 'cherry' ? 0xff95b8 : 0x5fb35a;
+    const c2 = type === 'cherry' ? 0xff7fa8 : 0x7cc65f;
     g.add(sph(c1, 1.25, [1, 0.9, 1], [0, 2.3, 0]));
     g.add(sph(c2, 0.85, [1, 0.9, 1], [0.7, 1.9, 0.3]));
     g.add(sph(c2, 0.85, [1, 0.9, 1], [-0.65, 1.95, -0.35]));
@@ -47,9 +47,9 @@ export function createTree(type = 'round', scale = 1) {
 export function createBush(scale = 1) {
   const g = new THREE.Group();
   g.name = 'bush';
-  g.add(sph(0x9fd8a0, 0.6, [1, 0.8, 1], [0, 0.4, 0]));
-  g.add(sph(0xb4e3a8, 0.45, [1, 0.8, 1], [0.45, 0.32, 0.15]));
-  g.add(sph(0xa8dcae, 0.4, [1, 0.8, 1], [-0.4, 0.3, -0.1]));
+  g.add(sph(0x5fb35a, 0.6, [1, 0.8, 1], [0, 0.4, 0]));
+  g.add(sph(0x7cc65f, 0.45, [1, 0.8, 1], [0.45, 0.32, 0.15]));
+  g.add(sph(0x58a85e, 0.4, [1, 0.8, 1], [-0.4, 0.3, -0.1]));
   g.scale.setScalar(scale);
   return g;
 }
@@ -59,7 +59,7 @@ export function createFlowerBed(radius = 1.5, seed = 1, count = 30) {
   const rng = createRng(seed);
   const g = new THREE.Group();
   g.name = 'flowerbed';
-  const mound = sph(0xa5d99b, radius, [1, 0.2, 1], [0, 0.02, 0]);
+  const mound = sph(0x6fbf5a, radius, [1, 0.2, 1], [0, 0.02, 0]);
   mound.receiveShadow = true;
   g.add(mound);
 
@@ -85,7 +85,7 @@ export function createFlowerBed(radius = 1.5, seed = 1, count = 30) {
 export function createForest(positions, seed = 7) {
   const rng = createRng(seed);
   const n = positions.length;
-  const trunks = new THREE.InstancedMesh(trunkGeo, clay(0xb98b6a), n);
+  const trunks = new THREE.InstancedMesh(trunkGeo, clay(0x92603e), n);
   const canopyA = new THREE.InstancedMesh(sphereGeo, clay(0xffffff), n);
   const canopyB = new THREE.InstancedMesh(sphereGeo, clay(0xffffff), n);
   const d = new THREE.Object3D();
