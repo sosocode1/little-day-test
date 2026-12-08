@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { createRoundHouse, createRoundShop, roundHouseCollider, roundPeakY } from './houseRound.js';
 import { createPathSegment } from './paths.js';
 import { createFlowerBed, createForest } from './plants.js';
-import { createLamp, createBench, createFountain, createRoundGate, createSign } from './props.js';
+import { createLamp, createBench, createRoundGate, createSign } from './props.js';
+import { createFlowerFountain } from './flowerFountain.js';
 import { createRng } from './materials.js';
 import {
   createFence,
@@ -64,15 +65,15 @@ export function buildNorthForest(cx, cz, rIn, rOut, seed, count = 95, maxZ = 2) 
 
 // ---------- 2. 탁 트인 타일 광장 + 노점 + 의뢰 게시판 + 벤치 + 북쪽 가게 4채 ----------
 export function addPlazaAndShops(group, colliders, place, circle, factories = {}, cameraObstacles = null) {
-  const makeFountain = factories.fountain || createFountain;
+  const makeFountain = factories.fountain || createFlowerFountain;
   const makeBench = factories.bench || createBench;
   const addObstacle = (obj) => {
     if (cameraObstacles && obj) cameraObstacles.push(obj);
   };
 
-  // 넓은 타일 광장 (반지름 7.2) + 분수 (광장 가로등·깃발 기둥 없이 탁 트이게 유지)
+  // 넓은 타일 광장 (반지름 7.2) + 꽃 분수 (광장 가로등·깃발 기둥 없이 탁 트이게 유지)
   group.add(createTiledPlaza(7.2));
-  place(makeFountain(), 0, 0);
+  const fountain = place(makeFountain(), 0, 0);
   circle(0, 0, 1.75);
 
   // 노점 2개 + 충돌 박스
@@ -114,20 +115,18 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
     colliders.push(roundHouseCollider(x, z, rot, { width: shopW, depth: shopD }));
     shopPeaks[s.name] = [x, roundPeakY(s), z];
 
-    // 가게 앞 오른쪽 그림 간판 막대 원형 콜라이더 (반지름 0.2)
-    const [signX, signZ] = localToWorld(x, z, rot, shopW / 2 - 0.35, shopZf + 1.25);
-    circle(signX, signZ, 0.2);
-
-    // 가게 앞 왼쪽 화분 원형 콜라이더
-    const [potX, potZ] = localToWorld(x, z, rot, -1.0, shopZf + 0.95);
-    circle(potX, potZ, 0.32);
+    // 가게 앞 양쪽 화분 원형 콜라이더 (왼쪽 -1.0, 오른쪽 +1.0)
+    for (const s of [-1, 1]) {
+      const [potX, potZ] = localToWorld(x, z, rot, s * 1.0, shopZf + 0.95);
+      circle(potX, potZ, 0.32);
+    }
 
     // 광장에서 각 가게 앞으로 이어지는 작은 길
     const k = 7 / r;
     group.add(createPathSegment([x * k, z * k], [x * 0.78, z * 0.78], 1.8));
   }
 
-  return { shopPeaks };
+  return { shopPeaks, fountain };
 }
 
 // ---------- 2-1. 지붕 꼭대기끼리 잇는 광장 가랜드 (콜라이더 없음) ----------

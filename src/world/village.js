@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { createPathSegment } from './paths.js';
 import { createRoundHouse, roundPeakY } from './houseRound.js';
 import { createTree, createBush, createFlowerBed } from './plants.js';
-import { createLamp, createBench, createFountain, createGate, createRoundGate, createSign } from './props.js';
+import { createLamp, createBench, createGate, createRoundGate, createSign } from './props.js';
+import { createFlowerFountain } from './flowerFountain.js';
 import { createNPC } from '../character/npc.js';
 import { createIsland } from './villageProps.js';
 import {
@@ -30,7 +31,7 @@ export const assetFactories = {
   flowerBed: createFlowerBed,
   lamp: createLamp,
   bench: createBench,
-  fountain: createFountain,
+  fountain: createFlowerFountain,
   gate: createGate,
   roundGate: createRoundGate,
   sign: createSign
@@ -59,7 +60,7 @@ export function createVillage() {
   cameraObstacles.push(northForest);
 
   // ----- 2. 탁 트인 중앙 타일 광장 + 노점 2개 + 의뢰 게시판 + 벤치 + 북쪽 가게 4채 -----
-  const { shopPeaks } = addPlazaAndShops(group, colliders, place, circle, f, cameraObstacles);
+  const { shopPeaks, fountain } = addPlazaAndShops(group, colliders, place, circle, f, cameraObstacles);
 
   // ----- 3. 남쪽 큰길(가로등 2쌍 + 화단 상자 1쌍) + 새 입구 게이트 + 입도 안내소 + 부두 & 배 -----
   const { otterPos } = addSouthAvenueAndHarbor(group, colliders, place, circle, f, cameraObstacles);
@@ -217,6 +218,7 @@ export function createVillage() {
     group,
     colliders,
     cameraObstacles,
+    fountain,
     spawn,
     houses,
     npcs,

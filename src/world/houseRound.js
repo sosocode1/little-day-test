@@ -171,7 +171,8 @@ export function createRoundHouse({
   wood = 0x9a6440,
   glassColor = 0x9fd3ea,
   isPlayerHouse = false,
-  shop = false // true면 문 위 작은 차양 대신 가게용 줄무늬 둥근 차양 사용
+  shop = false, // true면 문 위 작은 차양 대신 가게용 줄무늬 둥근 차양 사용
+  attic = true // false면 지붕 앞 다락 창을 생략 (가게 박공 그림 간판 자리)
 } = {}) {
   const g = new THREE.Group();
   g.name = isPlayerHouse ? 'player-cottage' : 'house';
@@ -191,17 +192,19 @@ export function createRoundHouse({
   const roofGeo = extrude(roundedTriangle(roofW, roofH, 0.55), roofD, 0.22);
   mk(roofGeo, roof, [0, top - 0.35, -roofD / 2], g);
 
-  // 지붕 앞면 동그란 다락 창 (밤 불빛 포함)
-  roundWindow(g, {
-    x: 0,
-    y: top - 0.35 + roofH * 0.38,
-    z: roofD / 2 + 0.2,
-    r: 0.34,
-    trim,
-    glassColor,
-    box: wood,
-    flowers: false
-  });
+  // 지붕 앞면 동그란 다락 창 (밤 불빛 포함, attic: false면 생략)
+  if (attic) {
+    roundWindow(g, {
+      x: 0,
+      y: top - 0.35 + roofH * 0.38,
+      z: roofD / 2 + 0.2,
+      r: 0.34,
+      trim,
+      glassColor,
+      box: wood,
+      flowers: false
+    });
+  }
   // 지붕 꼭대기 동글 장식
   mk(sphere, darker(roof, 0.9), [0, top - 0.35 + roofH + 0.08, 0], g).scale.set(0.24, 0.24, 0.24);
 
@@ -503,7 +506,7 @@ export function createHangingSign(kind, name, color = 0x9a6440, bg = '#8a5636') 
   return g;
 }
 
-// 둥근 가게: 동글동글 집 + 줄무늬 둥근 차양 + 오른쪽 나무 막대 그림 간판 + 왼쪽 화분
+// 둥근 가게: 동글동글 집(다락 창 생략) + 줄무늬 둥근 차양 + 지붕 박공 동그란 그림 간판 + 앞 양쪽 화분
 export function createRoundShop({
   name = '잡화점',
   icon = 'basket',
@@ -511,10 +514,15 @@ export function createRoundShop({
   width = 4.8,
   ...opts
 } = {}) {
-  const g = createRoundHouse({ ...opts, width, shop: true });
+  const g = createRoundHouse({ ...opts, width, shop: true, attic: false });
   g.name = `shop-${name}`;
-  const zf = (opts.depth ?? 4.4) / 2;
+  const depth = opts.depth ?? 4.4;
+  const zf = depth / 2;
   const y0 = 0.32;
+  const H = opts.style === 'tall' ? 4.0 : 2.6;
+  const top = y0 + H;
+  const roofH = opts.style === 'tall' ? 2.0 : 2.2;
+  const roofD = depth + 0.5;
 
   // 몽글몽글 줄무늬 차양 + 아래 동그란 술
   const aw = width - 0.7;
@@ -531,16 +539,25 @@ export function createRoundShop({
     mk(sphere, stripe[i % 2], [x, y0 + 1.95, zf + 0.77], g).scale.set(aw / n / 2, 0.15, 0.12);
   }
 
-  // 오른쪽 나무 막대에 매달린 둥근 그림 간판
+  // 지붕 앞 세모 면(박공) 동그란 그림 간판 + 크림색 도넛 테두리 (다락 창 자리)
   const bgHex = '#' + new THREE.Color(stripe[0]).multiplyScalar(0.85).getHexString();
-  const sign = createHangingSign(icon, name, 0x9a6440, bgHex);
-  sign.position.set(width / 2 - 0.35, 0, zf + 1.25);
-  g.add(sign);
+  const badgeRadius = 0.38;
+  const badge = createRoundIconBadge(icon, bgHex, badgeRadius, 0x9a6440);
+  badge.position.set(0, top - 0.35 + roofH * 0.4, roofD / 2 + 0.24);
+  g.add(badge);
+  mk(
+    new THREE.TorusGeometry(badgeRadius * 1.18, 0.07, 10, 32),
+    0xfff6e6,
+    [0, badge.position.y, roofD / 2 + 0.22],
+    g
+  );
 
-  // 왼쪽 앞 화분 1개 (오른쪽은 간판 자리)
-  mk(new THREE.CylinderGeometry(0.26, 0.2, 0.4, 14), 0xc8643e, [-1.0, 0.2, zf + 0.95], g);
-  mk(sphere, 0x4f9a4a, [-1.0, 0.52, zf + 0.95], g).scale.set(0.3, 0.26, 0.3);
-  mk(sphere, stripe[0], [-0.9, 0.72, zf + 1.0], g).scale.setScalar(0.08);
+  // 앞 양쪽 화분 (왼쪽 -1.0, 오른쪽 +1.0)
+  for (const s of [-1, 1]) {
+    mk(new THREE.CylinderGeometry(0.26, 0.2, 0.4, 14), 0xc8643e, [s * 1.0, 0.2, zf + 0.95], g);
+    mk(sphere, 0x4f9a4a, [s * 1.0, 0.52, zf + 0.95], g).scale.set(0.3, 0.26, 0.3);
+    mk(sphere, stripe[0], [s * 1.0 + 0.1, 0.72, zf + 1.0], g).scale.setScalar(0.08);
+  }
 
   return g;
 }

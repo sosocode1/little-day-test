@@ -24,6 +24,8 @@ export function createScene(timeSystem) {
   // 4. 마을 야간 가로등, 창문 불빛 및 반딧불이 관리자
   const nightEffects = createNightEffects(scene, village.group);
 
+  let fountainElapsed = 0;
+
   return {
     scene,
     env: dayNightCycle,
@@ -58,6 +60,11 @@ export function createScene(timeSystem) {
         );
         if (currentAreaId === 'village') {
           nightEffects.update(dt, timeSystem, false);
+          if (village.fountain?.userData?.update) {
+            fountainElapsed += dt;
+            const fountainBright = 0.45 + 0.55 * dayNightCycle.getDayFactor();
+            village.fountain.userData.update(fountainElapsed, fountainBright);
+          }
         } else {
           nightEffects.firefliesGroup.visible = false;
           if (areaManager) {
