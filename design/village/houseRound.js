@@ -403,7 +403,7 @@ export function createRoundShop({ name = '잡화점', icon = 'basket', stripe = 
     // 지붕 앞 박공(세모 면) 가운데에 큰 동그란 간판. 다락 창 자리. 둘레에 크림색 도넛 테
     const roofH = opts.style === 'tall' ? 2.0 : 2.2;
     const roofD = (opts.depth ?? 4.4) + 0.5;
-    const r = 0.5;
+    const r = 0.38; // 처음 시안 0.5 에서 줄임
     const badge = createRoundIconBadge(icon, signBg, r, 0x9a6440);
     badge.position.set(0, top - 0.35 + roofH * 0.4, roofD / 2 + 0.24);
     g.add(badge);
