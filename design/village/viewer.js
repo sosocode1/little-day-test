@@ -8,7 +8,7 @@ import { createNPC } from '../../src/character/npc.js';
 import { createPlayer } from '../../src/character/player.js';
 import { createConceptA, createConceptB, createConceptC } from './villageConcepts.js';
 import { createConceptA2 } from './conceptA2.js';
-import { createConceptA3, createConceptA4, createConceptA5, createConceptA5g1, createConceptA5g2, createConceptA5g3, createConceptA5g4 } from './conceptA3.js';
+import { createConceptA3, createConceptA4, createConceptA5, createConceptA5g1, createConceptA5g2, createConceptA5g3, createConceptA5g4, createConceptA6 } from './conceptA3.js';
 
 const INFO = {
   current: ['지금 마을', '넓은 잔디 위에 집 3채가 멀리 떨어져 있고, 둘레는 생울타리 + 숲'],
@@ -20,6 +20,7 @@ const INFO = {
   A5g2: ['게이트 안 2. 알약 빔', '버섯 모자 위를 잇는 통통한 둥근 빔 + 꽃 + 매달린 배 엠블럼'],
   A5g3: ['게이트 안 3. 마디 게이트', '기둥과 같은 통통한 마디 구슬 가로대 + 가운데 버섯 모자'],
   A5g4: ['게이트 안 4. 마디 + 꽃', '마디 게이트, 버섯 모자 대신 꼭대기에 분홍 꽃'],
+  A6: ['A 6차. 그림 간판', '의뢰 게시판·입도 안내소의 한글 글자 판을 동그란 그림 간판으로'],
   A: ['A. 아늑한 광장 상점가', '가게 4채가 광장을 반원으로 감싸고, 노점·가랜드·의뢰 게시판으로 "마을 중심"을 만든다'],
   B: ['B. 항구 거리 마을', '배에서 내리면 바닷가에 집과 가게가 한 줄로 늘어선 항구. 등대가 보이는 섬 마을'],
   C: ['C. 개울과 오솔길 정원 마을', '구불구불한 길, 개울 위 아치 다리, 울타리 마당이 있는 조용한 동네'],
@@ -59,7 +60,7 @@ function build() {
     scene.add(v.group);
     current = { startPos: [0, 13], plaza: [0, 0] };
   } else {
-    current = { A: createConceptA, A2: createConceptA2, A3: createConceptA3, A4: createConceptA4, A5: createConceptA5, A5g1: createConceptA5g1, A5g2: createConceptA5g2, A5g3: createConceptA5g3, A5g4: createConceptA5g4, B: createConceptB, C: createConceptC }[conceptId]();
+    current = { A: createConceptA, A2: createConceptA2, A3: createConceptA3, A4: createConceptA4, A5: createConceptA5, A5g1: createConceptA5g1, A5g2: createConceptA5g2, A5g3: createConceptA5g3, A5g4: createConceptA5g4, A6: createConceptA6, B: createConceptB, C: createConceptC }[conceptId]();
     scene.add(current.group);
     // 크기 비교용 주민 2명 (광장)
     const [px, pz] = current.plaza;
@@ -67,7 +68,7 @@ function build() {
     const f = createNPC('fox', px + 3.4, pz + 2.2, -0.5);
     scene.add(r.root, f.root);
   }
-  if (['A2', 'A3', 'A4', 'A5', 'A5g1', 'A5g2', 'A5g3', 'A5g4'].includes(conceptId)) vividLighting();
+  if (['A2', 'A3', 'A4', 'A5', 'A5g1', 'A5g2', 'A5g3', 'A5g4', 'A6'].includes(conceptId)) vividLighting();
   const [sx, sz] = current.startPos;
   const player = createPlayer('female', new THREE.Vector3(sx, 0, sz));
   player.position.set(sx, conceptId === 'B' ? 0.1 : 0, sz);
@@ -114,6 +115,12 @@ function setView(v) {
     // 잡화점 가까이 (간판·차양 확인)
     camera.position.set(-2.2, 2.6, -4.6);
     controls.target.set(-5.4, 2.2, -10.6);
+  } else if (v === 'board') {
+    camera.position.set(1.6, 2.4, 10.6);
+    controls.target.set(3.2, 1.7, 5.8);
+  } else if (v === 'booth') {
+    camera.position.set(2.4, 2.2, 30.2);
+    controls.target.set(4.6, 1.5, 25.7);
   } else if (v === 'gatefront') {
     // 배에서 내리며 게이트 전체를 볼 때
     camera.position.set(-2.2, 3.0, 36);

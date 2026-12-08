@@ -65,19 +65,19 @@ function fencedHome(group, x, z, rot, houseOpts, { yardW = 8, yardFront = 4.4, y
 }
 
 // 입구 공통: 부두 + 배 + 수달 초소 + 아치
-function harborEntrance(group, { coastZ, gateZ, dockLen = 10, booth = [4.6, gateZ + 1.2, -0.35], makeGate = () => createGate(2.5) }) {
+function harborEntrance(group, { coastZ, gateZ, dockLen = 10, booth = [4.6, gateZ + 1.2, -0.35], makeGate = () => createGate(2.5), iconBadges = false }) {
   const place = placer(group);
   place(createDock(dockLen), 0, coastZ - 1.5, 0, 0.12);
   place(createBoat(), 2.9, coastZ + dockLen - 3, 0.12, -0.15);
   place(makeGate(), 0, gateZ);
-  place(createGuardBooth(), booth[0], booth[1], booth[2]);
+  place(createGuardBooth({ iconBadge: iconBadges }), booth[0], booth[1], booth[2]);
   place(createSign(0xbfe3f0), -3.6, gateZ + 1.6, 0.3);
 }
 
 // =====================================================================
 // 시안 A: 아늑한 광장 상점가 — 광장을 가게들이 빙 둘러싸서 "마을 중심"이 확실하게 보인다
 // =====================================================================
-export function createConceptA({ makeHouse = createHouse, makeShop = createShop, shops: shopOverride = null, homes = null, lampScale = 1, tallBunting = false, makeLamp = null, lampBuntingY = 2.3, plazaLamps = true, roadLampZ = [11, 16, 21], roadPlanterZ = null, roofPeakY = null, makeGate } = {}) {
+export function createConceptA({ makeHouse = createHouse, makeShop = createShop, shops: shopOverride = null, homes = null, lampScale = 1, tallBunting = false, makeLamp = null, lampBuntingY = 2.3, plazaLamps = true, roadLampZ = [11, 16, 21], roadPlanterZ = null, roofPeakY = null, makeGate, iconBadges = false } = {}) {
   const peaks = {}; // roofPeakY 가 있으면 지붕 꼭대기 좌표를 모아 가랜드를 잇는다
   const lamp = () => { if (makeLamp) return makeLamp(); const l = createLamp(); l.scale.setScalar(lampScale); return l; };
   const group = new THREE.Group();
@@ -107,7 +107,7 @@ export function createConceptA({ makeHouse = createHouse, makeShop = createShop,
   }
   place(createStall([0x9fd2f0, 0xfffaf2]), -5.3, 0.8, Math.PI / 2);
   place(createStall([0xffc2a8, 0xfffaf2], [0xffe08a, 0xc9b3ff, 0xff8f8f]), 5.3, 0.8, -Math.PI / 2);
-  place(createNoticeBoard(), 3.2, 5.8, faceTo(3.2, 5.8, 0, 14));
+  place(createNoticeBoard({ iconBadge: iconBadges }), 3.2, 5.8, faceTo(3.2, 5.8, 0, 14));
   for (const s of [-1, 1]) place(createBench(), s * 2.6, 3.6, Math.PI);
 
   // 가게 4채가 광장 북쪽을 반원으로 감싼다 (가운데는 숲으로 가는 길)
@@ -133,7 +133,7 @@ export function createConceptA({ makeHouse = createHouse, makeShop = createShop,
   for (const z of roadPlanterZ || roadLampZ.map((v) => v + 2.5)) {
     for (const s of [-1, 1]) place(createPlanter(0xe3c29f, s < 0 ? 0xffb3c8 : 0xffe08a), s * 2.6, z, Math.PI / 2);
   }
-  harborEntrance(group, { coastZ: 28, gateZ: 24.5, ...(makeGate ? { makeGate } : {}) });
+  harborEntrance(group, { coastZ: 28, gateZ: 24.5, iconBadges, ...(makeGate ? { makeGate } : {}) });
 
   // 숲 가는 길 (북쪽)
   group.add(createPathSegment([0, -7], [0, -22], 2.4));

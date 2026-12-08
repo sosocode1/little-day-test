@@ -268,6 +268,36 @@ function drawIcon(ctx, kind, cx, cy, s) {
     ctx.beginPath();
     ctx.arc(cx, cy - 0.12 * s, 0.12 * s, 0, Math.PI * 2);
     ctx.fill();
+  } else if (kind === 'info') {
+    // 동그라미 안 i
+    ctx.fillStyle = '#fff6e6';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 0.34 * s, 0.1 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(cx - 0.085 * s, cy - 0.16 * s, 0.17 * s, 0.56 * s, 0.07 * s);
+    ctx.fill();
+  } else if (kind === 'notice') {
+    // 압정 꽂힌 쪽지 + 느낌표 (의뢰)
+    ctx.fillStyle = '#fff6e6';
+    ctx.save();
+    ctx.translate(cx, cy + 0.04 * s);
+    ctx.rotate(-0.08);
+    ctx.beginPath();
+    ctx.roundRect(-0.36 * s, -0.4 * s, 0.72 * s, 0.84 * s, 0.06 * s);
+    ctx.fill();
+    ctx.fillStyle = '#e8604c';
+    ctx.beginPath();
+    ctx.roundRect(-0.055 * s, -0.2 * s, 0.11 * s, 0.38 * s, 0.05 * s);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0.29 * s, 0.065 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#ffc531';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 0.38 * s, 0.1 * s, 0, Math.PI * 2);
+    ctx.fill();
   } else if (kind === 'letter') {
     ctx.fillStyle = '#fff6e6';
     const w = 0.9 * s;
@@ -372,4 +402,22 @@ export function createRoundShop({ name = '잡화점', icon = 'basket', stripe = 
     mk(sphere, stripe[0], [s * 1.0 + 0.1, 0.72, zf + 1.0], g).scale.setScalar(0.08);
   }
   return g;
+}
+
+// 동그란 그림 간판 판만 (막대 없이). 원판이 앞(+z)을 본다. 게시판·안내소처럼 건물에 바로 붙일 때 사용
+export function createRoundIconBadge(kind, bg = '#8a5636', radius = 0.36, rimColor = 0x9a6440) {
+  const disc = new THREE.Group();
+  disc.name = 'icon-badge';
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.1, radius * 1.1, 0.1, 32), clay(rimColor));
+  rim.rotation.x = Math.PI / 2;
+  rim.castShadow = true;
+  disc.add(rim);
+  const tex = signTexture(kind, '', bg);
+  for (const s of [-1, 1]) {
+    const face = new THREE.Mesh(new THREE.CircleGeometry(radius, 32), new THREE.MeshBasicMaterial({ map: tex }));
+    face.position.z = s * 0.056;
+    face.rotation.y = s > 0 ? 0 : Math.PI;
+    disc.add(face);
+  }
+  return disc;
 }

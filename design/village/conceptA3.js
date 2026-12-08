@@ -43,7 +43,7 @@ export function createConceptA4() {
 export const roundPeakY = (o) => (o.style === 'tall' ? 0.32 + 4.0 - 0.35 + 2.0 + 0.1 : 0.32 + 2.6 - 0.35 + 2.2 + 0.1);
 
 // A 5차: 광장을 탁 트이게. 광장 가로등·깃발 기둥 없음, 큰길 가로등 2쌍(원래 크기), 가랜드는 지붕 꼭대기끼리
-export function createConceptA5({ gateTop = 'arch', gateTopper = 'mushroom' } = {}) {
+export function createConceptA5({ gateTop = 'arch', gateTopper = 'mushroom', iconBadges = false } = {}) {
   const res = createConceptA({
     makeHouse: createRoundHouse,
     makeShop: createRoundShop,
@@ -54,6 +54,7 @@ export function createConceptA5({ gateTop = 'arch', gateTopper = 'mushroom' } = 
     roadPlanterZ: [16],
     roofPeakY: roundPeakY,
     makeGate: () => createRoundGate({ top: gateTop, topper: gateTopper }),
+    iconBadges,
   });
   applyVividPalette(res.group);
   return res;
@@ -63,3 +64,4 @@ export const createConceptA5g1 = () => createConceptA5({ gateTop: 'garland' });
 export const createConceptA5g2 = () => createConceptA5({ gateTop: 'beam' });
 export const createConceptA5g3 = () => createConceptA5({ gateTop: 'knots' });
 export const createConceptA5g4 = () => createConceptA5({ gateTop: 'knots', gateTopper: 'flower' });
+export const createConceptA6 = () => createConceptA5({ gateTop: 'knots', gateTopper: 'flower', iconBadges: true });

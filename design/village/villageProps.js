@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { clay, createRng } from '../../src/world/materials.js';
 import { createHouse } from '../../src/world/buildings.js';
+import { createRoundIconBadge } from './houseRound.js';
 
 const rbox = (w, h, d, r = 0.06) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2));
 const cyl = (rt, rb, h, seg = 14) => new THREE.CylinderGeometry(rt, rb, h, seg);
@@ -177,7 +178,7 @@ export function createBunting(a, b, { sag = 0.6, size = 1, colors = [0xffb3c8, 0
 }
 
 // ---------- 게시판 (주민 의뢰판) ----------
-export function createNoticeBoard() {
+export function createNoticeBoard({ iconBadge = false } = {}) {
   const g = new THREE.Group();
   g.name = 'notice-board';
   for (const s of [-1, 1]) mk(cyl(0.07, 0.08, 1.9, 8), 0x9c6c4c, [s * 0.85, 0.95, 0], g);
@@ -186,9 +187,16 @@ export function createNoticeBoard() {
   roof.scale.set(1.5, 1, 0.45);
   const papers = [[-0.5, 1.5, 0xfffaf2], [0.05, 1.45, 0xfff1b8], [0.55, 1.55, 0xffe2eb], [-0.2, 1.1, 0xe3f2ff], [0.45, 1.12, 0xfffaf2]];
   for (const [x, y, c] of papers) mk(rbox(0.38, 0.32, 0.03, 0.01), c, [x, y, 0.07], g).rotation.z = (x * 0.3) % 0.2;
-  const title = textBoard('의뢰 게시판', 1.2, 0.26, { size: 70, h: 150 });
-  title.position.set(0, 1.83, 0.08);
-  g.add(title);
+  if (iconBadge) {
+    // 글자 판 대신 지붕 꼭짓점에 동그란 그림 간판 (압정 쪽지 + 느낌표)
+    const b = createRoundIconBadge('notice', '#c8503c', 0.34);
+    b.position.set(0, 2.42, 0.2);
+    g.add(b);
+  } else {
+    const title = textBoard('의뢰 게시판', 1.2, 0.26, { size: 70, h: 150 });
+    title.position.set(0, 1.83, 0.08);
+    g.add(title);
+  }
   return g;
 }
 
@@ -224,7 +232,7 @@ export function createBoat(hull = 0xffc2d4) {
 }
 
 // ---------- 수달 경비원 초소 (작은 부스) ----------
-export function createGuardBooth() {
+export function createGuardBooth({ iconBadge = false } = {}) {
   const g = new THREE.Group();
   g.name = 'guard-booth';
   mk(rbox(1.7, 1.9, 1.5, 0.18), 0xbfe3f0, [0, 0.95, 0], g);
@@ -233,9 +241,18 @@ export function createGuardBooth() {
   mk(rbox(1.9, 0.12, 0.5, 0.04), 0xe3c29f, [0, 0.95, 0.9], g);
   const roof = mk(new THREE.ConeGeometry(1, 0.9, 4, 1).rotateY(Math.PI / 4), 0x7fb6d9, [0, 2.3, 0], g);
   roof.scale.set(1.35, 1, 1.25);
-  const sign = textBoard('입도 안내소', 1.3, 0.3, { size: 72, h: 150, bg: '#fffaf2', fg: '#3f6b8c' });
-  sign.position.set(0, 1.72, 0.77);
-  g.add(sign);
+  if (iconBadge) {
+    // 글자 판 대신 i 가 들어간 동그란 간판 (지붕 앞 꼭짓점 아래)
+    const b = createRoundIconBadge('info', '#3a7fc7', 0.3);
+    mk(rbox(0.08, 0.08, 0.6, 0.03), 0x9a6440, [0, 2.0, 1.05], g); // 간판을 매단 짧은 팔
+    for (const dx of [-0.15, 0.15]) mk(cyl(0.012, 0.012, 0.12, 6), 0x5a3a24, [dx, 2.04 - 0.08, 1.32], g);
+    b.position.set(0, 1.74, 1.32); // 지붕 처마보다 앞에 달아 가려지지 않게
+    g.add(b);
+  } else {
+    const sign = textBoard('입도 안내소', 1.3, 0.3, { size: 72, h: 150, bg: '#fffaf2', fg: '#3f6b8c' });
+    sign.position.set(0, 1.72, 0.77);
+    g.add(sign);
+  }
   // 수달 자리 표시 (실제 NPC는 게임에서 배치)
   const ring = mk(cyl(0.45, 0.45, 0.03, 20), 0xffe08a, [1.4, 0.02, 0.9], g);
   ring.castShadow = false;
