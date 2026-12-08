@@ -308,18 +308,15 @@ function signTexture(kind, name, bg) {
   ctx.beginPath();
   ctx.arc(128, 128, 112, 0, Math.PI * 2);
   ctx.stroke();
-  drawIcon(ctx, kind, 128, 104, 150);
-  ctx.fillStyle = '#fff6e6';
-  ctx.font = 'bold 40px "Pretendard","WenQuanYi Zen Hei","Malgun Gothic",sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(name, 128, 200);
+  // 글자 없이 그림만 크게 (한글 이름은 넣지 않는다)
+  drawIcon(ctx, kind, 128, 128, 180);
+  void name;
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
-// 문 옆에 세운 나무 막대 + 팔에 매달린 둥근 간판 (그림 + 작은 이름). 원판은 앞(+z)을 본다.
+// 문 옆에 세운 나무 막대 + 팔에 매달린 둥근 간판 (그림만, 글자 없음). 원판은 앞(+z)을 본다.
 export function createHangingSign(kind, name, color = 0x9a6440, bg = '#8a5636') {
   const g = new THREE.Group();
   g.name = 'hanging-sign';
