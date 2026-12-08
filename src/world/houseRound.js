@@ -484,6 +484,13 @@ export function createRoundShop({
   return g;
 }
 
+// 둥근 집/가게 지붕 꼭대기 동그란 장식 높이 (1층 약 4.87, 2층 'tall' 약 6.07)
+export function roundPeakY(opts = {}) {
+  return opts?.style === 'tall'
+    ? 0.32 + 4.0 - 0.35 + 2.0 + 0.1
+    : 0.32 + 2.6 - 0.35 + 2.2 + 0.1;
+}
+
 // 둥근 집/가게 충돌 박스 (둥근 기단 width+0.5, depth+0.5 기준)
 export function roundHouseCollider(x, z, rot, { width = 5, depth = 4.4 } = {}) {
   return { type: 'box', x, z, hw: (width + 0.5) / 2, hd: (depth + 0.5) / 2, rot };

@@ -219,15 +219,15 @@ export function createStall(roofColors = [0x4aa8e0, 0xfffaf2], goods = [0xff8f8f
   return g;
 }
 
-// ---------- 가랜드 (삼각 깃발 줄) ----------
-export function createBunting(a, b, { sag = 0.6, colors = [0xff6f91, 0xffc531, 0x5fb0f0, 0x8fd16a] } = {}) {
+// ---------- 가랜드 (삼각 깃발 줄, size 옵션으로 깃발 크기·간격 조절) ----------
+export function createBunting(a, b, { sag = 0.6, size = 1, colors = [0xff6f91, 0xffc531, 0x5fb0f0, 0x8fd16a] } = {}) {
   const g = new THREE.Group();
   g.name = 'bunting';
   const [ax, ay, az] = a;
   const [bx, by, bz] = b;
   const len = Math.hypot(bx - ax, bz - az);
-  const n = Math.max(4, Math.floor(len / 0.55));
-  const flagGeo = new THREE.ConeGeometry(0.16, 0.32, 3);
+  const n = Math.max(4, Math.floor(len / (0.55 * size)));
+  const flagGeo = new THREE.ConeGeometry(0.16 * size, 0.32 * size, 3);
 
   const pts = [];
   for (let i = 0; i <= n; i++) {
@@ -240,7 +240,7 @@ export function createBunting(a, b, { sag = 0.6, colors = [0xff6f91, 0xffc531, 0
       )
     );
   }
-  const rope = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.015, 4), clay(0x92603e));
+  const rope = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.015, 4), clay(0x92603e));
   g.add(rope);
 
   const rot = Math.atan2(bx - ax, bz - az);
@@ -248,7 +248,7 @@ export function createBunting(a, b, { sag = 0.6, colors = [0xff6f91, 0xffc531, 0
   for (let i = 1; i < n; i++) {
     const c = colors[i % colors.length];
     if (!byColor.has(c)) byColor.set(c, []);
-    byColor.get(c).push({ x: pts[i].x, y: pts[i].y - 0.17, z: pts[i].z, rx: Math.PI, ry: rot });
+    byColor.get(c).push({ x: pts[i].x, y: pts[i].y - 0.17 * size, z: pts[i].z, rx: Math.PI, ry: rot });
   }
   for (const [color, list] of byColor.entries()) {
     g.add(makeInstanced(flagGeo, color, list, { castShadow: false }));

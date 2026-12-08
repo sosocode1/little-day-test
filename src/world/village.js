@@ -4,15 +4,16 @@
 
 import * as THREE from 'three';
 import { createPathSegment } from './paths.js';
-import { createRoundHouse } from './houseRound.js';
+import { createRoundHouse, roundPeakY } from './houseRound.js';
 import { createTree, createBush, createFlowerBed } from './plants.js';
-import { createLamp, createBench, createFountain, createGate, createSign } from './props.js';
+import { createLamp, createBench, createFountain, createGate, createRoundGate, createSign } from './props.js';
 import { createNPC } from '../character/npc.js';
 import { createIsland } from './villageProps.js';
 import {
   faceTo,
   buildNorthForest,
   addPlazaAndShops,
+  addRoofBunting,
   addSouthAvenueAndHarbor,
   addFencedHome
 } from './villageLayout.js';
@@ -31,6 +32,7 @@ export const assetFactories = {
   bench: createBench,
   fountain: createFountain,
   gate: createGate,
+  roundGate: createRoundGate,
   sign: createSign
 };
 
@@ -53,10 +55,10 @@ export function createVillage() {
   group.add(createIsland({ cx: 0, cz: -4, radius: VILLAGE_RADIUS, beach: 3.5, sea: 140 }));
   group.add(buildNorthForest(0, -4, 25, 31, 21, 95, 2));
 
-  // ----- 2. 중앙 타일 광장 + 가랜드 + 노점 2개 + 의뢰 게시판 + 벤치 + 북쪽 가게 4채 -----
-  addPlazaAndShops(group, colliders, place, circle, f);
+  // ----- 2. 탁 트인 중앙 타일 광장 + 노점 2개 + 의뢰 게시판 + 벤치 + 북쪽 가게 4채 -----
+  const { shopPeaks } = addPlazaAndShops(group, colliders, place, circle, f);
 
-  // ----- 3. 남쪽 큰길(가로등 3쌍 + 화단 상자) + 입구 아치 + 입도 안내소 + 부두 & 배 -----
+  // ----- 3. 남쪽 큰길(가로등 2쌍 + 화단 상자 1쌍) + 새 입구 게이트 + 입도 안내소 + 부두 & 배 -----
   const { otterPos } = addSouthAvenueAndHarbor(group, colliders, place, circle, f);
 
   // ----- 4. 북쪽 숲 가는 길 & 숲 입구 아치 (0, -22.5) -----
@@ -123,6 +125,14 @@ export function createVillage() {
     const front = 2.2 + 1.3;
     doorFronts[h.id] = [h.x + Math.sin(h.rot) * front, h.z + Math.cos(h.rot) * front];
   }
+
+  // 지붕 꼭대기끼리 잇는 광장 가랜드 (별장 → 카페 → 잡화점 → 꽃집 → 우체국 → villager-a + 카페 ↔ 우체국)
+  const roofPeaks = {
+    ...shopPeaks,
+    'player-cottage': [houses[0].x, roundPeakY(houses[0].opts), houses[0].z],
+    'villager-a': [houses[1].x, roundPeakY(houses[1].opts), houses[1].z]
+  };
+  addRoofBunting(group, roofPeaks);
 
   // 각 집 마당 문에서 남쪽 큰길로 이어지는 연결 길
   group.add(createPathSegment([-2, 10], [-8.5, 10], 1.8));
