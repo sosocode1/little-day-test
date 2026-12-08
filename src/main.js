@@ -168,6 +168,21 @@ const saveSystem = createSaveSystem({
   lighthousePuzzleSystem
 });
 
+// 이야기/퀘스트용 안개 제어 함수 (개발·테스트 시 브라우저 콘솔에서도 window.setStoryFog로 호출 가능)
+export function setStoryFog(active, durationSec = 6) {
+  weatherSystem.setStoryFog(active, durationSec);
+  saveSystem.save(true);
+  return {
+    active: weatherSystem.isStoryFogActive(),
+    durationSec,
+    amount: Number(weatherSystem.getStoryFogAmount().toFixed(2))
+  };
+}
+
+if (typeof window !== 'undefined') {
+  window.setStoryFog = setStoryFog;
+}
+
 // 외형 스타일링 변경 시 자동 저장
 vanityUI.onChange(() => saveSystem.save());
 

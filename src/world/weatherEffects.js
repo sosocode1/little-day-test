@@ -572,6 +572,45 @@ export function createWeatherEffects(scene, weatherSystem, timeSystem = null) {
       lerpHex(pA.cloudColor, pB.cloudColor, alpha, curCloudColor);
       lerpHex(pA.cloudEmissive, pB.cloudEmissive, alpha, curCloudEmissive);
 
+      // 1-2. 이야기/퀘스트용 안개 오버레이 보간 (setStoryFog 호출 시 지정 시간 동안 서서히 적용)
+      const rawStoryFog = typeof weatherSystem.getStoryFogAmount === 'function'
+        ? weatherSystem.getStoryFogAmount()
+        : 0;
+      if (rawStoryFog > 0.0001) {
+        const fogAmt = smoothstep(0, 1, rawStoryFog);
+        const pFog = WEATHER_PRESETS.foggy;
+
+        currentValues.fogNear += (pFog.fogNear - currentValues.fogNear) * fogAmt;
+        currentValues.fogFar += (pFog.fogFar - currentValues.fogFar) * fogAmt;
+        currentValues.dirMult += (pFog.dirMult - currentValues.dirMult) * fogAmt;
+        currentValues.hemiMult += (pFog.hemiMult - currentValues.hemiMult) * fogAmt;
+        currentValues.shadowMult += (pFog.shadowMult - currentValues.shadowMult) * fogAmt;
+        currentValues.daySkyOverride += (pFog.daySkyOverride - currentValues.daySkyOverride) * fogAmt;
+        currentValues.sunGlowStrength += (pFog.sunGlowStrength - currentValues.sunGlowStrength) * fogAmt;
+        currentValues.rainIntensity += (pFog.rainIntensity - currentValues.rainIntensity) * fogAmt;
+        currentValues.cloudOpacity += (pFog.cloudOpacity - currentValues.cloudOpacity) * fogAmt;
+        currentValues.cloudDensity += (pFog.cloudDensity - currentValues.cloudDensity) * fogAmt;
+
+        currentValues.skyTint.r += (pFog.skyTint.r - currentValues.skyTint.r) * fogAmt;
+        currentValues.skyTint.g += (pFog.skyTint.g - currentValues.skyTint.g) * fogAmt;
+        currentValues.skyTint.b += (pFog.skyTint.b - currentValues.skyTint.b) * fogAmt;
+
+        currentValues.fogTint.r += (pFog.fogTint.r - currentValues.fogTint.r) * fogAmt;
+        currentValues.fogTint.g += (pFog.fogTint.g - currentValues.fogTint.g) * fogAmt;
+        currentValues.fogTint.b += (pFog.fogTint.b - currentValues.fogTint.b) * fogAmt;
+
+        _cB.setHex(pFog.skyTop); currentValues.skyTop.lerp(_cB, fogAmt);
+        _cB.setHex(pFog.skyMid); currentValues.skyMid.lerp(_cB, fogAmt);
+        _cB.setHex(pFog.skyHorizon); currentValues.skyHorizon.lerp(_cB, fogAmt);
+        _cB.setHex(pFog.dayFog); currentValues.dayFog.lerp(_cB, fogAmt);
+        _cB.setHex(pFog.sunGlowColor); currentValues.sunGlowColor.lerp(_cB, fogAmt);
+        _cB.setHex(pFog.hemiSkyTint); currentValues.hemiSkyTint.lerp(_cB, fogAmt);
+        _cB.setHex(pFog.hemiGroundTint); currentValues.hemiGroundTint.lerp(_cB, fogAmt);
+        _cB.setHex(pFog.dirColorTint); currentValues.dirColorTint.lerp(_cB, fogAmt);
+        _cB.setHex(pFog.cloudColor); curCloudColor.lerp(_cB, fogAmt);
+        _cB.setHex(pFog.cloudEmissive); curCloudEmissive.lerp(_cB, fogAmt);
+      }
+
       // 2. 실내(오두막) 보호: 빗방울, 구름, 안개, 빗소리 모두 차단
       if (isIndoor) {
         rainMesh.visible = false;

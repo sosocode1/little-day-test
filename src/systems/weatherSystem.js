@@ -1,8 +1,7 @@
 // LITTLE DAY 날씨 변화 시스템 (Weather System)
-// - 4가지 날씨: 맑음(sunny), 흐림(cloudy), 비(rainy), 안개(foggy)
-// - 부드러운 전환 보간 (lerp)
-// - 일정 시간 간격 자동 변경 및 플레이어 수동 날씨 변경 지원
-// - 낮과 밤 시간대 시스템 및 세이브 시스템과 완벽 연동
+// - 일반 자동 순환 날씨: 맑음(sunny), 흐림(cloudy), 비(rainy)
+// - 이야기/퀘스트 전용 안개(storyFog): setStoryFog(active, durationSec)로 서서히 켜고 끄며 세이브에 유지
+// - 부드러운 전환 보간 (lerp) 및 낮과 밤 시간대·세이브 시스템 연동
 
 export const WeatherType = {
   SUNNY: 'sunny',   // 맑음: 밝은 햇빛, 따뜻한 파스텔 조명, 선명한 시야
@@ -57,8 +56,14 @@ export function createWeatherSystem(initialWeather = WeatherType.SUNNY) {
   const changeInterval = 150.0; // 2.5분 간격 자동 순환
   let cycleTimer = 0;
 
+  // 이야기/퀘스트 전용 안개 상태 (랜덤 날씨와 별개로 서서히 짙어지고 걷힘)
+  let storyFogActive = false;
+  let storyFogAmount = 0.0; // 0.0 (없음) ~ 1.0 (완전한 안개)
+  let storyFogDuration = 6.0; // 전환 소요 시간 (초)
+
   const changeListeners = new Set();
   const autoCycleListeners = new Set();
+  const storyFogListeners = new Set();
   const tickListeners = new Set();
 
   function notifyChange(newWeather, prevWeather) {
@@ -81,15 +86,24 @@ export function createWeatherSystem(initialWeather = WeatherType.SUNNY) {
     }
   }
 
-  // 가중치 기반 다음 날씨 선택 (맑음과 흐림이 가장 자연스럽게 자주 등장)
+  function notifyStoryFogChange(active, durationSec) {
+    for (const cb of storyFogListeners) {
+      try {
+        cb(active, durationSec);
+      } catch (e) {
+        console.warn('[WeatherSystem] StoryFog listener error:', e);
+      }
+    }
+  }
+
+  // 가중치 기반 다음 날씨 선택 (안개는 이야기 전용이므로 랜덤 목록에서 제외)
   function pickNextWeather() {
     const pool = [
       WeatherType.SUNNY,
       WeatherType.SUNNY,
       WeatherType.CLOUDY,
       WeatherType.CLOUDY,
-      WeatherType.RAINY,
-      WeatherType.FOGGY
+      WeatherType.RAINY
     ];
     // 현재 날씨를 제외한 목록에서 선택
     const candidates = pool.filter((w) => w !== targetWeather);
@@ -143,6 +157,38 @@ export function createWeatherSystem(initialWeather = WeatherType.SUNNY) {
       notifyChange(targetWeather, prev);
     },
 
+    // 이야기/퀘스트용 안개 제어 (durationSec 초 동안 서서히 짙어지거나 걷힘)
+    setStoryFog(active, durationSec = 6) {
+      const next = !!active;
+      const parsedDur = Number(durationSec);
+      const dur = Number.isFinite(parsedDur) ? Math.max(0, parsedDur) : 6.0;
+      const changed = storyFogActive !== next;
+
+      storyFogActive = next;
+      storyFogDuration = dur;
+
+      if (dur === 0) {
+        storyFogAmount = storyFogActive ? 1.0 : 0.0;
+      }
+
+      if (changed) {
+        notifyStoryFogChange(storyFogActive, dur);
+      }
+    },
+
+    isStoryFogActive() {
+      return storyFogActive;
+    },
+
+    getStoryFogAmount() {
+      return storyFogAmount;
+    },
+
+    onStoryFogChange(cb) {
+      storyFogListeners.add(cb);
+      return () => storyFogListeners.delete(cb);
+    },
+
     onChange(cb) {
       changeListeners.add(cb);
       return () => changeListeners.delete(cb);
@@ -171,13 +217,31 @@ export function createWeatherSystem(initialWeather = WeatherType.SUNNY) {
         }
       }
 
-      // 2. 자동 날씨 순환 (야외/실내 무관하게 시간 흐름 지속)
-      if (autoCycle) {
+      // 2. 자동 날씨 순환 (이야기 안개가 켜진 동안은 일시 정지)
+      if (autoCycle && !storyFogActive) {
         cycleTimer += dt;
         if (cycleTimer >= changeInterval) {
           cycleTimer = 0;
           const next = pickNextWeather();
           this.setWeather(next, false);
+        }
+      }
+
+      // 3. 이야기용 안개 서서히 보간
+      const targetFog = storyFogActive ? 1.0 : 0.0;
+      if (storyFogAmount !== targetFog) {
+        if (storyFogDuration <= 0) {
+          storyFogAmount = targetFog;
+        } else {
+          const step = dt / storyFogDuration;
+          if (storyFogAmount < targetFog) {
+            storyFogAmount = Math.min(targetFog, storyFogAmount + step);
+          } else {
+            storyFogAmount = Math.max(targetFog, storyFogAmount - step);
+          }
+          if (Math.abs(targetFog - storyFogAmount) < 1e-6) {
+            storyFogAmount = targetFog;
+          }
         }
       }
 
@@ -191,19 +255,29 @@ export function createWeatherSystem(initialWeather = WeatherType.SUNNY) {
 
     // 세이브 데이터 연동
     exportData() {
+      const safeCurrent = targetWeather === WeatherType.FOGGY ? WeatherType.SUNNY : targetWeather;
       return {
-        current: targetWeather,
-        autoCycle
+        current: safeCurrent,
+        autoCycle,
+        storyFog: storyFogActive
       };
     },
     restore(savedData) {
       if (!savedData) return;
+      const restoredStoryFog = Boolean(savedData.storyFog);
       if (savedData.current && WeatherInfo[savedData.current]) {
-        this.setWeather(savedData.current, true);
+        // 예전 저장에 랜덤 안개(foggy)가 남아 있었다면 맑음으로 정리하고, 이야기 안개만 storyFog 값으로 유지
+        const restoredWeather = savedData.current === WeatherType.FOGGY
+          ? WeatherType.SUNNY
+          : savedData.current;
+        this.setWeather(restoredWeather, true);
       }
       if (savedData.autoCycle !== undefined) {
         autoCycle = !!savedData.autoCycle;
       }
+      storyFogActive = restoredStoryFog;
+      storyFogAmount = storyFogActive ? 1.0 : 0.0;
+      storyFogDuration = 0;
     }
   };
 }

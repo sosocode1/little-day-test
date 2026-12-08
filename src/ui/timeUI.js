@@ -1,6 +1,6 @@
 // LITTLE DAY 게임 시간 및 날씨 표시 / 설정 패널 UI
 import { TimePhase } from '../systems/timeSystem.js';
-import { WeatherInfo } from '../systems/weatherSystem.js';
+import { WeatherInfo, WeatherType } from '../systems/weatherSystem.js';
 
 let activeCleanup = null;
 
@@ -676,7 +676,12 @@ export function createTimeUI(timeSystem, moonflowerEvent = null, weatherSystem =
       if (weatherSystem) {
         const curW = weatherSystem.getWeather();
         const tgtW = weatherSystem.getTargetWeather();
-        const activeW = weatherSystem.isTransitioning() ? tgtW : curW;
+        const storyFogOn =
+          (typeof weatherSystem.isStoryFogActive === 'function' && weatherSystem.isStoryFogActive()) ||
+          (typeof weatherSystem.getStoryFogAmount === 'function' && weatherSystem.getStoryFogAmount() >= 0.5);
+        const activeW = storyFogOn
+          ? WeatherType.FOGGY
+          : (weatherSystem.isTransitioning() ? tgtW : curW);
         const isAuto = weatherSystem.isAutoCycle();
 
         if (activeW !== lastWeather) {
