@@ -10,7 +10,7 @@ import { createConceptA, createConceptB, createConceptC } from './villageConcept
 import { createConceptA2 } from './conceptA2.js';
 import { createFantasySky } from './fantasySky.js';
 import { FOUNTAINS } from './fountainConcepts.js';
-import { createConceptA3, createConceptA4, createConceptA5, createConceptA5g1, createConceptA5g2, createConceptA5g3, createConceptA5g4, createConceptA6 } from './conceptA3.js';
+import { createConceptA3, createConceptA4, createConceptA5, createConceptA5g1, createConceptA5g2, createConceptA5g3, createConceptA5g4, createConceptA6, createConceptA7s1, createConceptA7s2, createConceptA7s3 } from './conceptA3.js';
 
 const INFO = {
   current: ['지금 마을', '넓은 잔디 위에 집 3채가 멀리 떨어져 있고, 둘레는 생울타리 + 숲'],
@@ -23,6 +23,9 @@ const INFO = {
   A5g3: ['게이트 안 3. 마디 게이트', '기둥과 같은 통통한 마디 구슬 가로대 + 가운데 버섯 모자'],
   A5g4: ['게이트 안 4. 마디 + 꽃', '마디 게이트, 버섯 모자 대신 꼭대기에 분홍 꽃'],
   A6: ['A 6차. 그림 간판', '의뢰 게시판·입도 안내소의 한글 글자 판을 동그란 그림 간판으로'],
+  A7s1: ['간판 안 1. 지붕 박공 간판', '다락 창 자리에 큰 동그란 그림 간판'],
+  A7s2: ['간판 안 2. 차양 엠블럼', '문 위 차양 가운데에 동그란 그림 간판'],
+  A7s3: ['간판 안 3. 옆벽 팔 간판', '옆벽에서 나온 나무 팔에 매달린 간판 (땅 막대 없음)'],
   A: ['A. 아늑한 광장 상점가', '가게 4채가 광장을 반원으로 감싸고, 노점·가랜드·의뢰 게시판으로 "마을 중심"을 만든다'],
   B: ['B. 항구 거리 마을', '배에서 내리면 바닷가에 집과 가게가 한 줄로 늘어선 항구. 등대가 보이는 섬 마을'],
   C: ['C. 개울과 오솔길 정원 마을', '구불구불한 길, 개울 위 아치 다리, 울타리 마당이 있는 조용한 동네'],
@@ -65,7 +68,7 @@ function build() {
     scene.add(v.group);
     current = { startPos: [0, 13], plaza: [0, 0] };
   } else {
-    current = { A: createConceptA, A2: createConceptA2, A3: createConceptA3, A4: createConceptA4, A5: createConceptA5, A5g1: createConceptA5g1, A5g2: createConceptA5g2, A5g3: createConceptA5g3, A5g4: createConceptA5g4, A6: createConceptA6, B: createConceptB, C: createConceptC }[conceptId]();
+    current = { A: createConceptA, A2: createConceptA2, A3: createConceptA3, A4: createConceptA4, A5: createConceptA5, A5g1: createConceptA5g1, A5g2: createConceptA5g2, A5g3: createConceptA5g3, A5g4: createConceptA5g4, A6: createConceptA6, A7s1: createConceptA7s1, A7s2: createConceptA7s2, A7s3: createConceptA7s3, B: createConceptB, C: createConceptC }[conceptId]();
     scene.add(current.group);
     // 크기 비교용 주민 2명 (광장)
     const [px, pz] = current.plaza;
@@ -73,7 +76,7 @@ function build() {
     const f = createNPC('fox', px + 3.4, pz + 2.2, -0.5);
     scene.add(r.root, f.root);
   }
-  if (['A2', 'A3', 'A4', 'A5', 'A5g1', 'A5g2', 'A5g3', 'A5g4', 'A6'].includes(conceptId)) vividLighting();
+  if (['A2', 'A3', 'A4', 'A5', 'A5g1', 'A5g2', 'A5g3', 'A5g4', 'A6', 'A7s1', 'A7s2', 'A7s3'].includes(conceptId)) vividLighting();
   fountain = null;
   if (fountainId && FOUNTAINS[fountainId]) {
     // 기존 분수를 찾아 같은 자리에 시안 분수로 바꿔 끼운다
@@ -141,6 +144,10 @@ function setView(v) {
     // 잡화점 가까이 (간판·차양 확인)
     camera.position.set(-2.2, 2.6, -4.6);
     controls.target.set(-5.4, 2.2, -10.6);
+  } else if (v === 'shopmid') {
+    // 잡화점 + 옆 가게가 지붕까지 다 보이게 (조금 비스듬히, 게임 카메라 높이)
+    camera.position.set(-0.6, 3.4, -1.2);
+    controls.target.set(-5.6, 3.0, -10.8);
   } else if (v === 'skyview') {
     // 광장 쪽 하늘이 넓게 보이게 (게임 카메라보다 살짝 위를 봄)
     camera.position.set(0, 2.6, 15);

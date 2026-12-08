@@ -43,11 +43,11 @@ export function createConceptA4() {
 export const roundPeakY = (o) => (o.style === 'tall' ? 0.32 + 4.0 - 0.35 + 2.0 + 0.1 : 0.32 + 2.6 - 0.35 + 2.2 + 0.1);
 
 // A 5차: 광장을 탁 트이게. 광장 가로등·깃발 기둥 없음, 큰길 가로등 2쌍(원래 크기), 가랜드는 지붕 꼭대기끼리
-export function createConceptA5({ gateTop = 'arch', gateTopper = 'mushroom', iconBadges = false } = {}) {
+export function createConceptA5({ gateTop = 'arch', gateTopper = 'mushroom', iconBadges = false, signStyle = 'pole' } = {}) {
   const res = createConceptA({
     makeHouse: createRoundHouse,
     makeShop: createRoundShop,
-    shops: A3_SHOPS,
+    shops: A3_SHOPS.map((s) => ({ ...s, signStyle })),
     homes: A2_HOMES,
     plazaLamps: false,
     roadLampZ: [12, 20],
@@ -65,3 +65,8 @@ export const createConceptA5g2 = () => createConceptA5({ gateTop: 'beam' });
 export const createConceptA5g3 = () => createConceptA5({ gateTop: 'knots' });
 export const createConceptA5g4 = () => createConceptA5({ gateTop: 'knots', gateTopper: 'flower' });
 export const createConceptA6 = () => createConceptA5({ gateTop: 'knots', gateTopper: 'flower', iconBadges: true });
+
+// A 7차: 가게 간판을 땅 막대 대신 건물에 붙이기 (안 1 박공 / 안 2 차양 엠블럼 / 안 3 옆벽 팔)
+export const createConceptA7s1 = () => createConceptA5({ gateTop: 'knots', gateTopper: 'flower', iconBadges: true, signStyle: 'gable' });
+export const createConceptA7s2 = () => createConceptA5({ gateTop: 'knots', gateTopper: 'flower', iconBadges: true, signStyle: 'awning' });
+export const createConceptA7s3 = () => createConceptA5({ gateTop: 'knots', gateTopper: 'flower', iconBadges: true, signStyle: 'bracket' });
