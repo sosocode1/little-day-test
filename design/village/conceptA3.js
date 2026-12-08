@@ -61,3 +61,4 @@ export function createConceptA5({ gateTop = 'arch' } = {}) {
 
 export const createConceptA5g1 = () => createConceptA5({ gateTop: 'garland' });
 export const createConceptA5g2 = () => createConceptA5({ gateTop: 'beam' });
+export const createConceptA5g3 = () => createConceptA5({ gateTop: 'knots' });

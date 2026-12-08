@@ -514,6 +514,7 @@ export function createRoundGate({ halfWidth = 2.7, pillar = 0xfff1dc, arch = 0x3
     const hat = mk(new THREE.SphereGeometry(0.62, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), cap, [x, PH + 0.05, 0], g);
     hat.scale.set(1, 0.7, 1);
     mk(sphere, accent, [x, PH + 0.55, 0], g).scale.setScalar(0.11);
+    if (top === 'knots') for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.6; mk(sphere, 0xfff6e6, [x + Math.cos(a) * 0.4, PH + 0.38, Math.sin(a) * 0.4], g).scale.set(0.08, 0.04, 0.08); }
   }
   const flowers = [0xff5d7a, 0xffc531, 0xfff6e6, 0xff8a3d];
   const tex = boatEmblemTexture();
@@ -560,6 +561,26 @@ export function createRoundGate({ halfWidth = 2.7, pillar = 0xfff1dc, arch = 0x3
     for (const dx of [-0.2, 0.2]) mk(cyl(0.015, 0.015, 0.24, 6), 0x5a3a24, [dx, y - sag - 0.18, 0], g);
     em = emblem(0.4);
     em.position.set(0, y - sag - 0.68, 0);
+  } else if (top === 'knots') {
+    // 안 3: 기둥과 같은 디자인 — 위 가로대도 통통한 마디 구슬이 이어진 모양, 가운데에 버섯 모자
+    const y = PH + 0.05;
+    mk(cyl(0.36, 0.36, halfWidth * 2, 16), pillar, [0, y, 0], g).rotation.z = Math.PI / 2;
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const x = -halfWidth + ((i + 0.5) * halfWidth * 2) / n;
+      mk(sphere, pillar, [x, y, 0], g).scale.set(0.5, 0.46, 0.46);
+    }
+    // 가운데 버섯 모자 + 꼭지 (기둥 모자보다 조금 크게)
+    const hat = mk(new THREE.SphereGeometry(0.78, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), cap, [0, y + 0.3, 0], g);
+    hat.scale.set(1, 0.7, 1);
+    mk(sphere, accent, [0, y + 0.88, 0], g).scale.setScalar(0.13);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + 0.3;
+      mk(sphere, 0xfff6e6, [Math.cos(a) * 0.5, y + 0.6, Math.sin(a) * 0.5], g).scale.set(0.09, 0.045, 0.09);
+    }
+    // 가로대 앞면에 작은 배 엠블럼 (매달지 않고 붙임)
+    em = emblem(0.36);
+    em.position.set(0, y - 0.05, 0.5);
   } else {
     // 안 2: 버섯 모자 위를 잇는 통통한 알약 모양 가로 빔 + 위에 꽃 + 빔 아래 매달린 엠블럼
     const y = PH + 0.42;
