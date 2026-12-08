@@ -185,9 +185,17 @@ export function createAreaManager({
     return instance;
   }
 
-  // 초기 시작 지역: 마을 로딩 및 씬 추가
+  // 초기 시작 지역: 마을 로딩 및 씬 추가 + 마을 카메라 벽 충돌·하늘 올려다보기 설정
   const initialVillage = getOrCreateArea('village');
   scene.add(initialVillage.group);
+  if (followCamera) {
+    if (typeof followCamera.setCollisionObjects === 'function' && initialVillage.cameraObstacles) {
+      followCamera.setCollisionObjects(initialVillage.cameraObstacles);
+    }
+    if (typeof followCamera.setPitchRange === 'function') {
+      followCamera.setPitchRange(-0.34, 1.3);
+    }
+  }
 
   // 별장 실내 인스턴스도 사전 준비 (별장 출입 지원)
   const cottage = getOrCreateArea('cottage');
@@ -347,6 +355,12 @@ export function createAreaManager({
 
         if (followCamera) {
           if (targetAreaId === 'cottage') {
+            if (typeof followCamera.clearCollisionObjects === 'function') {
+              followCamera.clearCollisionObjects();
+            }
+            if (typeof followCamera.setPitchRange === 'function') {
+              followCamera.setPitchRange(0.1, 1.3);
+            }
             const camSet = newArea.cameraSettings || cottage?.cameraSettings;
             if (typeof followCamera.setDistanceRange === 'function') {
               followCamera.setDistanceRange(camSet?.minDistance || 2.0, camSet?.maxDistance || 4.2);
@@ -372,6 +386,21 @@ export function createAreaManager({
             // 야외 (마을, 속삭이는 숲, 달빛 섬, 오래된 저택) 카메라 기본 설정 복원
             if (typeof followCamera.clearOccluders === 'function') {
               followCamera.clearOccluders();
+            }
+            if (targetAreaId === 'village') {
+              if (typeof followCamera.setCollisionObjects === 'function') {
+                followCamera.setCollisionObjects(newArea.cameraObstacles || []);
+              }
+              if (typeof followCamera.setPitchRange === 'function') {
+                followCamera.setPitchRange(-0.34, 1.3);
+              }
+            } else {
+              if (typeof followCamera.clearCollisionObjects === 'function') {
+                followCamera.clearCollisionObjects();
+              }
+              if (typeof followCamera.setPitchRange === 'function') {
+                followCamera.setPitchRange(0.1, 1.3);
+              }
             }
             if (typeof followCamera.setDistanceRange === 'function') {
               followCamera.setDistanceRange(2.0, 8.5);

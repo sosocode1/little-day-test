@@ -63,9 +63,12 @@ export function buildNorthForest(cx, cz, rIn, rOut, seed, count = 95, maxZ = 2) 
 }
 
 // ---------- 2. 탁 트인 타일 광장 + 노점 + 의뢰 게시판 + 벤치 + 북쪽 가게 4채 ----------
-export function addPlazaAndShops(group, colliders, place, circle, factories = {}) {
+export function addPlazaAndShops(group, colliders, place, circle, factories = {}, cameraObstacles = null) {
   const makeFountain = factories.fountain || createFountain;
   const makeBench = factories.bench || createBench;
+  const addObstacle = (obj) => {
+    if (cameraObstacles && obj) cameraObstacles.push(obj);
+  };
 
   // 넓은 타일 광장 (반지름 7.2) + 분수 (광장 가로등·깃발 기둥 없이 탁 트이게 유지)
   group.add(createTiledPlaza(7.2));
@@ -73,15 +76,15 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
   circle(0, 0, 1.75);
 
   // 노점 2개 + 충돌 박스
-  place(createStall([0x4aa8e0, 0xfffaf2]), -5.3, 0.8, Math.PI / 2);
+  addObstacle(place(createStall([0x4aa8e0, 0xfffaf2]), -5.3, 0.8, Math.PI / 2));
   colliders.push({ type: 'box', x: -5.3, z: 0.8, hw: 1.0, hd: 0.6, rot: Math.PI / 2 });
 
-  place(createStall([0xff8a5c, 0xfffaf2], [0xffc531, 0xa07cf0, 0xff6a5c]), 5.3, 0.8, -Math.PI / 2);
+  addObstacle(place(createStall([0xff8a5c, 0xfffaf2], [0xffc531, 0xa07cf0, 0xff6a5c]), 5.3, 0.8, -Math.PI / 2));
   colliders.push({ type: 'box', x: 5.3, z: 0.8, hw: 1.0, hd: 0.6, rot: -Math.PI / 2 });
 
   // 의뢰 게시판 + 충돌 박스
   const boardRot = faceTo(3.2, 5.8, 0, 14);
-  place(createNoticeBoard(), 3.2, 5.8, boardRot);
+  addObstacle(place(createNoticeBoard(), 3.2, 5.8, boardRot));
   colliders.push({ type: 'box', x: 3.2, z: 5.8, hw: 1.05, hd: 0.35, rot: boardRot });
 
   // 광장 벤치 2개 + 충돌 박스
@@ -107,7 +110,7 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
     const x = Math.sin(rad) * r;
     const z = -Math.cos(rad) * r;
     const rot = faceTo(x, z, 0, 0);
-    place(createRoundShop({ ...s, width: shopW, depth: shopD }), x, z, rot);
+    addObstacle(place(createRoundShop({ ...s, width: shopW, depth: shopD }), x, z, rot));
     colliders.push(roundHouseCollider(x, z, rot, { width: shopW, depth: shopD }));
     shopPeaks[s.name] = [x, roundPeakY(s), z];
 
@@ -145,10 +148,13 @@ export function addRoofBunting(group, peaks) {
 }
 
 // ---------- 3. 남쪽 큰길 + 가로등 2쌍 + 화단 상자 1쌍 + 새 입구 게이트 + 입도 안내소 + 부두 & 배 ----------
-export function addSouthAvenueAndHarbor(group, colliders, place, circle, factories = {}) {
+export function addSouthAvenueAndHarbor(group, colliders, place, circle, factories = {}, cameraObstacles = null) {
   const makeLamp = factories.lamp || createLamp;
   const makeRoundGate = factories.roundGate || createRoundGate;
   const makeSign = factories.sign || createSign;
+  const addObstacle = (obj) => {
+    if (cameraObstacles && obj) cameraObstacles.push(obj);
+  };
 
   // 큰길: 부두(z = 28) → 광장(z = 6.8)
   group.add(createPathSegment([0, 28], [0, 6.8], 3.4));
@@ -177,10 +183,11 @@ export function addSouthAvenueAndHarbor(group, colliders, place, circle, factori
   boat.position.set(2.9, -0.15, 34.5);
   boat.rotation.y = 0.12;
   group.add(boat);
+  addObstacle(boat);
   colliders.push({ type: 'box', x: 2.9, z: 34.5, hw: 1.35, hd: 2.6, rot: 0.12 });
 
   // 마을 입구 둥근 게이트 (z = 24.5, 마디 구슬 + 꽃 장식 + 배 엠블럼) + 기둥 원형 충돌(x ±2.7, 반지름 0.6)
-  place(makeRoundGate(), 0, 24.5);
+  addObstacle(place(makeRoundGate(), 0, 24.5));
   circle(-2.7, 24.5, 0.6);
   circle(2.7, 24.5, 0.6);
 
@@ -188,7 +195,7 @@ export function addSouthAvenueAndHarbor(group, colliders, place, circle, factori
   const boothX = 4.6;
   const boothZ = 25.7;
   const boothRot = -0.35;
-  place(createGuardBooth(), boothX, boothZ, boothRot);
+  addObstacle(place(createGuardBooth(), boothX, boothZ, boothRot));
   colliders.push({ type: 'box', x: boothX, z: boothZ, hw: 1.05, hd: 1.05, rot: boothRot });
 
   // 입구 반대편 안내 표지판 + 충돌
@@ -204,7 +211,7 @@ export function addSouthAvenueAndHarbor(group, colliders, place, circle, factori
 export function addFencedHome(
   group,
   colliders,
-  { id, x, z, rot, houseOpts, yardW = 8, yardFront = 4.4, yardBack = 3, mailColor = 0xffccd9, makeHouse = createRoundHouse }
+  { id, x, z, rot, houseOpts, yardW = 8, yardFront = 4.4, yardBack = 3, mailColor = 0xffccd9, makeHouse = createRoundHouse, cameraObstacles = null }
 ) {
   const homeGroup = new THREE.Group();
   homeGroup.name = id || 'fenced-home';
@@ -212,6 +219,9 @@ export function addFencedHome(
   const house = makeHouse(houseOpts);
   house.name = id || house.name;
   homeGroup.add(house);
+  if (cameraObstacles) {
+    cameraObstacles.push(house);
+  }
 
   const hw = yardW / 2;
   const gateHalf = 1.05; // 마당 정면 출입문 폭 약 2.1m (플레이어가 넉넉히 출입 가능)

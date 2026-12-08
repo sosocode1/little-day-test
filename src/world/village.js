@@ -41,6 +41,7 @@ export function createVillage() {
   const group = new THREE.Group();
   group.name = 'village';
   const colliders = [];
+  const cameraObstacles = [];
   const f = assetFactories;
 
   const place = (obj, x, z, rotY = 0) => {
@@ -53,17 +54,19 @@ export function createVillage() {
 
   // ----- 1. 섬 지형 (잔디 + 모래 + 바다) & 북쪽 숲 -----
   group.add(createIsland({ cx: 0, cz: -4, radius: VILLAGE_RADIUS, beach: 3.5, sea: 140 }));
-  group.add(buildNorthForest(0, -4, 25, 31, 21, 95, 2));
+  const northForest = buildNorthForest(0, -4, 25, 31, 21, 95, 2);
+  group.add(northForest);
+  cameraObstacles.push(northForest);
 
   // ----- 2. 탁 트인 중앙 타일 광장 + 노점 2개 + 의뢰 게시판 + 벤치 + 북쪽 가게 4채 -----
-  const { shopPeaks } = addPlazaAndShops(group, colliders, place, circle, f);
+  const { shopPeaks } = addPlazaAndShops(group, colliders, place, circle, f, cameraObstacles);
 
   // ----- 3. 남쪽 큰길(가로등 2쌍 + 화단 상자 1쌍) + 새 입구 게이트 + 입도 안내소 + 부두 & 배 -----
-  const { otterPos } = addSouthAvenueAndHarbor(group, colliders, place, circle, f);
+  const { otterPos } = addSouthAvenueAndHarbor(group, colliders, place, circle, f, cameraObstacles);
 
   // ----- 4. 북쪽 숲 가는 길 & 숲 입구 아치 (0, -22.5) -----
   group.add(createPathSegment([0, -7], [0, -22], 2.4));
-  place(f.gate(1.5), 0, -22.5);
+  cameraObstacles.push(place(f.gate(1.5), 0, -22.5));
   colliders.push({ type: 'box', x: -1.5, z: -22.5, hw: 0.35, hd: 0.35, rot: 0 });
   colliders.push({ type: 'box', x: 1.5, z: -22.5, hw: 0.35, hd: 0.35, rot: 0 });
 
@@ -120,7 +123,8 @@ export function createVillage() {
       houseOpts: h.opts,
       yardW: h.yardW,
       mailColor: h.mailColor,
-      makeHouse: f.house
+      makeHouse: f.house,
+      cameraObstacles
     });
     const front = 2.2 + 1.3;
     doorFronts[h.id] = [h.x + Math.sin(h.rot) * front, h.z + Math.cos(h.rot) * front];
@@ -166,7 +170,7 @@ export function createVillage() {
     ['round', 8, 23, 0.9]
   ];
   for (const [type, x, z, s] of trees) {
-    place(f.tree(type, s), x, z);
+    cameraObstacles.push(place(f.tree(type, s), x, z));
     circle(x, z, 0.55 * s);
   }
 
@@ -212,6 +216,7 @@ export function createVillage() {
   return {
     group,
     colliders,
+    cameraObstacles,
     spawn,
     houses,
     npcs,
