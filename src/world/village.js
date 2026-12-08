@@ -147,9 +147,11 @@ export function createVillage() {
   // ----- 마을 주민 (NPC) -----
   const rabbitNPC = createNPC('rabbit', -4.2, 0.8, Math.PI * 0.4);
   const foxNPC = createNPC('fox', 4.2, -0.8, -Math.PI * 0.4);
-  group.add(rabbitNPC.root, foxNPC.root);
-  colliders.push(rabbitNPC.collider, foxNPC.collider);
-  const npcs = [rabbitNPC, foxNPC];
+  // 배를 타고 마을 입구(0, 0, 11)에 도착했을 때 바로 근처에서 반겨 주는 수달 부두 경비원 '달이'
+  const otterNPC = createNPC('otter', 2.1, 9.2, -Math.PI * 0.28);
+  group.add(rabbitNPC.root, foxNPC.root, otterNPC.root);
+  colliders.push(rabbitNPC.collider, foxNPC.collider, otterNPC.collider);
+  const npcs = [rabbitNPC, foxNPC, otterNPC];
 
   // 플레이어 별장 현관 입장 트리거 위치
   const cottageRot = faceTo(-13, -8, 0, 0);

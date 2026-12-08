@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { NPC_DATA } from '../data/dialogue.js';
+import { buildOtterGuardModel, animateOtterGuard } from './otterNpc.js';
 
 // 공유 클레이 재질 캐시
 const materials = new Map();
@@ -177,6 +178,15 @@ const NPC_BUILDERS = {
       // 여우: 꼬리 살랑살랑
       model.tail.rotation.y = Math.sin(time * 2.5) * 0.25;
       model.tail.rotation.z = Math.cos(time * 2.5) * 0.15;
+    }
+  },
+  otter: {
+    build: buildOtterGuardModel,
+    interactRadius: 2.9,
+    overheadRadius: 6.0,
+    headHeight: 1.92,
+    animate(model, time) {
+      animateOtterGuard(model, time);
     }
   }
 };

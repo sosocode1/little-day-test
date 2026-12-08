@@ -2,6 +2,7 @@
 // 새로운 동물 NPC를 추가할 때는 NPC_DATA에 키와 day/night dialogueTrees를 등록하면 됩니다.
 
 import { QuestState } from './quest.js';
+import { OTTER_NPC_DATA } from './otterDialogue.js';
 
 export const NPC_DATA = {
   rabbit: {
@@ -311,7 +312,9 @@ export const NPC_DATA = {
         }
       }
     }
-  }
+  },
+
+  otter: OTTER_NPC_DATA
 };
 
 export function getNpcData(npcId) {

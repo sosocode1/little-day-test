@@ -148,6 +148,51 @@ function createPortraitMarkup(npcData, isNight = false) {
     `;
   }
 
+  if (type === 'otter') {
+    const bgA = isNight ? '#3d4675' : '#e8f4fc';
+    const bgB = isNight ? '#282d52' : '#d8eaf8';
+    return `
+      <svg class="npc-portrait-svg" viewBox="0 0 96 96" aria-hidden="true">
+        <defs>
+          <radialGradient id="otterBg" cx="50%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="${bgA}"/>
+            <stop offset="100%" stop-color="${bgB}"/>
+          </radialGradient>
+        </defs>
+        <rect width="96" height="96" rx="22" fill="url(#otterBg)"/>
+        <!-- 동그란 수달 귀 -->
+        <circle cx="24" cy="44" r="8" fill="#8e5b3e"/>
+        <circle cx="72" cy="44" r="8" fill="#8e5b3e"/>
+        <circle cx="24" cy="44" r="4.2" fill="#3e261c"/>
+        <circle cx="72" cy="44" r="4.2" fill="#3e261c"/>
+        <!-- 몸통 & 빨간 호루라기 끈 -->
+        <ellipse cx="48" cy="86" rx="23" ry="15" fill="#8e5b3e"/>
+        <ellipse cx="48" cy="88" rx="14" ry="11" fill="#f4e2c8"/>
+        <path d="M36 74 L48 85 L60 74" fill="none" stroke="#e86a5a" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="48" cy="86" r="3.4" fill="#f0c25a"/>
+        <!-- 얼굴 & 크림색 볼/주둥이 -->
+        <ellipse cx="48" cy="54" rx="26" ry="21" fill="#8e5b3e"/>
+        <path d="M27 56 Q38 48 48 54 Q58 48 69 56 Q68 74 48 75 Q28 74 27 56 Z" fill="#f4e2c8"/>
+        <!-- 남색 부두 경비원 모자 + 흰 띠 + 금색 배지 -->
+        <path d="M31 35 Q48 22 65 35 L62 40 L34 40 Z" fill="#3c5778"/>
+        <rect x="33" y="36" width="30" height="3.2" rx="1.6" fill="#fffaf2"/>
+        <ellipse cx="48" cy="40" rx="17" ry="3.2" fill="#2a3c55"/>
+        <circle cx="48" cy="31.5" r="3" fill="#f0c25a"/>
+        <!-- 볼터치 -->
+        <ellipse cx="32" cy="60" rx="4.5" ry="2.8" fill="#ff9499" opacity="0.6"/>
+        <ellipse cx="64" cy="60" rx="4.5" ry="2.8" fill="#ff9499" opacity="0.6"/>
+        <!-- 눈 & 코 & 수염 -->
+        <circle cx="39" cy="52" r="3.1" fill="#24140f"/>
+        <circle cx="57" cy="52" r="3.1" fill="#24140f"/>
+        <circle cx="38" cy="50.8" r="1.1" fill="#ffffff"/>
+        <circle cx="56" cy="50.8" r="1.1" fill="#ffffff"/>
+        <ellipse cx="48" cy="58.5" rx="4" ry="2.5" fill="#3e261c"/>
+        <path d="M44.5 64 Q48 66.5 51.5 64" fill="none" stroke="#5c4034" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M24 58 L33 59 M24 62 L33 61.5 M63 59 L72 58 M63 61.5 L72 62" stroke="#5c4034" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+    `;
+  }
+
   return `<span class="npc-portrait-emoji">${npcData?.portrait || '💬'}</span>`;
 }
 
@@ -896,9 +941,40 @@ export function createDialogueUI() {
     updateChoicesAndFooter();
   }
 
-  function startTyping(text) {
+  function applySpeakerForLine(lineEntry) {
+    if (!currentNpc || !currentNpc.data) return;
+    const isNight = currentPeriod === 'night';
+    if (lineEntry && typeof lineEntry === 'object' && lineEntry.speaker) {
+      nameBadgeEl.textContent = lineEntry.speaker;
+      if (lineEntry.role) {
+        roleTagEl.textContent = lineEntry.role;
+        roleTagEl.style.display = 'inline-flex';
+      } else {
+        roleTagEl.style.display = 'none';
+      }
+      if (lineEntry.portrait) {
+        portraitFrameEl.innerHTML = `<span class="npc-portrait-emoji">${lineEntry.portrait}</span>`;
+      } else {
+        portraitFrameEl.innerHTML = createPortraitMarkup(currentNpc.data, isNight);
+      }
+      return;
+    }
+
+    // 기본 NPC 화자 정보 복원
+    portraitFrameEl.innerHTML = createPortraitMarkup(currentNpc.data, isNight);
+    nameBadgeEl.textContent = currentNpc.data.displayName || currentNpc.data.name || '주민';
+    const roleText = isNight
+      ? currentNpc.data.nightRole || currentNpc.data.role || '밤의 모습'
+      : currentNpc.data.dayRole || currentNpc.data.role || '마을 주민';
+    roleTagEl.textContent = roleText;
+    roleTagEl.style.display = 'inline-flex';
+  }
+
+  function startTyping(lineEntry) {
     stopTyping(false);
-    fullLineText = String(text || '');
+    applySpeakerForLine(lineEntry);
+    const rawText = lineEntry && typeof lineEntry === 'object' ? lineEntry.text : lineEntry;
+    fullLineText = String(rawText || '');
     typedLength = 0;
     contentEl.textContent = '';
 
