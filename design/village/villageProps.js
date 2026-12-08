@@ -472,3 +472,74 @@ export function createTallLamp({ pole = 0x6b4a3a, cap = 0xff7f9f, accent = 0xffc
   });
   return g;
 }
+
+// ---------- 높고 둥근 입구 게이트 (부두 → 마을) ----------
+// 통통한 둥근 기둥 2개 + 반원 아치(도넛 반쪽) + 꽃 장식 + 가운데 둥근 배 그림 엠블럼(글자 없음).
+// 기둥 높이 3.0, 아치 꼭대기 약 5.9. 가운데 빈 공간 높이 약 5.4 라 캐릭터·카메라를 가리지 않는다.
+function boatEmblemTexture(bg = '#3a7fc7') {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = bg;
+  x.beginPath(); x.arc(128, 128, 128, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = 'rgba(255,246,230,0.6)'; x.lineWidth = 8;
+  x.beginPath(); x.arc(128, 128, 112, 0, Math.PI * 2); x.stroke();
+  // 돛단배 + 물결 (지름의 절반 정도 크기)
+  x.fillStyle = '#fff6e6';
+  x.beginPath(); x.moveTo(128, 66); x.lineTo(128, 140); x.lineTo(176, 140); x.closePath(); x.fill();
+  x.beginPath(); x.moveTo(122, 82); x.lineTo(122, 140); x.lineTo(88, 140); x.closePath(); x.fill();
+  x.fillStyle = '#ff7f9f';
+  x.beginPath(); x.moveTo(78, 148); x.lineTo(178, 148); x.quadraticCurveTo(170, 176, 128, 176); x.quadraticCurveTo(86, 176, 78, 148); x.fill();
+  x.strokeStyle = '#fff6e6'; x.lineWidth = 7; x.lineCap = 'round';
+  x.beginPath();
+  for (let i = 0; i < 4; i++) { const sx = 82 + i * 24; x.moveTo(sx, 192); x.quadraticCurveTo(sx + 6, 184, sx + 12, 192); x.quadraticCurveTo(sx + 18, 200, sx + 24, 192); }
+  x.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+export function createRoundGate({ halfWidth = 2.7, pillar = 0xfff1dc, arch = 0x3a7fc7, cap = 0xff7f9f, accent = 0xffc531 } = {}) {
+  const g = new THREE.Group();
+  g.name = 'gate';
+  const PH = 3.0;
+  for (const s of [-1, 1]) {
+    const x = s * halfWidth;
+    mk(cyl(0.62, 0.7, 0.3, 20), 0xd9c2a3, [x, 0.15, 0], g); // 받침
+    // 통통한 마디 기둥 (둥근 덩어리 3개)
+    for (const [y, r] of [[0.75, 0.5], [1.6, 0.46], [2.45, 0.5]]) mk(sphere, pillar, [x, y, 0], g).scale.set(r, 0.52, r);
+    mk(cyl(0.38, 0.38, PH - 0.3, 16), pillar, [x, PH / 2 + 0.15, 0], g);
+    // 버섯 모자 + 꼭지
+    const hat = mk(new THREE.SphereGeometry(0.62, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), cap, [x, PH + 0.05, 0], g);
+    hat.scale.set(1, 0.7, 1);
+    mk(sphere, accent, [x, PH + 0.55, 0], g).scale.setScalar(0.11);
+  }
+  // 반원 아치 (도넛 반쪽)
+  const ring = mk(new THREE.TorusGeometry(halfWidth, 0.28, 14, 40, Math.PI), arch, [0, PH, 0], g);
+  ring.name = 'gate-arch';
+  // 아치 위 꽃 장식
+  const flowers = [0xff5d7a, 0xffc531, 0xfff6e6, 0xff8a3d];
+  for (let i = 1; i < 12; i++) {
+    const a = (i / 12) * Math.PI;
+    const fx = Math.cos(a) * halfWidth;
+    const fy = PH + Math.sin(a) * halfWidth;
+    mk(sphere, 0x4f9a4a, [fx * 1.0, fy + 0.02, 0.22], g).scale.set(0.16, 0.13, 0.12);
+    mk(sphere, flowers[i % 4], [fx * 1.02, fy * 1.0 + 0.08, 0.3], g).scale.setScalar(0.1);
+  }
+  // 꼭대기 둥근 엠블럼 (배 그림, 글자 없음)
+  const em = new THREE.Group();
+  em.position.set(0, PH + halfWidth + 0.15, 0);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.16, 32), clay(0x9a6440));
+  rim.rotation.x = Math.PI / 2;
+  rim.castShadow = true;
+  em.add(rim);
+  const tex = boatEmblemTexture();
+  for (const s of [-1, 1]) {
+    const f = new THREE.Mesh(new THREE.CircleGeometry(0.56, 32), new THREE.MeshBasicMaterial({ map: tex }));
+    f.position.z = s * 0.085;
+    f.rotation.y = s > 0 ? 0 : Math.PI;
+    em.add(f);
+  }
+  g.add(em);
+  return g;
+}

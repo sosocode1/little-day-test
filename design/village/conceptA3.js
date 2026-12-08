@@ -3,7 +3,7 @@ import { createConceptA } from './villageConcepts.js';
 import { createRoundHouse, createRoundShop } from './houseRound.js';
 import { applyVividPalette } from './vividPalette.js';
 import { A2_HOMES } from './conceptA2.js';
-import { createTallLamp, TALL_LAMP_HOOK_Y } from './villageProps.js';
+import { createTallLamp, TALL_LAMP_HOOK_Y, createRoundGate } from './villageProps.js';
 
 export const A3_SHOPS = [
   { a: -58, name: '카페', icon: 'cup', wall: 0xf6e2c4, roof: 0x4fae6a, door: 0x2f7d4a, stripe: [0x4fae6a, 0xfff6e6] },
@@ -53,6 +53,7 @@ export function createConceptA5() {
     roadLampZ: [12, 20],
     roadPlanterZ: [16],
     roofPeakY: roundPeakY,
+    makeGate: createRoundGate,
   });
   applyVividPalette(res.group);
   return res;

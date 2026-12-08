@@ -69,6 +69,8 @@ function build() {
   player.position.set(sx, conceptId === 'B' ? 0.1 : 0, sz);
   player.rotation.y = Math.PI;
   if (viewId === 'game') player.position.set(0, 0, 11.5);
+  if (viewId === 'gate') player.position.set(0, 0, 25.6);
+  if (viewId === 'gatefront') player.position.set(0.4, 0.12, 30);
   if (viewId === 'lamp') player.position.set(-3.0, 0, 5.4); // 가랜드 밑에 세워 키 비교
   scene.add(player);
   env.update(new THREE.Vector3(0, 0, 0));
@@ -108,6 +110,14 @@ function setView(v) {
     // 잡화점 가까이 (간판·차양 확인)
     camera.position.set(-2.2, 2.6, -4.6);
     controls.target.set(-5.4, 2.2, -10.6);
+  } else if (v === 'gatefront') {
+    // 배에서 내리며 게이트 전체를 볼 때
+    camera.position.set(-2.2, 3.0, 36);
+    controls.target.set(0, 3.0, 24.5);
+  } else if (v === 'gate') {
+    // 부두에서 입구 게이트를 지나갈 때 (게임 카메라 높이)
+    camera.position.set(0, 3.4, 31.5);
+    controls.target.set(0, 1.8, 19);
   } else if (v === 'game') {
     // 게임 카메라와 비슷한 높이·거리 (큰길에서 광장을 볼 때)
     camera.position.set(0, 3.6, 16.5);

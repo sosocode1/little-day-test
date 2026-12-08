@@ -65,11 +65,11 @@ function fencedHome(group, x, z, rot, houseOpts, { yardW = 8, yardFront = 4.4, y
 }
 
 // 입구 공통: 부두 + 배 + 수달 초소 + 아치
-function harborEntrance(group, { coastZ, gateZ, dockLen = 10, booth = [4.6, gateZ + 1.2, -0.35] }) {
+function harborEntrance(group, { coastZ, gateZ, dockLen = 10, booth = [4.6, gateZ + 1.2, -0.35], makeGate = () => createGate(2.5) }) {
   const place = placer(group);
   place(createDock(dockLen), 0, coastZ - 1.5, 0, 0.12);
   place(createBoat(), 2.9, coastZ + dockLen - 3, 0.12, -0.15);
-  place(createGate(2.5), 0, gateZ);
+  place(makeGate(), 0, gateZ);
   place(createGuardBooth(), booth[0], booth[1], booth[2]);
   place(createSign(0xbfe3f0), -3.6, gateZ + 1.6, 0.3);
 }
@@ -77,7 +77,7 @@ function harborEntrance(group, { coastZ, gateZ, dockLen = 10, booth = [4.6, gate
 // =====================================================================
 // 시안 A: 아늑한 광장 상점가 — 광장을 가게들이 빙 둘러싸서 "마을 중심"이 확실하게 보인다
 // =====================================================================
-export function createConceptA({ makeHouse = createHouse, makeShop = createShop, shops: shopOverride = null, homes = null, lampScale = 1, tallBunting = false, makeLamp = null, lampBuntingY = 2.3, plazaLamps = true, roadLampZ = [11, 16, 21], roadPlanterZ = null, roofPeakY = null } = {}) {
+export function createConceptA({ makeHouse = createHouse, makeShop = createShop, shops: shopOverride = null, homes = null, lampScale = 1, tallBunting = false, makeLamp = null, lampBuntingY = 2.3, plazaLamps = true, roadLampZ = [11, 16, 21], roadPlanterZ = null, roofPeakY = null, makeGate } = {}) {
   const peaks = {}; // roofPeakY 가 있으면 지붕 꼭대기 좌표를 모아 가랜드를 잇는다
   const lamp = () => { if (makeLamp) return makeLamp(); const l = createLamp(); l.scale.setScalar(lampScale); return l; };
   const group = new THREE.Group();
@@ -133,7 +133,7 @@ export function createConceptA({ makeHouse = createHouse, makeShop = createShop,
   for (const z of roadPlanterZ || roadLampZ.map((v) => v + 2.5)) {
     for (const s of [-1, 1]) place(createPlanter(0xe3c29f, s < 0 ? 0xffb3c8 : 0xffe08a), s * 2.6, z, Math.PI / 2);
   }
-  harborEntrance(group, { coastZ: 28, gateZ: 24.5 });
+  harborEntrance(group, { coastZ: 28, gateZ: 24.5, ...(makeGate ? { makeGate } : {}) });
 
   // 숲 가는 길 (북쪽)
   group.add(createPathSegment([0, -7], [0, -22], 2.4));
