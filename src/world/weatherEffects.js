@@ -5,6 +5,7 @@
 // - Web Audio API 기반의 절차적 빗소리 및 오두막 실내 날씨 차단
 
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // 날씨별 렌더링 파라미터 프리셋
 const WEATHER_PRESETS = {
@@ -17,11 +18,13 @@ const WEATHER_PRESETS = {
     skyTint: { r: 1.0, g: 1.0, b: 1.0 },
     fogTint: { r: 1.0, g: 1.0, b: 1.0 },
     daySkyOverride: 1.0,
-    skyTop: 0x62b0f2,
-    skyMid: 0x90cdf8,
-    skyHorizon: 0xd6efff,
+    clearSky: 1.0,
+    skyTop: 0x3d8ff0,
+    skyMid: 0x72c3ff,
+    skyLow: 0xb8ecff,
+    skyHorizon: 0xffe6f2,
     dayFog: 0xd2ecfc,
-    sunGlowColor: 0xfff2c2,
+    sunGlowColor: 0xfff3c4,
     sunGlowStrength: 0.92,
     hemiSkyTint: 0xf4faff,
     hemiGroundTint: 0xfff0ec,
@@ -30,6 +33,8 @@ const WEATHER_PRESETS = {
     cloudOpacity: 0.92,
     cloudDensity: 0.25,
     cloudColor: 0xffffff,
+    cloudBottomColor: 0xd9e6ff,
+    cloudWeatherBlend: 0.0,
     cloudEmissive: 0xeef6ff
   },
   cloudy: {
@@ -41,8 +46,10 @@ const WEATHER_PRESETS = {
     skyTint: { r: 0.84, g: 0.86, b: 0.94 },
     fogTint: { r: 0.84, g: 0.86, b: 0.94 },
     daySkyOverride: 1.0,
+    clearSky: 0.0,
     skyTop: 0x677999,
     skyMid: 0x8496b5,
+    skyLow: 0xa0afc9,
     skyHorizon: 0xbcc8dc,
     dayFog: 0xbbc6d6,
     sunGlowColor: 0xeef2fa,
@@ -53,7 +60,9 @@ const WEATHER_PRESETS = {
     rainIntensity: 0.0,
     cloudOpacity: 0.98,
     cloudDensity: 1.0,
-    cloudColor: 0xffffff,
+    cloudColor: 0xdce3ef,
+    cloudBottomColor: 0x9aa6bc,
+    cloudWeatherBlend: 0.78,
     cloudEmissive: 0xe6ecf8
   },
   rainy: {
@@ -65,8 +74,10 @@ const WEATHER_PRESETS = {
     skyTint: { r: 0.68, g: 0.75, b: 0.90 },
     fogTint: { r: 0.68, g: 0.75, b: 0.90 },
     daySkyOverride: 1.0,
+    clearSky: 0.0,
     skyTop: 0x43536e,
     skyMid: 0x5a6b88,
+    skyLow: 0x6e7f9b,
     skyHorizon: 0x8293ad,
     dayFog: 0x7e8fa8,
     sunGlowColor: 0xb8c8e0,
@@ -78,6 +89,8 @@ const WEATHER_PRESETS = {
     cloudOpacity: 0.96,
     cloudDensity: 1.0,
     cloudColor: 0x96a6c2,
+    cloudBottomColor: 0x5d6d89,
+    cloudWeatherBlend: 0.92,
     cloudEmissive: 0x627391
   },
   foggy: {
@@ -89,8 +102,10 @@ const WEATHER_PRESETS = {
     skyTint: { r: 0.92, g: 0.89, b: 0.96 },
     fogTint: { r: 0.92, g: 0.89, b: 0.96 },
     daySkyOverride: 0.0,
+    clearSky: 0.0,
     skyTop: 0xe7dde8,
     skyMid: 0xe7dde8,
+    skyLow: 0xe7dde8,
     skyHorizon: 0xe7dde8,
     dayFog: 0xe7dde8,
     sunGlowColor: 0xffffff,
@@ -102,9 +117,50 @@ const WEATHER_PRESETS = {
     cloudOpacity: 0.0,
     cloudDensity: 0.0,
     cloudColor: 0xede8f2,
+    cloudBottomColor: 0xcbc2d8,
+    cloudWeatherBlend: 0.85,
     cloudEmissive: 0xd9d2e3
   }
 };
+
+// 시간대별 구름 상/하 정점 색 그라데이션 키프레임 (SKY_PRESETS.day / sunset / night 기준)
+function mixCloudHex(hexA, hexB, alpha) {
+  return new THREE.Color(hexA).lerp(new THREE.Color(hexB), alpha).getHex();
+}
+
+const CLOUD_DAY = { top: 0xffffff, bottom: 0xd9e6ff, emissive: 0.25 };
+const CLOUD_SUNSET = { top: 0xffe1ef, bottom: 0xff8a7a, emissive: 0.35 };
+const CLOUD_NIGHT = { top: 0x9aa4e6, bottom: 0x5a4f9e, emissive: 0.30 };
+const CLOUD_DAWN = {
+  top: mixCloudHex(CLOUD_SUNSET.top, 0xffffff, 0.30),
+  bottom: mixCloudHex(CLOUD_SUNSET.bottom, 0xffffff, 0.30),
+  emissive: 0.30
+};
+const CLOUD_AFTERNOON = {
+  top: mixCloudHex(CLOUD_DAY.top, CLOUD_SUNSET.top, 0.5),
+  bottom: mixCloudHex(CLOUD_DAY.bottom, CLOUD_SUNSET.bottom, 0.5),
+  emissive: 0.30
+};
+const CLOUD_DUSK = {
+  top: mixCloudHex(CLOUD_SUNSET.top, CLOUD_NIGHT.top, 0.5),
+  bottom: mixCloudHex(CLOUD_SUNSET.bottom, CLOUD_NIGHT.bottom, 0.5),
+  emissive: 0.32
+};
+
+const CLOUD_TIME_KEYFRAMES = [
+  { time: 0.0, ...CLOUD_NIGHT },
+  { time: 4.5, ...CLOUD_NIGHT },
+  { time: 5.3, ...CLOUD_DAWN },
+  { time: 6.5, ...CLOUD_DAWN },
+  { time: 8.0, ...CLOUD_DAY },
+  { time: 12.0, ...CLOUD_DAY },
+  { time: 16.0, ...CLOUD_DAY },
+  { time: 17.5, ...CLOUD_AFTERNOON },
+  { time: 18.5, ...CLOUD_SUNSET },
+  { time: 19.7, ...CLOUD_DUSK },
+  { time: 21.0, ...CLOUD_NIGHT },
+  { time: 24.0, ...CLOUD_NIGHT }
+];
 
 function smoothstep(edge0, edge1, x) {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
@@ -368,62 +424,126 @@ export function createWeatherEffects(scene, weatherSystem, timeSystem = null) {
   }
 
   // =====================================================================
-  // 3. 360도 입체 클레이 구름 시스템 (맑음: 소량 흰 구름 / 흐림·비: 다층 구름)
+  // 3. 360도 입체 클레이 구름 시스템 (불투명 + 정점 색 상하 그라데이션)
   // =====================================================================
   const cloudGroup = new THREE.Group();
   cloudGroup.name = 'weather-clouds';
   rootGroup.add(cloudGroup);
 
-  const tierAMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    emissive: 0xeef6ff,
-    emissiveIntensity: 0.36,
-    roughness: 1.0,
-    metalness: 0.0,
-    transparent: true,
-    opacity: 0.0,
-    depthWrite: true, // 동일 구름 내부 구체 간 겹침 이음새 방지 (클레이 덩어리 질감)
-    fog: false
-  });
+  const cloudEmissiveUniform = { value: CLOUD_DAY.emissive };
 
-  const tierBMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    emissive: 0xe6ecf8,
-    emissiveIntensity: 0.32,
-    roughness: 1.0,
-    metalness: 0.0,
-    transparent: true,
-    opacity: 0.0,
-    depthWrite: true,
-    fog: false
-  });
+  function createOpaqueCloudMaterial() {
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      vertexColors: true,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.0,
+      roughness: 1.0,
+      metalness: 0.0,
+      transparent: false,
+      opacity: 1.0,
+      depthWrite: true,
+      fog: false
+    });
+    mat.customProgramCacheKey = () => 'fantasy-clay-cloud-v1';
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uCloudEmissive = cloudEmissiveUniform;
+      sh.fragmentShader = 'uniform float uCloudEmissive;\n' + sh.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\n totalEmissiveRadiance = vColor.rgb * uCloudEmissive;'
+      );
+    };
+    return mat;
+  }
 
-  // 공통 클레이 구름 덩어리 빌더 (둥글고 폭신한 클레이 토이 구체 조합)
-  const sphereMed = new THREE.SphereGeometry(2.6, 14, 10);
-  const sphereSmall = new THREE.SphereGeometry(2.0, 12, 9);
-  const sphereLarge = new THREE.SphereGeometry(3.1, 14, 10);
+  const tierAMat = createOpaqueCloudMaterial();
+  const tierBMat = createOpaqueCloudMaterial();
+
+  // 공통 클레이 구름 덩어리 빌더 (퍼프들을 하나로 합쳐 정점 색 상하 그라데이션 부여)
+  const mergedCloudGeos = []; // [0]: 짝수 변형(5퍼프), [1]: 홀수 변형(6퍼프)
+
+  function createMergedCloudGeo(isOdd) {
+    const puffs = [
+      { r: 3.1, segW: 14, segH: 10, pos: [0, 0.15, 0], scale: [1.22, 0.84, 0.95] },
+      { r: 2.6, segW: 14, segH: 10, pos: [2.25, -0.25, 0.2], scale: [1.08, 0.78, 0.92] },
+      { r: 2.6, segW: 14, segH: 10, pos: [-2.15, -0.3, -0.15], scale: [1.05, 0.76, 0.90] },
+      { r: 2.0, segW: 12, segH: 9, pos: [0.65, 1.15, 0.25], scale: [1.05, 0.88, 0.92] },
+      { r: 2.0, segW: 12, segH: 9, pos: [-1.0, 0.85, -0.2], scale: [0.95, 0.82, 0.88] }
+    ];
+    if (isOdd) {
+      puffs.push({ r: 2.0, segW: 12, segH: 9, pos: [3.6, -0.5, -0.1], scale: [0.95, 0.72, 0.85] });
+    }
+    const parts = puffs.map((p) => {
+      const g = new THREE.SphereGeometry(p.r, p.segW, p.segH);
+      g.scale(p.scale[0], p.scale[1], p.scale[2]);
+      g.translate(p.pos[0], p.pos[1], p.pos[2]);
+      return g;
+    });
+    const merged = mergeGeometries(parts, false);
+    for (const part of parts) part.dispose();
+
+    const pos = merged.attributes.position;
+    const heightWeights = new Float32Array(pos.count);
+    const colors = new Float32Array(pos.count * 3);
+    const initTop = new THREE.Color(CLOUD_DAY.top);
+    const initBot = new THREE.Color(CLOUD_DAY.bottom);
+    const tmpCol = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const t = THREE.MathUtils.smoothstep(pos.getY(i), -2.2, 1.8); // 아래(진함) -> 위(밝음)
+      heightWeights[i] = t;
+      tmpCol.copy(initBot).lerp(initTop, t);
+      colors[i * 3] = tmpCol.r;
+      colors[i * 3 + 1] = tmpCol.g;
+      colors[i * 3 + 2] = tmpCol.b;
+    }
+    merged.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    return { geo: merged, weights: heightWeights };
+  }
+
+  mergedCloudGeos[0] = createMergedCloudGeo(false);
+  mergedCloudGeos[1] = createMergedCloudGeo(true);
+
+  const _vertTmp = new THREE.Color();
+  const _lastAppliedTop = new THREE.Color(-1, -1, -1);
+  const _lastAppliedBot = new THREE.Color(-1, -1, -1);
+
+  function updateCloudVertexColors(topCol, botCol) {
+    const dTop =
+      Math.abs(topCol.r - _lastAppliedTop.r) +
+      Math.abs(topCol.g - _lastAppliedTop.g) +
+      Math.abs(topCol.b - _lastAppliedTop.b);
+    const dBot =
+      Math.abs(botCol.r - _lastAppliedBot.r) +
+      Math.abs(botCol.g - _lastAppliedBot.g) +
+      Math.abs(botCol.b - _lastAppliedBot.b);
+    if (dTop + dBot < 0.0015) return;
+
+    _lastAppliedTop.copy(topCol);
+    _lastAppliedBot.copy(botCol);
+
+    for (const entry of mergedCloudGeos) {
+      const attr = entry.geo.attributes.color;
+      const arr = attr.array;
+      const w = entry.weights;
+      for (let i = 0; i < w.length; i++) {
+        _vertTmp.copy(botCol).lerp(topCol, w[i]);
+        const j = i * 3;
+        arr[j] = _vertTmp.r;
+        arr[j + 1] = _vertTmp.g;
+        arr[j + 2] = _vertTmp.b;
+      }
+      attr.needsUpdate = true;
+    }
+  }
 
   function buildClayCloudCluster(mat, variant = 0) {
     const cluster = new THREE.Group();
-    const puffs = [
-      { geo: sphereLarge, pos: [0, 0.15, 0], scale: [1.22, 0.84, 0.95] },
-      { geo: sphereMed, pos: [2.25, -0.25, 0.2], scale: [1.08, 0.78, 0.92] },
-      { geo: sphereMed, pos: [-2.15, -0.3, -0.15], scale: [1.05, 0.76, 0.90] },
-      { geo: sphereSmall, pos: [0.65, 1.15, 0.25], scale: [1.05, 0.88, 0.92] },
-      { geo: sphereSmall, pos: [-1.0, 0.85, -0.2], scale: [0.95, 0.82, 0.88] }
-    ];
-    if (variant % 2 === 1) {
-      puffs.push({ geo: sphereSmall, pos: [3.6, -0.5, -0.1], scale: [0.95, 0.72, 0.85] });
-    }
-    for (const p of puffs) {
-      const m = new THREE.Mesh(p.geo, mat);
-      m.position.set(p.pos[0], p.pos[1], p.pos[2]);
-      m.scale.set(p.scale[0], p.scale[1], p.scale[2]);
-      m.castShadow = false;
-      m.receiveShadow = false;
-      m.renderOrder = -5;
-      cluster.add(m);
-    }
+    const { geo } = mergedCloudGeos[variant % 2];
+    const m = new THREE.Mesh(geo, mat);
+    m.castShadow = false;
+    m.receiveShadow = false;
+    m.renderOrder = -5;
+    cluster.add(m);
     return cluster;
   }
 
@@ -505,8 +625,10 @@ export function createWeatherEffects(scene, weatherSystem, timeSystem = null) {
     skyTint: new THREE.Color(1, 1, 1),
     fogTint: new THREE.Color(1, 1, 1),
     daySkyOverride: 1.0,
+    clearSky: 1.0,
     skyTop: new THREE.Color(WEATHER_PRESETS.sunny.skyTop),
     skyMid: new THREE.Color(WEATHER_PRESETS.sunny.skyMid),
+    skyLow: new THREE.Color(WEATHER_PRESETS.sunny.skyLow),
     skyHorizon: new THREE.Color(WEATHER_PRESETS.sunny.skyHorizon),
     dayFog: new THREE.Color(WEATHER_PRESETS.sunny.dayFog),
     sunGlowColor: new THREE.Color(WEATHER_PRESETS.sunny.sunGlowColor),
@@ -515,14 +637,16 @@ export function createWeatherEffects(scene, weatherSystem, timeSystem = null) {
     hemiGroundTint: new THREE.Color(WEATHER_PRESETS.sunny.hemiGroundTint),
     dirColorTint: new THREE.Color(WEATHER_PRESETS.sunny.dirColorTint),
     rainIntensity: 0.0,
-    cloudOpacity: 0.78,
+    cloudOpacity: 0.92,
     cloudDensity: 0.25
   };
 
-  const curCloudColor = new THREE.Color();
-  const curCloudEmissive = new THREE.Color();
-  const nightCloudTint = new THREE.Color(0x4b5b7d);
-  const nightCloudEmissive = new THREE.Color(0x2d3854);
+  const curWeatherCloudTop = new THREE.Color();
+  const curWeatherCloudBot = new THREE.Color();
+  const timeCloudTop = new THREE.Color();
+  const timeCloudBot = new THREE.Color();
+  const finalCloudTop = new THREE.Color();
+  const finalCloudBot = new THREE.Color();
   const tempRainScale = new THREE.Vector3(1, 1, 1);
   let animTime = 0;
 
@@ -547,10 +671,12 @@ export function createWeatherEffects(scene, weatherSystem, timeSystem = null) {
       currentValues.hemiMult = pA.hemiMult + (pB.hemiMult - pA.hemiMult) * alpha;
       currentValues.shadowMult = pA.shadowMult + (pB.shadowMult - pA.shadowMult) * alpha;
       currentValues.daySkyOverride = pA.daySkyOverride + (pB.daySkyOverride - pA.daySkyOverride) * alpha;
+      currentValues.clearSky = pA.clearSky + (pB.clearSky - pA.clearSky) * alpha;
       currentValues.sunGlowStrength = pA.sunGlowStrength + (pB.sunGlowStrength - pA.sunGlowStrength) * alpha;
       currentValues.rainIntensity = pA.rainIntensity + (pB.rainIntensity - pA.rainIntensity) * alpha;
       currentValues.cloudOpacity = pA.cloudOpacity + (pB.cloudOpacity - pA.cloudOpacity) * alpha;
       currentValues.cloudDensity = pA.cloudDensity + (pB.cloudDensity - pA.cloudDensity) * alpha;
+      let cloudWeatherBlend = pA.cloudWeatherBlend + (pB.cloudWeatherBlend - pA.cloudWeatherBlend) * alpha;
 
       currentValues.skyTint.r = pA.skyTint.r + (pB.skyTint.r - pA.skyTint.r) * alpha;
       currentValues.skyTint.g = pA.skyTint.g + (pB.skyTint.g - pA.skyTint.g) * alpha;
@@ -562,6 +688,7 @@ export function createWeatherEffects(scene, weatherSystem, timeSystem = null) {
 
       lerpHex(pA.skyTop, pB.skyTop, alpha, currentValues.skyTop);
       lerpHex(pA.skyMid, pB.skyMid, alpha, currentValues.skyMid);
+      lerpHex(pA.skyLow, pB.skyLow, alpha, currentValues.skyLow);
       lerpHex(pA.skyHorizon, pB.skyHorizon, alpha, currentValues.skyHorizon);
       lerpHex(pA.dayFog, pB.dayFog, alpha, currentValues.dayFog);
       lerpHex(pA.sunGlowColor, pB.sunGlowColor, alpha, currentValues.sunGlowColor);
@@ -569,8 +696,8 @@ export function createWeatherEffects(scene, weatherSystem, timeSystem = null) {
       lerpHex(pA.hemiGroundTint, pB.hemiGroundTint, alpha, currentValues.hemiGroundTint);
       lerpHex(pA.dirColorTint, pB.dirColorTint, alpha, currentValues.dirColorTint);
 
-      lerpHex(pA.cloudColor, pB.cloudColor, alpha, curCloudColor);
-      lerpHex(pA.cloudEmissive, pB.cloudEmissive, alpha, curCloudEmissive);
+      lerpHex(pA.cloudColor, pB.cloudColor, alpha, curWeatherCloudTop);
+      lerpHex(pA.cloudBottomColor, pB.cloudBottomColor, alpha, curWeatherCloudBot);
 
       // 1-2. 이야기/퀘스트용 안개 오버레이 보간 (setStoryFog 호출 시 지정 시간 동안 서서히 적용)
       const rawStoryFog = typeof weatherSystem.getStoryFogAmount === 'function'
@@ -586,10 +713,12 @@ export function createWeatherEffects(scene, weatherSystem, timeSystem = null) {
         currentValues.hemiMult += (pFog.hemiMult - currentValues.hemiMult) * fogAmt;
         currentValues.shadowMult += (pFog.shadowMult - currentValues.shadowMult) * fogAmt;
         currentValues.daySkyOverride += (pFog.daySkyOverride - currentValues.daySkyOverride) * fogAmt;
+        currentValues.clearSky += (pFog.clearSky - currentValues.clearSky) * fogAmt;
         currentValues.sunGlowStrength += (pFog.sunGlowStrength - currentValues.sunGlowStrength) * fogAmt;
         currentValues.rainIntensity += (pFog.rainIntensity - currentValues.rainIntensity) * fogAmt;
         currentValues.cloudOpacity += (pFog.cloudOpacity - currentValues.cloudOpacity) * fogAmt;
         currentValues.cloudDensity += (pFog.cloudDensity - currentValues.cloudDensity) * fogAmt;
+        cloudWeatherBlend += (pFog.cloudWeatherBlend - cloudWeatherBlend) * fogAmt;
 
         currentValues.skyTint.r += (pFog.skyTint.r - currentValues.skyTint.r) * fogAmt;
         currentValues.skyTint.g += (pFog.skyTint.g - currentValues.skyTint.g) * fogAmt;
@@ -601,14 +730,15 @@ export function createWeatherEffects(scene, weatherSystem, timeSystem = null) {
 
         _cB.setHex(pFog.skyTop); currentValues.skyTop.lerp(_cB, fogAmt);
         _cB.setHex(pFog.skyMid); currentValues.skyMid.lerp(_cB, fogAmt);
+        _cB.setHex(pFog.skyLow); currentValues.skyLow.lerp(_cB, fogAmt);
         _cB.setHex(pFog.skyHorizon); currentValues.skyHorizon.lerp(_cB, fogAmt);
         _cB.setHex(pFog.dayFog); currentValues.dayFog.lerp(_cB, fogAmt);
         _cB.setHex(pFog.sunGlowColor); currentValues.sunGlowColor.lerp(_cB, fogAmt);
         _cB.setHex(pFog.hemiSkyTint); currentValues.hemiSkyTint.lerp(_cB, fogAmt);
         _cB.setHex(pFog.hemiGroundTint); currentValues.hemiGroundTint.lerp(_cB, fogAmt);
         _cB.setHex(pFog.dirColorTint); currentValues.dirColorTint.lerp(_cB, fogAmt);
-        _cB.setHex(pFog.cloudColor); curCloudColor.lerp(_cB, fogAmt);
-        _cB.setHex(pFog.cloudEmissive); curCloudEmissive.lerp(_cB, fogAmt);
+        _cB.setHex(pFog.cloudColor); curWeatherCloudTop.lerp(_cB, fogAmt);
+        _cB.setHex(pFog.cloudBottomColor); curWeatherCloudBot.lerp(_cB, fogAmt);
       }
 
       // 2. 실내(오두막) 보호: 빗방울, 구름, 안개, 빗소리 모두 차단
@@ -629,23 +759,37 @@ export function createWeatherEffects(scene, weatherSystem, timeSystem = null) {
       rainMesh.visible = hasRain;
       rippleMesh.visible = hasRain;
 
-      const tierAOpacity = currentValues.cloudOpacity;
-      const tierBFactor = Math.max(0, Math.min(1, (currentValues.cloudDensity - 0.25) / 0.65));
-      const tierBOpacity = currentValues.cloudOpacity * tierBFactor;
-      cloudGroup.visible = tierAOpacity > 0.02 || tierBOpacity > 0.02;
+      // 불투명 구름의 날씨별 증감은 투명도 대신 크기(scale: 0 <-> 1)로 전환
+      const tierAFactor = Math.max(0, Math.min(1, currentValues.cloudOpacity / 0.92));
+      const tierBFactor = Math.max(0, Math.min(1, (currentValues.cloudDensity - 0.25) / 0.65)) * tierAFactor;
+      cloudGroup.visible = tierAFactor > 0.02 || tierBFactor > 0.02;
 
-      // 4. 구름 업데이트 (밤에는 은은한 달빛 톤으로 자연스럽게 어두워짐)
+      // 4. 불투명 구름 업데이트 (시간대별 정점 색 상하 그라데이션 + 날씨별 회색 톤 보간)
       if (cloudGroup.visible) {
-        tierAMat.color.lerpColors(nightCloudTint, curCloudColor, dayFactor);
-        tierAMat.emissive.lerpColors(nightCloudEmissive, curCloudEmissive, dayFactor);
-        tierAMat.emissiveIntensity = 0.16 + dayFactor * 0.22;
-        const nightCloudFade = 0.42 + dayFactor * 0.58;
-        tierAMat.opacity = tierAOpacity * (tierBFactor > 0.1 ? 0.96 : nightCloudFade);
+        const curTime = timeSystem ? (timeSystem.getTime() % 24.0) : 12.0;
+        let ckPrev = CLOUD_TIME_KEYFRAMES[0];
+        let ckNext = CLOUD_TIME_KEYFRAMES[1];
+        for (let i = 0; i < CLOUD_TIME_KEYFRAMES.length - 1; i++) {
+          if (curTime >= CLOUD_TIME_KEYFRAMES[i].time && curTime <= CLOUD_TIME_KEYFRAMES[i + 1].time) {
+            ckPrev = CLOUD_TIME_KEYFRAMES[i];
+            ckNext = CLOUD_TIME_KEYFRAMES[i + 1];
+            break;
+          }
+        }
+        const ckAlpha = Math.max(0, Math.min(1, (curTime - ckPrev.time) / (ckNext.time - ckPrev.time)));
+        lerpHex(ckPrev.top, ckNext.top, ckAlpha, timeCloudTop);
+        lerpHex(ckPrev.bottom, ckNext.bottom, ckAlpha, timeCloudBot);
+        const timeCloudEmissive = ckPrev.emissive + (ckNext.emissive - ckPrev.emissive) * ckAlpha;
 
-        tierBMat.color.copy(tierAMat.color);
-        tierBMat.emissive.copy(tierAMat.emissive);
-        tierBMat.emissiveIntensity = tierAMat.emissiveIntensity;
-        tierBMat.opacity = tierBOpacity * 0.96;
+        // 흐림/비일 땐 회색 쪽으로 보간 (밤에는 과하게 밝아지지 않도록 어둡게 조정)
+        const weatherNightShade = 0.52 + dayFactor * 0.48;
+        finalCloudTop.copy(curWeatherCloudTop).multiplyScalar(weatherNightShade);
+        finalCloudBot.copy(curWeatherCloudBot).multiplyScalar(weatherNightShade);
+        finalCloudTop.lerpColors(timeCloudTop, finalCloudTop, cloudWeatherBlend);
+        finalCloudBot.lerpColors(timeCloudBot, finalCloudBot, cloudWeatherBlend);
+
+        updateCloudVertexColors(finalCloudTop, finalCloudBot);
+        cloudEmissiveUniform.value = Math.max(0.25, Math.min(0.35, timeCloudEmissive * (1.0 - cloudWeatherBlend * 0.12)));
 
         cloudGroup.position.set(playerPos.x, 0, playerPos.z);
 
@@ -658,11 +802,17 @@ export function createWeatherEffects(scene, weatherSystem, timeSystem = null) {
           c.group.position.set(x, c.baseY + bob, z);
           c.group.lookAt(playerPos.x, c.baseY + bob, playerPos.z);
           if (c.tier === 'A') {
-            c.group.visible = tierAOpacity > 0.02;
-            c.group.scale.setScalar(c.baseScale * tierAScaleBoost);
+            const visible = tierAFactor > 0.02;
+            c.group.visible = visible;
+            if (visible) {
+              c.group.scale.setScalar(c.baseScale * tierAScaleBoost * tierAFactor);
+            }
           } else {
-            c.group.visible = tierBOpacity > 0.02;
-            c.group.scale.setScalar(c.baseScale);
+            const visible = tierBFactor > 0.02;
+            c.group.visible = visible;
+            if (visible) {
+              c.group.scale.setScalar(c.baseScale * tierBFactor);
+            }
           }
         }
       }

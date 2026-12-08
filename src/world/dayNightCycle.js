@@ -1,11 +1,93 @@
 // LITTLE DAY 낮과 밤 환경 및 조명 관리 모듈 (Day & Night Lighting & Atmosphere)
 import * as THREE from 'three';
 
+// 판타지 하늘 시안(fantasySky.js) 팔레트 기준값 (조명·안개는 아래 KEYFRAMES의 기존 게임 값 유지)
+const SKY_PALETTES = {
+  day: {
+    top: 0x3d8ff0,
+    mid: 0x72c3ff,
+    low: 0xb8ecff,
+    horizon: 0xffe6f2,
+    glow: 0xfff3c4,
+    glowDir: [-0.5, 0.55, -0.6],
+    glowStrength: 0.8
+  },
+  sunset: {
+    top: 0x3b2a7a,
+    mid: 0x8a4fc4,
+    low: 0xff7fa8,
+    horizon: 0xffc36b,
+    glow: 0xffd27a,
+    glowDir: [0.15, 0.12, -1.0],
+    glowStrength: 1.2
+  },
+  night: {
+    top: 0x0e1240,
+    mid: 0x26267a,
+    low: 0x4a3f9e,
+    horizon: 0x48b9c9,
+    glow: 0xb8a8ff,
+    glowDir: [-0.37, 0.51, -0.78],
+    glowStrength: 0.5
+  }
+};
+
+function mixHexColor(hexA, hexB, alpha) {
+  return new THREE.Color(hexA).lerp(new THREE.Color(hexB), alpha).getHex();
+}
+
+function mixPalette(pA, pB, alpha, overrideDir = null) {
+  return {
+    skyTop: mixHexColor(pA.top, pB.top, alpha),
+    skyMid: mixHexColor(pA.mid, pB.mid, alpha),
+    skyLow: mixHexColor(pA.low, pB.low, alpha),
+    skyHorizon: mixHexColor(pA.horizon, pB.horizon, alpha),
+    skyGlow: mixHexColor(pA.glow, pB.glow, alpha),
+    skyGlowDir: overrideDir || [
+      pA.glowDir[0] + (pB.glowDir[0] - pA.glowDir[0]) * alpha,
+      pA.glowDir[1] + (pB.glowDir[1] - pA.glowDir[1]) * alpha,
+      pA.glowDir[2] + (pB.glowDir[2] - pA.glowDir[2]) * alpha
+    ],
+    skyGlowStrength: pA.glowStrength + (pB.glowStrength - pA.glowStrength) * alpha
+  };
+}
+
+function paletteFields(p) {
+  return {
+    skyTop: p.top,
+    skyMid: p.mid,
+    skyLow: p.low,
+    skyHorizon: p.horizon,
+    skyGlow: p.glow,
+    skyGlowDir: p.glowDir,
+    skyGlowStrength: p.glowStrength
+  };
+}
+
+const WHITE_PALETTE = {
+  top: 0xffffff,
+  mid: 0xffffff,
+  low: 0xffffff,
+  horizon: 0xffffff,
+  glow: 0xffffff,
+  glowDir: [-0.42, 0.32, -0.82],
+  glowStrength: 0.75
+};
+
+const NIGHT_SKY = paletteFields(SKY_PALETTES.night);
+const DAWN_SKY_EARLY = mixPalette(SKY_PALETTES.sunset, WHITE_PALETTE, 0.30, [-0.36, 0.24, -0.88]);
+const DAWN_SKY_LATE = mixPalette(SKY_PALETTES.sunset, WHITE_PALETTE, 0.30, [-0.44, 0.38, -0.78]);
+const DAY_SKY = paletteFields(SKY_PALETTES.day);
+const AFTERNOON_SKY = mixPalette(SKY_PALETTES.day, SKY_PALETTES.sunset, 0.5);
+const SUNSET_SKY = paletteFields(SKY_PALETTES.sunset);
+const DUSK_SKY = mixPalette(SKY_PALETTES.sunset, SKY_PALETTES.night, 0.5);
+
 // 24시간 색상 및 조명 키프레임 정의
 const KEYFRAMES = [
   {
     time: 0.0, // 한밤중 (00:00)
     sky: 0x1c2237,
+    ...NIGHT_SKY,
     fog: 0x1c2237,
     hemiSky: 0x364366,
     hemiGround: 0x20253b,
@@ -16,6 +98,7 @@ const KEYFRAMES = [
   {
     time: 4.5, // 새벽 전 (04:30)
     sky: 0x252a42,
+    ...NIGHT_SKY,
     fog: 0x252a42,
     hemiSky: 0x404d73,
     hemiGround: 0x282e47,
@@ -26,6 +109,7 @@ const KEYFRAMES = [
   {
     time: 5.3, // 새벽 미명 (05:18)
     sky: 0x755e78,
+    ...DAWN_SKY_EARLY,
     fog: 0x755e78,
     hemiSky: 0xa285a3,
     hemiGround: 0x644c5a,
@@ -36,6 +120,7 @@ const KEYFRAMES = [
   {
     time: 6.5, // 아침 일출 (06:30)
     sky: 0xfde3d4,
+    ...DAWN_SKY_LATE,
     fog: 0xfde3d4,
     hemiSky: 0xfff4eb,
     hemiGround: 0xffd9e4,
@@ -46,6 +131,7 @@ const KEYFRAMES = [
   {
     time: 8.0, // 오전 낮 시작 (08:00) — 또렷한 낮 조명 구간
     sky: 0xfbeee4,
+    ...DAY_SKY,
     fog: 0xfbeee4,
     hemiSky: 0xffffff,
     hemiGround: 0xffe3ee,
@@ -56,6 +142,7 @@ const KEYFRAMES = [
   {
     time: 12.0, // 정오 (12:00) — 또렷한 낮 조명 기준
     sky: 0xfbeee4,
+    ...DAY_SKY,
     fog: 0xfbeee4,
     hemiSky: 0xffffff,
     hemiGround: 0xffe3ee,
@@ -66,6 +153,7 @@ const KEYFRAMES = [
   {
     time: 16.0, // 오후 낮 유지 (16:00)
     sky: 0xfbeee4,
+    ...DAY_SKY,
     fog: 0xfbeee4,
     hemiSky: 0xffffff,
     hemiGround: 0xffe3ee,
@@ -76,6 +164,7 @@ const KEYFRAMES = [
   {
     time: 17.5, // 늦은 오후 골든 아워 (17:30)
     sky: 0xfce4d6,
+    ...AFTERNOON_SKY,
     fog: 0xfce4d6,
     hemiSky: 0xffeedb,
     hemiGround: 0xf5c7d5,
@@ -86,6 +175,7 @@ const KEYFRAMES = [
   {
     time: 18.5, // 저녁 노을 (18:30)
     sky: 0xf09d80,
+    ...SUNSET_SKY,
     fog: 0xf09d80,
     hemiSky: 0xff9c80,
     hemiGround: 0xd96684,
@@ -96,6 +186,7 @@ const KEYFRAMES = [
   {
     time: 19.7, // 황혼 (19:42)
     sky: 0x453754,
+    ...DUSK_SKY,
     fog: 0x453754,
     hemiSky: 0x6d567d,
     hemiGround: 0x3f3148,
@@ -106,6 +197,7 @@ const KEYFRAMES = [
   {
     time: 21.0, // 밤 (21:00)
     sky: 0x1c2237,
+    ...NIGHT_SKY,
     fog: 0x1c2237,
     hemiSky: 0x364366,
     hemiGround: 0x20253b,
@@ -116,6 +208,7 @@ const KEYFRAMES = [
   {
     time: 24.0, // 자정 랩어라운드 (24:00)
     sky: 0x1c2237,
+    ...NIGHT_SKY,
     fog: 0x1c2237,
     hemiSky: 0x364366,
     hemiGround: 0x20253b,
@@ -161,14 +254,15 @@ export function createDayNightCycle(scene, timeSystem) {
   mainLight.shadow.bias = -0.0005;
   scene.add(mainLight, mainLight.target);
 
-  // 2. 하늘 그라데이션 스카이돔 (지평선 -> 중층 -> 상공 그라데이션 + 태양 산란광)
+  // 2. 하늘 그라데이션 스카이돔 (지평선 -> 낮은 하늘 -> 중층 -> 상공 4단 그라데이션 + 2겹 해/달 빛무리)
   const skyUniforms = {
-    uTopColor: { value: new THREE.Color(0x62b0f2) },
-    uMidColor: { value: new THREE.Color(0x90cdf8) },
-    uHorizonColor: { value: new THREE.Color(0xd6efff) },
-    uSunDir: { value: new THREE.Vector3(-0.6, 0.5, -0.2).normalize() },
-    uSunGlowColor: { value: new THREE.Color(0xfff2c2) },
-    uSunGlowStrength: { value: 0.9 }
+    uTopColor: { value: new THREE.Color(SKY_PALETTES.day.top) },
+    uMidColor: { value: new THREE.Color(SKY_PALETTES.day.mid) },
+    uLowColor: { value: new THREE.Color(SKY_PALETTES.day.low) },
+    uHorizonColor: { value: new THREE.Color(SKY_PALETTES.day.horizon) },
+    uSunDir: { value: new THREE.Vector3(...SKY_PALETTES.day.glowDir).normalize() },
+    uSunGlowColor: { value: new THREE.Color(SKY_PALETTES.day.glow) },
+    uSunGlowStrength: { value: SKY_PALETTES.day.glowStrength }
   };
 
   const skyDomeMat = new THREE.ShaderMaterial({
@@ -186,6 +280,7 @@ export function createDayNightCycle(scene, timeSystem) {
     fragmentShader: `
       uniform vec3 uTopColor;
       uniform vec3 uMidColor;
+      uniform vec3 uLowColor;
       uniform vec3 uHorizonColor;
       uniform vec3 uSunDir;
       uniform vec3 uSunGlowColor;
@@ -196,28 +291,20 @@ export function createDayNightCycle(scene, timeSystem) {
         vec3 dir = normalize(vWorldDir);
         float h = clamp(dir.y, 0.0, 1.0);
 
-        // 지평선(0.0) -> 중층 하늘(0.18) -> 상공(0.56)으로 자연스럽게 이어지는 그라데이션
-        float midT = smoothstep(0.0, 0.18, h);
-        float topT = smoothstep(0.14, 0.56, h);
+        // 지평선(0.0) -> 낮은 하늘(0.12) -> 중층(0.32) -> 상공(0.75) 4단 그라데이션
+        vec3 col = mix(uHorizonColor, uLowColor, smoothstep(0.0, 0.12, h));
+        col = mix(col, uMidColor, smoothstep(0.08, 0.32, h));
+        col = mix(col, uTopColor, smoothstep(0.28, 0.75, h));
 
-        vec3 col = mix(uHorizonColor, uMidColor, midT);
-        col = mix(col, uTopColor, topT);
-
-        // 맑은 날 따뜻한 햇살 산란광 연출
+        // 해/달 빛무리 (넓은 빛 + 작고 진한 빛 두 겹)
         if (uSunGlowStrength > 0.001) {
-          vec3 sDir = normalize(uSunDir);
-          float sunDot = max(dot(dir, sDir), 0.0);
-          float wideGlow = pow(sunDot, 3.2) * 0.30 * uSunGlowStrength;
-          float tightGlow = pow(sunDot, 22.0) * 0.48 * uSunGlowStrength;
-
-          vec2 dirXZ = normalize(dir.xz + vec2(1e-5));
-          vec2 sunXZ = normalize(sDir.xz + vec2(1e-5));
-          float azGlow = pow(max(dot(dirXZ, sunXZ), 0.0), 2.0)
-            * (1.0 - smoothstep(0.0, 0.42, h))
-            * 0.16 * uSunGlowStrength;
-
-          col = mix(col, uSunGlowColor, clamp(wideGlow + tightGlow + azGlow, 0.0, 0.85));
+          float g = max(dot(dir, normalize(uSunDir)), 0.0);
+          float glowAmt = clamp((pow(g, 4.0) * 0.45 + pow(g, 40.0) * 0.7) * uSunGlowStrength, 0.0, 0.9);
+          col = mix(col, uSunGlowColor, glowAmt);
         }
+
+        // 지평선 아래는 지평선 색 유지
+        if (dir.y < 0.0) col = uHorizonColor;
 
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
@@ -267,6 +354,12 @@ export function createDayNightCycle(scene, timeSystem) {
 
   // 현재 보간된 색상 객체들 (GC 방지용 인스턴스 재사용)
   const currentSkyColor = new THREE.Color();
+  const currentSkyTop = new THREE.Color();
+  const currentSkyMid = new THREE.Color();
+  const currentSkyLow = new THREE.Color();
+  const currentSkyHorizon = new THREE.Color();
+  const currentGlowColor = new THREE.Color();
+  const currentGlowDir = new THREE.Vector3();
   const currentFogColor = new THREE.Color();
   const currentHemiSky = new THREE.Color();
   const currentHemiGround = new THREE.Color();
@@ -274,17 +367,35 @@ export function createDayNightCycle(scene, timeSystem) {
 
   const baseSky = new THREE.Color();
   const baseFog = new THREE.Color();
-  const nightTop = new THREE.Color();
-  const nightMid = new THREE.Color();
-  const nightHorizon = new THREE.Color();
+  const gradTop = new THREE.Color();
+  const gradMid = new THREE.Color();
+  const gradLow = new THREE.Color();
+  const gradHorizon = new THREE.Color();
   const tintedColor = new THREE.Color();
-  const sunDirNorm = new THREE.Vector3();
+  let lastDayFactor = 1.0;
+
+  // 밤·노을 등 악천후 시 4색 그라데이션에 날씨 틴트 적용 + 채도를 회색 쪽으로 자연스럽게 눌러 줌
+  function applyWeatherDesat(src, skyTint, badWeather, target) {
+    target.setRGB(src.r * skyTint.r, src.g * skyTint.g, src.b * skyTint.b);
+    if (badWeather > 0.0001) {
+      const luma = target.r * 0.2126 + target.g * 0.7152 + target.b * 0.0722;
+      const desat = badWeather * 0.55;
+      target.r += (luma - target.r) * desat;
+      target.g += (luma - target.g) * desat;
+      target.b += (luma - target.b) * desat;
+    }
+    return target;
+  }
 
   return {
     sun: mainLight,
     hemiLight,
     skyGroup,
     skyDome,
+
+    getDayFactor() {
+      return lastDayFactor;
+    },
 
     setIndoor(isIndoor) {
       skyDome.visible = !isIndoor;
@@ -310,6 +421,18 @@ export function createDayNightCycle(scene, timeSystem) {
 
       // 2. 색상 보간 적용
       lerpColor(kPrev.sky, kNext.sky, alpha, currentSkyColor);
+      lerpColor(kPrev.skyTop, kNext.skyTop, alpha, currentSkyTop);
+      lerpColor(kPrev.skyMid, kNext.skyMid, alpha, currentSkyMid);
+      lerpColor(kPrev.skyLow, kNext.skyLow, alpha, currentSkyLow);
+      lerpColor(kPrev.skyHorizon, kNext.skyHorizon, alpha, currentSkyHorizon);
+      lerpColor(kPrev.skyGlow, kNext.skyGlow, alpha, currentGlowColor);
+      currentGlowDir.set(
+        kPrev.skyGlowDir[0] + (kNext.skyGlowDir[0] - kPrev.skyGlowDir[0]) * alpha,
+        kPrev.skyGlowDir[1] + (kNext.skyGlowDir[1] - kPrev.skyGlowDir[1]) * alpha,
+        kPrev.skyGlowDir[2] + (kNext.skyGlowDir[2] - kPrev.skyGlowDir[2]) * alpha
+      ).normalize();
+      const glowStrength = kPrev.skyGlowStrength + (kNext.skyGlowStrength - kPrev.skyGlowStrength) * alpha;
+
       lerpColor(kPrev.fog, kNext.fog, alpha, currentFogColor);
       lerpColor(kPrev.hemiSky, kNext.hemiSky, alpha, currentHemiSky);
       lerpColor(kPrev.hemiGround, kNext.hemiGround, alpha, currentHemiGround);
@@ -327,6 +450,7 @@ export function createDayNightCycle(scene, timeSystem) {
       } else if (time > 17.0 && time <= 19.5) {
         dayFactor = 1.0 - smoothstep(17.0, 19.5, time);
       }
+      lastDayFactor = dayFactor;
 
       // 3. 씬 배경, 스카이돔, 안개 및 조명 적용 (날씨 모디파이어 결합)
       skyDome.position.set(playerPos.x, 0, playerPos.z);
@@ -344,19 +468,39 @@ export function createDayNightCycle(scene, timeSystem) {
         );
 
         const override = weatherMod.daySkyOverride ?? 0.0;
-        const skyBlend = override * dayFactor;
+        const fogBlend = Math.max(0, Math.min(1, 1.0 - override));
+        const clearSky = weatherMod.clearSky !== undefined
+          ? weatherMod.clearSky
+          : Math.max(0, Math.min(1, (weatherMod.sunGlowStrength ?? 0) / 0.92));
+        const badWeather = 1.0 - clearSky;
 
-        // 밤/노을 기본 그라데이션 (안개 날씨는 override=0으로 기존 균일 파스텔 안개 유지)
-        nightTop.copy(baseSky).multiplyScalar(1.0 - override * 0.36);
-        nightMid.copy(baseSky);
-        nightHorizon.copy(baseSky).multiplyScalar(1.0 + override * 0.24);
+        // 4색 판타지 그라데이션 + 밤/노을 악천후 시 회색 채도 억제
+        applyWeatherDesat(currentSkyTop, weatherMod.skyTint, badWeather, gradTop);
+        applyWeatherDesat(currentSkyMid, weatherMod.skyTint, badWeather, gradMid);
+        applyWeatherDesat(currentSkyLow, weatherMod.skyTint, badWeather, gradLow);
+        applyWeatherDesat(currentSkyHorizon, weatherMod.skyTint, badWeather, gradHorizon);
 
-        skyUniforms.uTopColor.value.lerpColors(nightTop, weatherMod.skyTop, skyBlend);
-        skyUniforms.uMidColor.value.lerpColors(nightMid, weatherMod.skyMid, skyBlend);
-        skyUniforms.uHorizonColor.value.lerpColors(nightHorizon, weatherMod.skyHorizon, skyBlend);
+        // 안개(foggy / setStoryFog) 시 override=0에 맞춰 기존 균일 파스텔 안개 하늘 유지
+        if (fogBlend > 0.0001) {
+          gradTop.lerp(baseSky, fogBlend);
+          gradMid.lerp(baseSky, fogBlend);
+          gradLow.lerp(baseSky, fogBlend);
+          gradHorizon.lerp(baseSky, fogBlend);
+        }
 
+        // 흐림·비일 때는 기존처럼 daySkyOverride * dayFactor로 weatherMod 하늘색 쪽으로 보간
+        // (맑음일 때는 노을/새벽에 낮 하늘색이 섞여 탁해지지 않도록 키프레임 4색 그라데이션 그대로 유지)
+        const weatherSkyBlend = override * dayFactor * badWeather;
+        const weatherLow = weatherMod.skyLow || weatherMod.skyMid;
+
+        skyUniforms.uTopColor.value.lerpColors(gradTop, weatherMod.skyTop, weatherSkyBlend);
+        skyUniforms.uMidColor.value.lerpColors(gradMid, weatherMod.skyMid, weatherSkyBlend);
+        skyUniforms.uLowColor.value.lerpColors(gradLow, weatherLow, weatherSkyBlend);
+        skyUniforms.uHorizonColor.value.lerpColors(gradHorizon, weatherMod.skyHorizon, weatherSkyBlend);
+
+        const fogSkyBlend = override * dayFactor;
         scene.background.copy(skyUniforms.uMidColor.value);
-        scene.fog.color.lerpColors(baseFog, weatherMod.dayFog, skyBlend);
+        scene.fog.color.lerpColors(baseFog, weatherMod.dayFog, fogSkyBlend);
         scene.fog.near = weatherMod.fogNear;
         scene.fog.far = weatherMod.fogFar;
 
@@ -372,15 +516,20 @@ export function createDayNightCycle(scene, timeSystem) {
         mainLight.color.lerpColors(currentDirColor, tintedColor, dayFactor);
         mainLight.intensity = dirInt * weatherMod.dirMult;
 
-        skyUniforms.uSunGlowColor.value.copy(weatherMod.sunGlowColor);
-        skyUniforms.uSunGlowStrength.value = weatherMod.sunGlowStrength * Math.max(dayFactor, 0.15 * (time >= 5.0 && time <= 19.2 ? 1.0 : 0.0));
+        const weatherGlowAtten = Math.max(0, Math.min(1, (weatherMod.sunGlowStrength ?? 0.92) / 0.92));
+        skyUniforms.uSunGlowColor.value.copy(currentGlowColor);
+        skyUniforms.uSunDir.value.copy(currentGlowDir);
+        skyUniforms.uSunGlowStrength.value = glowStrength * weatherGlowAtten;
       } else {
-        scene.background.copy(currentSkyColor);
+        scene.background.copy(currentSkyMid);
         scene.fog.color.copy(currentFogColor);
-        skyUniforms.uTopColor.value.copy(currentSkyColor);
-        skyUniforms.uMidColor.value.copy(currentSkyColor);
-        skyUniforms.uHorizonColor.value.copy(currentSkyColor);
-        skyUniforms.uSunGlowStrength.value = 0.0;
+        skyUniforms.uTopColor.value.copy(currentSkyTop);
+        skyUniforms.uMidColor.value.copy(currentSkyMid);
+        skyUniforms.uLowColor.value.copy(currentSkyLow);
+        skyUniforms.uHorizonColor.value.copy(currentSkyHorizon);
+        skyUniforms.uSunGlowColor.value.copy(currentGlowColor);
+        skyUniforms.uSunDir.value.copy(currentGlowDir);
+        skyUniforms.uSunGlowStrength.value = glowStrength;
 
         hemiLight.color.copy(currentHemiSky);
         hemiLight.groundColor.copy(currentHemiGround);
@@ -405,17 +554,14 @@ export function createDayNightCycle(scene, timeSystem) {
       sunGroup.visible = sunY > -4.0 && glowFactor > 0.05;
       sunHaloMat.opacity = 0.48 * glowFactor;
 
-      sunDirNorm.set(sunX, Math.max(sunY, 2.0), sunZ).normalize();
-      skyUniforms.uSunDir.value.copy(sunDirNorm);
-
-      // 달은 태양 반대편 (위상차 180도)
+      // 달은 태양 반대편 (위상차 180도) — 밤 방향광 궤도는 유지하고 기존 작은 달 메시만 숨김(고리 달 표시)
       const moonX = -sunX;
       const moonY = -sunY;
       const moonZ = -sunZ - 10.0;
 
       moonGroup.position.set(moonX, moonY, moonZ);
       moonGlow.lookAt(playerPos.x, playerPos.y, playerPos.z);
-      moonGroup.visible = moonY > -4.0;
+      moonGroup.visible = false;
       const moonVisibility = weatherMod ? Math.max(0.25, 1.0 - (weatherMod.rainIntensity || 0) * 0.7) : 1.0;
       moonGlowMat.opacity = 0.35 * moonVisibility;
 

@@ -1,6 +1,7 @@
 // LITTLE DAY 월드 조립 (낮과 밤 환경 + 날씨 시스템 + 씬 관리)
 import * as THREE from 'three';
 import { createDayNightCycle } from './dayNightCycle.js';
+import { createFantasySkyExtras } from './fantasySkyExtras.js';
 import { createNightEffects } from './nightEffects.js';
 import { createVillage, BOUNDARY_RADIUS } from './village.js';
 import { createWeatherSystem } from '../systems/weatherSystem.js';
@@ -9,8 +10,9 @@ import { createWeatherEffects } from './weatherEffects.js';
 export function createScene(timeSystem) {
   const scene = new THREE.Scene();
 
-  // 1. 낮과 밤 환경 및 조명 관리자 (태양/달/하늘/안개/빛)
+  // 1. 낮과 밤 환경 및 조명 관리자 (태양/달/하늘/안개/빛) + 판타지 하늘 장식(별·고리 달·오로라)
   const dayNightCycle = createDayNightCycle(scene, timeSystem);
+  const fantasySkyExtras = createFantasySkyExtras(scene);
 
   // 2. 날씨 시스템 및 3D 시각/음향 효과
   const weatherSystem = createWeatherSystem();
@@ -26,6 +28,7 @@ export function createScene(timeSystem) {
     scene,
     env: dayNightCycle,
     dayNightCycle,
+    fantasySkyExtras,
     nightEffects,
     weatherSystem,
     weatherEffects,
@@ -42,8 +45,17 @@ export function createScene(timeSystem) {
 
       if (!isIndoor) {
         // 야외: 시간대 기본 조명과 날씨 계수 결합 갱신
+        const weatherMod = weatherEffects.getCurrentModifiers();
         dayNightCycle.setIndoor(false);
-        dayNightCycle.update(playerPos, weatherEffects.getCurrentModifiers());
+        dayNightCycle.update(playerPos, weatherMod);
+        fantasySkyExtras.setIndoor(false);
+        fantasySkyExtras.update(
+          timeSystem.getTime() % 24.0,
+          dayNightCycle.getDayFactor(),
+          weatherMod,
+          dt,
+          playerPos
+        );
         if (currentAreaId === 'village') {
           nightEffects.update(dt, timeSystem, false);
         } else {
@@ -54,6 +66,7 @@ export function createScene(timeSystem) {
         }
       } else {
         dayNightCycle.setIndoor(true);
+        fantasySkyExtras.setIndoor(true);
         nightEffects.firefliesGroup.visible = false;
       }
     },
