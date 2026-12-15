@@ -29,6 +29,9 @@ import { createLighthousePuzzleSystem } from './systems/lighthousePuzzle.js';
 import { createClueUI } from './ui/clueUI.js';
 import { createLighthousePuzzleUI } from './ui/lighthousePuzzleUI.js';
 import { DIALOGUE_QUEST_HOOKS } from './data/quest.js';
+import { registerServiceWorker } from './pwa/registerServiceWorker.js';
+
+registerServiceWorker();
 
 // 게임 내부 시간 시스템 초기화 (현실 시간보다 정확히 1시간 느린 실시간 1:1 진행)
 const timeSystem = createTimeSystem();
