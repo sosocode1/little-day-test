@@ -29,6 +29,7 @@ import { createLighthousePuzzleSystem } from './systems/lighthousePuzzle.js';
 import { createClueUI } from './ui/clueUI.js';
 import { createLighthousePuzzleUI } from './ui/lighthousePuzzleUI.js';
 import { DIALOGUE_QUEST_HOOKS } from './data/quest.js';
+import { isAreaOpen } from './data/areaAccess.js';
 import { registerServiceWorker } from './pwa/registerServiceWorker.js';
 
 registerServiceWorker();
@@ -141,6 +142,7 @@ const lighthousePuzzleUI = createLighthousePuzzleUI(lighthousePuzzleSystem);
 
 // 기존 NPC 등대 관련 대화 훅과 메인 퀘스트('사라진 등대의 비밀') & 달빛 섬 해금 연동
 const activateLighthouseLead = () => {
+  if (!isAreaOpen('moonlight_island')) return;
   if (!areaManager.isUnlocked('moonlight_island')) {
     areaManager.unlockArea('moonlight_island');
     questSystem.ui.showToast('달빛 섬이 월드맵(M)에 해금되었습니다! 하얀 등대를 탐험해 보세요 🏝️✨', '🏝️', 3400);

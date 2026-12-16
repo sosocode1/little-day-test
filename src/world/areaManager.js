@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { ItemType } from '../data/items.js';
+import { isAreaOpen } from '../data/areaAccess.js';
 import { createVillage, BOUNDARY_RADIUS as VILLAGE_BOUNDARY } from './village.js';
 import { createForest } from './forest.js';
 import { createMoonlightIsland } from './moonlightIsland.js';
@@ -72,8 +73,8 @@ export function createAreaManager({
   // 지역별 인스턴스 캐시
   const areaInstances = new Map();
 
-  // 해금 상태 확인 및 초기화
-  function isUnlocked(areaId) {
+  // 저장된 원본 해금 상태 확인 (스위치를 껐다가 다시 켤 때 기존 해금 기록 보존용)
+  function isStoredUnlocked(areaId) {
     if (AREA_CONFIGS[areaId]?.defaultUnlocked) return true;
     try {
       if (typeof localStorage !== 'undefined') {
@@ -81,6 +82,12 @@ export function createAreaManager({
       }
     } catch (e) {}
     return false;
+  }
+
+  // 해금 상태 확인 및 초기화
+  function isUnlocked(areaId) {
+    if (!isAreaOpen(areaId)) return false;
+    return isStoredUnlocked(areaId);
   }
 
   function setUnlocked(areaId, unlocked = true) {
@@ -144,6 +151,7 @@ export function createAreaManager({
 
   // 지역별 해금 조건 충족 여부 판정
   function canUnlock(areaId) {
+    if (!isAreaOpen(areaId)) return false;
     if (!AREA_CONFIGS[areaId]) return false;
     if (isUnlocked(areaId)) return true;
     if (areaId === 'moonlight_island') {
@@ -233,6 +241,7 @@ export function createAreaManager({
       return canUnlock(areaId);
     },
     unlockArea(areaId) {
+      if (!isAreaOpen(areaId)) return;
       setUnlocked(areaId, true);
     },
     hasVisited(areaId) {
@@ -256,7 +265,7 @@ export function createAreaManager({
     getUnlockedAreas() {
       const list = [];
       for (const id of Object.keys(AREA_CONFIGS)) {
-        if (isUnlocked(id)) list.push(id);
+        if (isStoredUnlocked(id)) list.push(id);
       }
       return list;
     },

@@ -3,6 +3,7 @@ import { createNpcOverheadUI } from '../ui/npcOverheadUI.js';
 import { resolveNpcDialogueTree } from '../data/dialogue.js';
 import { QuestState, QUEST_DATA, LIGHTHOUSE_QUEST_DATA, DIALOGUE_QUEST_HOOKS } from '../data/quest.js';
 import { LIGHTHOUSE_LORE } from '../data/lighthousePuzzle.js';
+import { isAreaOpen } from '../data/areaAccess.js';
 
 export function createInteractionSystem(
   npcs = [],
@@ -501,14 +502,19 @@ export function createInteractionSystem(
         if (forestEntrance) {
           const dist = Math.hypot(playerPos.x - forestEntrance.x, playerPos.z - forestEntrance.z);
           if (dist <= forestEntrance.radius) {
+            const forestOpen = isAreaOpen('forest');
             candidates.push({
               id: 'forest_entrance',
               type: 'forest_entrance',
               icon: '🌲',
               dist,
-              prompt: '속삭이는 숲 들어가기',
+              prompt: forestOpen ? '속삭이는 숲 들어가기' : '숲으로 가는 길',
               execute: () => {
-                if (spaceManager) spaceManager.enterForest();
+                if (forestOpen) {
+                  if (spaceManager) spaceManager.enterForest();
+                } else if (questSystem?.ui?.showToast) {
+                  questSystem.ui.showToast('숲으로 가는 길은 아직 준비 중이에요 🌲', '🌲', 2600);
+                }
               }
             });
           }

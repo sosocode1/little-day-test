@@ -1,4 +1,6 @@
 // 퀘스트 저널 UI, 우측 상단 요약 HUD 및 수집/보상 알림 UI
+import { OPEN_AREAS } from '../data/areaAccess.js';
+
 function formatCompletedDate(timestamp) {
   if (!timestamp) return '완료됨';
   try {
@@ -23,6 +25,8 @@ export function createQuestUI() {
     )
     .forEach((el) => el.remove());
 
+  const hasWorldMapButton = OPEN_AREAS.length > 1;
+
   // 스타일 주입
   const style = document.createElement('style');
   style.id = 'little-day-quest-style';
@@ -30,7 +34,7 @@ export function createQuestUI() {
     /* 우측 상단 퀘스트 HUD (월드맵 버튼 아래 단일 버튼 + 추적 요약 패널 1개) */
     .quest-hud-container {
       position: fixed;
-      top: 74px;
+      top: ${hasWorldMapButton ? 74 : 24}px;
       right: 24px;
       z-index: 120;
       display: flex;
@@ -172,7 +176,7 @@ export function createQuestUI() {
     @media (max-width: 1280px) {
       .quest-hud-container {
         right: 18px;
-        top: 72px;
+        top: ${hasWorldMapButton ? 72 : 24}px;
       }
       .quest-tracker-card {
         width: 210px;
@@ -181,7 +185,7 @@ export function createQuestUI() {
     @media (max-width: 768px) {
       .quest-hud-container {
         right: 12px;
-        top: 68px;
+        top: ${hasWorldMapButton ? 68 : 18}px;
       }
       .quest-journal-pill {
         padding: 0 12px;

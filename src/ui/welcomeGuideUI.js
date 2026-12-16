@@ -1,4 +1,6 @@
 // LITTLE DAY 게임 최초 진입 환영 안내 및 조작법 팝업 UI
+import { OPEN_AREAS } from '../data/areaAccess.js';
+
 export function createWelcomeGuideUI() {
   const STORAGE_KEY = 'littleday_welcome_seen';
 
@@ -237,12 +239,18 @@ export function createWelcomeGuideUI() {
           <span class="key-desc">아이템 보관함(인벤토리)</span>
         </div>
 
+        ${
+          OPEN_AREAS.length > 1
+            ? `
         <div class="control-row">
           <div class="key-capsule">
             <span class="key-badge">M</span>
           </div>
           <span class="key-desc">월드맵 &amp; 지역 이동</span>
         </div>
+        `
+            : ''
+        }
 
         <div class="control-row">
           <div class="key-capsule">

@@ -1,11 +1,24 @@
 // LITTLE DAY 감성 월드맵 UI (World Map & Fast Travel System)
 import { AREA_CONFIGS } from '../world/areaManager.js';
+import { OPEN_AREAS } from '../data/areaAccess.js';
 
 export function createWorldMapUI(areaManager, questSystem, inventorySystem) {
   // 기존 잔존 요소 정리 (HMR 등 중복 방지)
   const existingStyle = document.getElementById('little-day-worldmap-style');
   if (existingStyle) existingStyle.remove();
   document.querySelectorAll('.worldmap-open-pill, .worldmap-overlay').forEach((el) => el.remove());
+
+  // 열린 지역이 1개뿐이면 월드맵 버튼·오버레이·M 단축키를 비활성화 (반환 인터페이스 유지)
+  if (OPEN_AREAS.length <= 1) {
+    return {
+      open() {},
+      close() {},
+      toggle() {},
+      isOpen() {
+        return false;
+      }
+    };
+  }
 
   const style = document.createElement('style');
   style.id = 'little-day-worldmap-style';

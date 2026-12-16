@@ -5,6 +5,7 @@
 // - 데이터 버전 관리 및 손상 시 안전한 기본값 폴백
 
 import { isBlocked, isInsideBoundary } from './collision.js';
+import { isAreaOpen } from '../data/areaAccess.js';
 
 const SAVE_KEY = 'littleday_save_data';
 const CURRENT_VERSION = 1;
@@ -327,8 +328,17 @@ export function createSaveSystem({
         const savedRotY = data.player.rotationY || 0;
 
         if (savedAreaId !== 'village') {
-          // 마을 이외의 지역으로 시작 복원
-          await areaManager.travelTo(savedAreaId, savedPos, savedRotY);
+          if (!isAreaOpen(savedAreaId)) {
+            // 닫힌 지역에 저장되어 있던 경우: 잠금 토스트 없이 마을 기본 시작 위치(부두 spawn)에서 시작
+            const villageArea = typeof areaManager.getArea === 'function' ? areaManager.getArea('village') : null;
+            if (villageArea?.spawn && player) {
+              player.position.copy(villageArea.spawn);
+              player.rotation.y = Math.PI;
+            }
+          } else {
+            // 마을 이외의 열린 지역(예: 내 집 실내)으로 시작 복원
+            await areaManager.travelTo(savedAreaId, savedPos, savedRotY);
+          }
         } else if (savedPos && player) {
           // 예전 배치에서 저장된 위치가 새 건물·울타리 안이거나 바다 위라면 부두(spawn)로 안전하게 이동
           const villageArea = typeof areaManager.getArea === 'function' ? areaManager.getArea('village') : null;
