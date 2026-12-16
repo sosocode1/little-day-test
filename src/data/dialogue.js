@@ -8,6 +8,7 @@ import { QuestState } from './quest.js';
 import { RABBIT_NPC_DATA } from './rabbitDialogue.js';
 import { FOX_NPC_DATA } from './foxDialogue.js';
 import { OTTER_NPC_DATA } from './otterDialogue.js';
+import { ID_CARD_QUEST_DATA, ID_CARD_QUEST_HOOKS, getIdCardQuestProgress } from './idCardQuest.js';
 
 export const NPC_DATA = {
   rabbit: RABBIT_NPC_DATA,
@@ -94,6 +95,94 @@ function pickCasualLine(npcId, period, pool = []) {
     candidateIndices[Math.floor(Math.random() * candidateIndices.length)] ?? 0;
   lastCasualIndexMap.set(key, chosenIdx);
   return { index: chosenIdx, entry: pool[chosenIdx] };
+}
+
+function buildIdCardQuestTree(npcId, context, isNight, period) {
+  const progress = getIdCardQuestProgress(context.storyFlags);
+  if (progress.completed) return null;
+
+  if (npcId === 'otter') {
+    if (!progress.started) {
+      return {
+        period,
+        isNight,
+        mode: 'quest',
+        startNode: 'id_card_offer',
+        nodes: {
+          id_card_offer: {
+            lines: [...ID_CARD_QUEST_DATA.dialogues.offer],
+            next: null,
+            questHook: ID_CARD_QUEST_HOOKS.START
+          }
+        }
+      };
+    }
+
+    if (progress.readyToComplete) {
+      return {
+        period,
+        isNight,
+        mode: 'quest',
+        startNode: 'id_card_complete',
+        nodes: {
+          id_card_complete: {
+            lines: [...ID_CARD_QUEST_DATA.dialogues.complete],
+            next: null,
+            questHook: ID_CARD_QUEST_HOOKS.COMPLETE
+          }
+        }
+      };
+    }
+
+    return {
+      period,
+      isNight,
+      mode: 'quest',
+      startNode: 'id_card_progress',
+      nodes: {
+        id_card_progress: {
+          lines: ID_CARD_QUEST_DATA.dialogues.inProgress(progress.stampCount),
+          next: null
+        }
+      }
+    };
+  }
+
+  if (progress.started) {
+    if (npcId === 'rabbit' && !progress.hasRabbitStamp) {
+      return {
+        period,
+        isNight,
+        mode: 'quest',
+        startNode: 'id_card_stamp_rabbit',
+        nodes: {
+          id_card_stamp_rabbit: {
+            lines: [...ID_CARD_QUEST_DATA.dialogues.stamps.rabbit],
+            next: null,
+            questHook: ID_CARD_QUEST_HOOKS.STAMP_RABBIT
+          }
+        }
+      };
+    }
+
+    if (npcId === 'fox' && !progress.hasFoxStamp) {
+      return {
+        period,
+        isNight,
+        mode: 'quest',
+        startNode: 'id_card_stamp_fox',
+        nodes: {
+          id_card_stamp_fox: {
+            lines: [...ID_CARD_QUEST_DATA.dialogues.stamps.fox],
+            next: null,
+            questHook: ID_CARD_QUEST_HOOKS.STAMP_FOX
+          }
+        }
+      };
+    }
+  }
+
+  return null;
 }
 
 function buildFoxQuestTree(npcData, context, isNight, period) {
@@ -239,7 +328,11 @@ export function resolveNpcDialogueTree(npcId, context = {}) {
     };
   }
 
-  // 2) 진행 중인 퀘스트 대화 (예: 폭시 분홍색 꽃 퀘스트)
+  // 2) 임시 신분증 발급 메인 퀘스트 대화 (폭시 도장 대화는 분홍색 꽃 부탁보다 먼저 1회 출력)
+  const idCardTree = buildIdCardQuestTree(npcId, context, isNight, period);
+  if (idCardTree) return idCardTree;
+
+  // 3) 진행 중인 퀘스트 대화 (예: 폭시 분홍색 꽃 퀘스트)
   if (npcId === 'fox') {
     const questTree = buildFoxQuestTree(npcData, context, isNight, period);
     if (questTree) return questTree;

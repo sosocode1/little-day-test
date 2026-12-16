@@ -1,4 +1,10 @@
 import { QuestState, QUEST_DATA, LIGHTHOUSE_QUEST_DATA, QUEST_REGISTRY, DIALOGUE_QUEST_HOOKS } from '../data/quest.js';
+import {
+  ID_CARD_QUEST_DATA,
+  ID_CARD_STORY_FLAGS,
+  ID_CARD_QUEST_HOOKS,
+  getIdCardQuestProgress
+} from '../data/idCardQuest.js';
 import { createQuestUI } from '../ui/questUI.js';
 
 export function createQuestSystem(inventorySystem = null) {
@@ -52,6 +58,58 @@ export function createQuestSystem(inventorySystem = null) {
     const main = [];
     const sub = [];
     const completed = [];
+
+    // 0) 첫 번째 메인 퀘스트: 임시 신분증 발급
+    const idCard = getIdCardQuestProgress(storyFlags);
+    if (idCard.started || idCard.completed) {
+      const isDone = idCard.completed;
+      const stampsDone = isDone || idCard.stampCount >= ID_CARD_QUEST_DATA.targetStamps;
+      const steps = [
+        {
+          id: 'collect_stamps',
+          label: '주민 도장 받기',
+          done: stampsDone,
+          active: !isDone && !stampsDone,
+          extraText: `(${isDone ? ID_CARD_QUEST_DATA.targetStamps : idCard.stampCount}/${ID_CARD_QUEST_DATA.targetStamps})`
+        },
+        {
+          id: 'return_to_otter',
+          label: '달이에게 돌아가기',
+          done: isDone,
+          active: !isDone && stampsDone,
+          extraText: ''
+        }
+      ];
+
+      const currentObjective = isDone
+        ? '임시 신분증 발급 완료'
+        : stampsDone
+          ? '달이에게 돌아가기'
+          : `주민 도장 받기 (${idCard.stampCount}/${ID_CARD_QUEST_DATA.targetStamps})`;
+
+      const doneSteps = (stampsDone ? 1 : 0) + (isDone ? 1 : 0);
+      const entry = {
+        id: ID_CARD_QUEST_DATA.id,
+        category: 'main',
+        categoryLabel: '메인',
+        title: ID_CARD_QUEST_DATA.title,
+        icon: ID_CARD_QUEST_DATA.icon,
+        description: ID_CARD_QUEST_DATA.description,
+        giverNpcName: ID_CARD_QUEST_DATA.giverNpcName,
+        status: isDone ? 'completed' : 'in_progress',
+        statusLabel: isDone ? '완료됨' : '진행 중',
+        currentObjective,
+        progressText: isDone ? '완료' : `${doneSteps}/2 단계`,
+        progressPercent: isDone ? 100 : stampsDone ? 75 : Math.round((idCard.stampCount / ID_CARD_QUEST_DATA.targetStamps) * 50),
+        steps,
+        rewards: ID_CARD_QUEST_DATA.rewards,
+        completedAt: null,
+        isTracked: !isDone && trackedQuestId === ID_CARD_QUEST_DATA.id
+      };
+
+      if (isDone) completed.push(entry);
+      else main.push(entry);
+    }
 
     // 1) 메인 퀘스트: 사라진 등대의 비밀
     const lq = mainQuests[LIGHTHOUSE_QUEST_DATA.id];
@@ -669,6 +727,9 @@ export function createQuestSystem(inventorySystem = null) {
     },
     // NPC 머리 위 말풍선 상태 결정 ('quest' | 'night' | 'talk')
     getNpcIndicatorType(npcId, isNight = false) {
+      if (npcId === 'otter' && getIdCardQuestProgress(storyFlags).readyToComplete) {
+        return 'quest';
+      }
       if (npcId === 'fox' && state === QuestState.READY_TO_COMPLETE) {
         return 'quest';
       }
@@ -803,6 +864,59 @@ export function createQuestSystem(inventorySystem = null) {
   });
   system.registerQuestHook('ack_fox_completion', () => {
     completedDialogues.add('fox:quest_complete');
+  });
+
+  // 임시 신분증 발급 메인 퀘스트 훅 바인딩
+  const recordIdCardStamp = (stampFlag) => {
+    if (
+      !storyFlags.has(ID_CARD_STORY_FLAGS.STARTED) ||
+      storyFlags.has(ID_CARD_STORY_FLAGS.COMPLETED) ||
+      storyFlags.has(stampFlag)
+    ) {
+      return;
+    }
+    storyFlags.add(stampFlag);
+    const { stampCount } = getIdCardQuestProgress(storyFlags);
+    renderJournalUI();
+    ui.showToast(`확인 도장 (${stampCount}/${ID_CARD_QUEST_DATA.targetStamps})`, '🪪', 2600);
+    notify();
+  };
+
+  system.registerQuestHook(ID_CARD_QUEST_HOOKS.START, () => {
+    if (
+      storyFlags.has(ID_CARD_STORY_FLAGS.STARTED) ||
+      storyFlags.has(ID_CARD_STORY_FLAGS.COMPLETED)
+    ) {
+      return;
+    }
+    storyFlags.add(ID_CARD_STORY_FLAGS.STARTED);
+    ensureAutoTrack(ID_CARD_QUEST_DATA.id);
+    renderJournalUI();
+    ui.showToast('새 퀘스트: 임시 신분증 발급', '🪪', 2800);
+    notify();
+  });
+
+  system.registerQuestHook(ID_CARD_QUEST_HOOKS.STAMP_RABBIT, () => {
+    recordIdCardStamp(ID_CARD_STORY_FLAGS.STAMP_RABBIT);
+  });
+
+  system.registerQuestHook(ID_CARD_QUEST_HOOKS.STAMP_FOX, () => {
+    recordIdCardStamp(ID_CARD_STORY_FLAGS.STAMP_FOX);
+  });
+
+  system.registerQuestHook(ID_CARD_QUEST_HOOKS.COMPLETE, () => {
+    if (storyFlags.has(ID_CARD_STORY_FLAGS.COMPLETED)) return;
+    storyFlags.add(ID_CARD_STORY_FLAGS.STARTED);
+    storyFlags.add(ID_CARD_STORY_FLAGS.COMPLETED);
+    if (inventorySystem && typeof inventorySystem.addItem === 'function') {
+      inventorySystem.addItem('temp_id_card', 1, { sourceId: 'quest_reward_temp_id_card' });
+    }
+    if (trackedQuestId === ID_CARD_QUEST_DATA.id) {
+      trackedQuestId = null;
+    }
+    renderJournalUI();
+    ui.showToast('퀘스트 완료: 임시 신분증 발급! 🪪', '🪪', 3200);
+    notify();
   });
 
   // 저널 UI와 추적/열기 핸들러 바인딩 및 초기 HUD 렌더링

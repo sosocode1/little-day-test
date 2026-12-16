@@ -1,5 +1,6 @@
 // LITTLE DAY 수달 NPC '달이' (부두 경비원) 대사·조건 데이터 파일
 // 문구를 고치거나 나중에 신분증 퀘스트·암시 대사를 이어 붙일 때는 이 파일만 수정하면 됩니다.
+import { ID_CARD_QUEST_DATA, ID_CARD_QUEST_HOOKS } from './idCardQuest.js';
 
 // 첫 만남 대화 (사실 초대장을 보낸 장본인이지만 모르는 척하는 장면)
 export const OTTER_FIRST_MEETING_LINES = [
@@ -13,8 +14,8 @@ export const OTTER_FIRST_MEETING_LINES = [
   '초대장? 음... 처음 보는데? 그래도 섬에 왔으니 일단 환영해!'
 ];
 
-// 추후 신분증 퀘스트를 붙일 때 이 훅 이름을 quest.js와 연결하면 됩니다.
-export const OTTER_NEXT_QUEST_PLACEHOLDER = null;
+// 첫 만남 직후 임시 신분증 발급 퀘스트를 시작하는 훅과 연결
+export const OTTER_NEXT_QUEST_PLACEHOLDER = ID_CARD_QUEST_HOOKS.START;
 
 // dialogue.js의 NPC_DATA에 그대로 등록되는 수달 NPC 설정
 export const OTTER_NPC_DATA = {
@@ -31,9 +32,9 @@ export const OTTER_NPC_DATA = {
   talkable: true,
   dialogues: ['어라? 사람이 어떻게 여기까지 왔지?'],
 
-  // 1) 첫 만남 전용 대화 (1회만 재생, 선택지 없음)
+  // 1) 첫 만남 전용 대화 (1회만 재생, 선택지 없음 — 종료 후 임시 신분증 퀘스트 시작)
   firstMeeting: {
-    lines: OTTER_FIRST_MEETING_LINES,
+    lines: [...OTTER_FIRST_MEETING_LINES, ...ID_CARD_QUEST_DATA.dialogues.offer],
     questHook: OTTER_NEXT_QUEST_PLACEHOLDER
   },
 

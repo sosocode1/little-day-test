@@ -1,4 +1,5 @@
 // LITTLE DAY 아이템 데이터 정의 및 타입 상수
+import { TEMP_ID_CARD_ITEM } from './idCardQuest.js';
 
 export const ItemType = {
   HEAD: 'head',       // 헤어 액세서리, 모자, 머리핀
@@ -294,7 +295,10 @@ export const ITEMS = {
     deliverable: true,
     description: '속삭이는 숲 맑은 시냇가 언덕에서 자라는 신선한 야생 허브입니다. 맑고 청량한 피톤치드 향이 주변에 은은하게 퍼집니다.',
     source: '속삭이는 숲 탐험 채집'
-  }
+  },
+
+  // 달이 첫 메인 퀘스트('임시 신분증 발급') 완료 보상 아이템
+  temp_id_card: TEMP_ID_CARD_ITEM
 };
 
 export function getItem(itemId) {
