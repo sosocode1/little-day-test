@@ -1,7 +1,8 @@
 // LITTLE DAY '모험가 로그인' 창
 // - 브랜드 사이트의 로그인 화면 디자인을 게임 안으로 옮긴 창입니다.
 // - 실제로 동작: 구글 로그인, 게스트로 바로 게임하기, 로그인 상태 유지
-// - 아직 준비 중: 아이디/비밀번호 로그인, 카카오, 네이버, 비밀번호 찾기 (누르면 안내만 표시)
+// - 아직 준비 중: 카카오, 네이버 (누르면 안내만 표시)
+// - 아이디/비밀번호 칸은 SNS 로그인만 쓰기로 해서 뺐습니다 (2026-12-17)
 import { isFirebaseConfigured } from '../auth/firebaseConfig.js';
 import { signInWithGoogle, describeAuthError } from '../auth/authService.js';
 
@@ -45,25 +46,8 @@ function injectStyle() {
     .ld-login-logo { display: block; width: 64px; height: 64px; margin: 0 auto 10px; }
     .ld-login-title { text-align: center; font-size: 26px; font-weight: 700; margin: 4px 0 6px; letter-spacing: -0.02em; color: #3E291C; }
     .ld-login-sub { text-align: center; font-size: 13.5px; color: #786548; margin: 0 0 20px; }
-    .ld-login-label { display: block; font-size: 13px; font-weight: 700; margin: 0 0 6px; color: #573E2C; }
-    .ld-login-field {
-      display: flex; align-items: center; gap: 10px;
-      height: 48px; padding: 0 14px; margin-bottom: 16px;
-      background: #FFF9EF; border: 2px solid #E6D7C3; border-radius: 16px;
-      box-sizing: border-box; transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .ld-login-field:focus-within { border-color: #E76A3B; box-shadow: 0 0 0 3px rgba(231, 106, 59, 0.15); background: #fff; }
-    .ld-login-field svg { flex: none; width: 18px; height: 18px; color: #8C735E; }
-    .ld-login-field input {
-      flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
-      font: inherit; font-size: 14.5px; color: #3a2a22;
-    }
-    .ld-login-field input::placeholder { color: #a8968b; }
-    .ld-login-eye { border: 0; background: none; padding: 0; cursor: pointer; display: flex; color: #8C735E; }
-    .ld-login-row { display: flex; align-items: center; justify-content: space-between; margin: -2px 0 16px; font-size: 13px; }
-    .ld-login-keep { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #573E2C; }
+    .ld-login-keep { display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; color: #573E2C; font-size: 13px; margin: 4px 0 2px; }
     .ld-login-keep input { width: 17px; height: 17px; accent-color: #E76A3B; margin: 0; }
-    .ld-login-find { border: 0; background: none; padding: 0; color: #E76A3B; text-decoration: underline; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
     .ld-login-btn {
       width: 100%; height: 50px; border-radius: 999px; border: 0;
       display: flex; align-items: center; justify-content: center; gap: 9px;
@@ -92,19 +76,14 @@ function injectStyle() {
     .ld-login-card.is-choice .ld-login-form { display: none; }
     .ld-login-card.is-choice .ld-login-choice { display: block; }
     .ld-login-choice p { font-size: 14px; line-height: 1.6; color: #5a4840; text-align: center; margin: 0 0 18px; }
-    /* 폰 가로 화면: 왼쪽(아이디·비밀번호) / 오른쪽(소셜·게스트) 두 칸으로 나눠 스크롤 없이 보이게 */
+    /* 폰 가로 화면: 낮은 화면에서도 스크롤 없이 보이게 촘촘하게 */
     @media (max-height: 520px) and (orientation: landscape) {
       .ld-login-overlay { padding: 8px; }
-      .ld-login-card { width: min(760px, 100%); max-height: calc(100dvh - 16px); padding: 14px 22px 12px; border-radius: 26px; }
+      .ld-login-card { width: min(420px, 100%); max-height: calc(100dvh - 16px); padding: 14px 22px 12px; border-radius: 26px; }
       .ld-login-close { top: 10px; right: 10px; width: 32px; height: 32px; font-size: 17px; }
       .ld-login-logo { display: none; }
       .ld-login-title { font-size: 19px; margin: 0 0 2px; }
       .ld-login-sub { font-size: 12px; margin-bottom: 10px; }
-      .ld-login-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; align-items: start; }
-      .ld-login-card.is-choice .ld-login-form { display: none; }
-      .ld-login-label { font-size: 12px; margin-bottom: 4px; }
-      .ld-login-field { height: 40px; margin-bottom: 9px; border-radius: 13px; }
-      .ld-login-row { margin: 0 0 9px; font-size: 12px; }
       .ld-login-btn { height: 38px; font-size: 13.5px; margin-bottom: 6px; }
       .ld-login-main { height: 42px; font-size: 14.5px; margin-bottom: 0; }
       .ld-login-divider { margin: 0 0 7px; font-size: 11.5px; }
@@ -118,10 +97,6 @@ function injectStyle() {
 }
 
 const ICONS = {
-  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
-  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1"/></svg>',
-  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
-  enter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>',
   kakao: '<svg viewBox="0 0 24 24"><path fill="#191600" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>',
   naver: '<svg viewBox="0 0 24 24"><path fill="#fff" d="M15.6 12.8 8.1 2H2v20h6.4V11.2L15.9 22H22V2h-6.4z"/></svg>',
   google: '<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9h-4v3.1C3.3 21.4 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.6.4-2.4V6.5h-4C.5 8.2 0 10 0 12s.5 3.8 1.3 5.5l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.3 2.6 1.3 6.5l4 3.1c1-2.8 3.6-4.8 6.7-4.8z"/></svg>',
@@ -145,26 +120,14 @@ export function showLoginUI({ onGoogleUser = null, allowClose = true } = {}) {
         <h2 class="ld-login-title" id="ld-login-title">모험가 로그인</h2>
         <p class="ld-login-sub">동화 같은 작은 마을로 떠날 준비가 되셨나요?</p>
         <div class="ld-login-form">
-          <div class="ld-login-col-a">
-          <label class="ld-login-label" for="ld-login-id">아이디 또는 이메일</label>
-          <div class="ld-login-field">${ICONS.user}<input id="ld-login-id" type="text" placeholder="모험가 아이디 입력" autocomplete="username"></div>
-          <label class="ld-login-label" for="ld-login-pw">비밀번호</label>
-          <div class="ld-login-field">${ICONS.lock}<input id="ld-login-pw" type="password" placeholder="비밀번호 입력" autocomplete="current-password"><button type="button" class="ld-login-eye" aria-label="비밀번호 보기">${ICONS.eye}</button></div>
-          <div class="ld-login-row">
-            <label class="ld-login-keep"><input type="checkbox" class="ld-login-keep-box" checked> 로그인 상태 유지</label>
-            <button type="button" class="ld-login-find">비밀번호 찾기</button>
-          </div>
-          <button type="button" class="ld-login-btn ld-login-main">${ICONS.enter} 로그인하기</button>
-          </div>
-          <div class="ld-login-col-b">
-          <div class="ld-login-divider">또는 간편 소셜 로그인</div>
+          <div class="ld-login-divider">간편 소셜 로그인</div>
           <button type="button" class="ld-login-btn ld-login-kakao">${ICONS.kakao} 카카오 로그인 <span class="ld-login-soon">준비 중</span></button>
           <button type="button" class="ld-login-btn ld-login-naver">${ICONS.naver} 네이버 로그인 <span class="ld-login-soon">준비 중</span></button>
           <button type="button" class="ld-login-btn ld-login-google">${ICONS.google} Google 로그인${configured ? '' : ' <span class="ld-login-soon">준비 중</span>'}</button>
+          <label class="ld-login-keep"><input type="checkbox" class="ld-login-keep-box" checked> 로그인 상태 유지</label>
           <div class="ld-login-msg" aria-live="polite"></div>
           <button type="button" class="ld-login-btn ld-login-guest">${ICONS.pad} 게스트로 바로 게임하기</button>
           <div class="ld-login-note">💡 <b>안내</b>: 구글로 로그인하면 다른 PC나 폰에서도 이어서 할 수 있어요. 게스트는 지금 이 기기에만 저장돼요.</div>
-          </div>
         </div>
         <div class="ld-login-choice">
           <p class="ld-login-choice-text"></p>
@@ -178,7 +141,6 @@ export function showLoginUI({ onGoogleUser = null, allowClose = true } = {}) {
     const card = overlay.querySelector('.ld-login-card');
     const msg = overlay.querySelector('.ld-login-msg');
     const keepBox = overlay.querySelector('.ld-login-keep-box');
-    const pwInput = overlay.querySelector('#ld-login-pw');
     const googleBtn = overlay.querySelector('.ld-login-google');
     let busy = false;
 
@@ -193,11 +155,6 @@ export function showLoginUI({ onGoogleUser = null, allowClose = true } = {}) {
       resolve(result);
     };
 
-    overlay.querySelector('.ld-login-eye').addEventListener('click', () => {
-      pwInput.type = pwInput.type === 'password' ? 'text' : 'password';
-    });
-    overlay.querySelector('.ld-login-find').addEventListener('click', () => soon('비밀번호 찾기 기능'));
-    overlay.querySelector('.ld-login-main').addEventListener('click', () => soon('아이디 로그인'));
     overlay.querySelector('.ld-login-kakao').addEventListener('click', () => soon('카카오 로그인'));
     overlay.querySelector('.ld-login-naver').addEventListener('click', () => soon('네이버 로그인'));
     overlay.querySelector('.ld-login-guest').addEventListener('click', () => { if (!busy) finish({ mode: 'guest' }); });
