@@ -31,6 +31,12 @@ export function createWelcomeGuideUI() {
       transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
       user-select: none;
     }
+    @media (max-width: 560px) {
+      .welcome-help-trigger {
+        top: 64px;
+        left: 12px;
+      }
+    }
     .welcome-help-trigger:hover {
       transform: translateY(-2px);
       box-shadow: 0 8px 22px rgba(180, 130, 150, 0.32);
@@ -178,6 +184,33 @@ export function createWelcomeGuideUI() {
       transform: scale(0.98);
     }
 
+    /* 터치 화면에서는 키보드 안내 대신 터치 안내 */
+    .controls-grid.guide-touch { display: none; }
+    body.touch-ui .controls-grid.guide-kbd { display: none; }
+    body.touch-ui .controls-grid.guide-touch { display: flex; }
+    body.touch-ui .controls-grid.guide-touch .key-desc { text-align: right; }
+
+    /* 폰 가로처럼 낮은 화면: 카드 안에서 스크롤되게 해서 시작 버튼이 잘리지 않게 */
+    .welcome-card {
+      max-height: calc(100vh - 24px);
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (max-height: 520px) {
+      .welcome-card { padding: 18px 22px 16px; }
+      .welcome-badge { margin-bottom: 6px; }
+      .welcome-title { font-size: 18px; margin-bottom: 4px; }
+      .welcome-desc { margin-bottom: 10px; font-size: 12.5px; }
+      .controls-grid { padding: 10px 14px; gap: 6px; margin-bottom: 12px; }
+      .welcome-start-btn { height: 42px; }
+    }
+    @media (max-height: 420px) {
+      .welcome-badge, .welcome-desc { display: none; }
+      .welcome-title br { display: none; }
+      .welcome-footer-hint { margin-top: 6px; }
+    }
+
     .welcome-footer-hint {
       margin-top: 10px;
       font-size: 11.5px;
@@ -198,12 +231,12 @@ export function createWelcomeGuideUI() {
   backdrop.innerHTML = `
     <div class="welcome-card">
       <div class="welcome-badge">🌱 동화 마을 라이프</div>
-      <h2 class="welcome-title">LITTLE DAY에 오신 것을<br>환영합니다! 🏡✨</h2>
+      <h2 class="welcome-title">LITTLE DAY에 오신 것을 <br>환영합니다! 🏡✨</h2>
       <p class="welcome-desc">
         따스한 햇살과 꽃들이 가득한 작은 마을에서 나만의 여유롭고 행복한 하루를 편안하게 시작해보세요.
       </p>
 
-      <div class="controls-grid">
+      <div class="controls-grid guide-kbd">
         <div class="control-row">
           <div class="key-capsule">
             <span class="key-badge">W</span>
@@ -250,6 +283,44 @@ export function createWelcomeGuideUI() {
             <span class="key-badge">ESC</span>
           </div>
           <span class="key-desc">열린 창 닫기</span>
+        </div>
+      </div>
+
+      <!-- 폰·태블릿(터치 화면)용 조작 안내: body.touch-ui 일 때만 보임 -->
+      <div class="controls-grid guide-touch">
+        <div class="control-row">
+          <div class="key-capsule">
+            <span class="key-badge">🕹️ 왼쪽 아래 조이스틱</span>
+          </div>
+          <span class="key-desc">캐릭터 이동</span>
+        </div>
+
+        <div class="control-row">
+          <div class="key-capsule">
+            <span class="key-badge">화면 밀기</span>
+          </div>
+          <span class="key-desc">카메라 시점 조작</span>
+        </div>
+
+        <div class="control-row">
+          <div class="key-capsule">
+            <span class="key-badge">👋 오른쪽 아래 버튼</span>
+          </div>
+          <span class="key-desc">주민 대화 &amp; 상호작용</span>
+        </div>
+
+        <div class="control-row">
+          <div class="key-capsule">
+            <span class="key-badge">🎒 내 가방</span>
+          </div>
+          <span class="key-desc">아이템 보관함</span>
+        </div>
+
+        <div class="control-row">
+          <div class="key-capsule">
+            <span class="key-badge">🗺️ 월드맵</span>
+          </div>
+          <span class="key-desc">월드맵 &amp; 지역 이동</span>
         </div>
       </div>
 

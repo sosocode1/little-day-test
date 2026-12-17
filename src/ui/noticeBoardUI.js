@@ -198,6 +198,14 @@ export function createNoticeBoardUI() {
       box-shadow: 0 3px 0 #b27a4c;
     }
     .notice-board-journal-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #b27a4c; }
+    /* 폰 가로처럼 낮은 화면: 위아래 여백을 줄여 쪽지가 더 많이 보이게 */
+    @media (max-height: 480px) {
+      .notice-board-frame { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
+      .notice-board-backdrop { padding: 8px 16px; }
+      .notice-board-roof { height: 10px; }
+      .notice-board-header { padding-top: 6px; font-size: 24px; }
+      .notice-board-footer { padding: 6px 0 8px; }
+    }
     @media (max-width: 480px) {
       .notice-board-cards { grid-template-columns: 1fr; padding: 12px; margin: 0 10px; }
       .notice-board-header { font-size: 26px; }

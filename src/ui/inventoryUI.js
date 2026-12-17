@@ -371,6 +371,11 @@ export function createInventoryUI(inventorySystem) {
       gap: 16px;
       min-height: 300px;
     }
+    /* 폰 가로처럼 낮은 화면: 제목·탭이 눌려 찌그러지지 않고 본문만 스크롤되게 */
+    .inv-header, .inv-tabs { flex-shrink: 0; }
+    @media (max-height: 480px) {
+      .inv-body { min-height: 0; padding: 12px 18px 10px; }
+    }
 
     /* 4열 클레이 가방 슬롯 그리드 */
     .inv-grid {

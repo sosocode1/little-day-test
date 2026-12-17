@@ -49,6 +49,11 @@ export function createWorldMapUI(areaManager, questSystem, inventorySystem) {
         font-size: 12.5px;
       }
     }
+    @media (max-width: 560px) {
+      .worldmap-open-pill {
+        top: 16px;
+      }
+    }
     .worldmap-open-pill * {
       pointer-events: none;
     }
@@ -104,6 +109,14 @@ export function createWorldMapUI(areaManager, questSystem, inventorySystem) {
     .worldmap-overlay.visible .worldmap-window {
       transform: scale(1);
     }
+    /* 폰·태블릿 등 낮은 화면: 창 안에서 스크롤되게 해서 제목·닫기 버튼이 잘리지 않게 */
+    .worldmap-window {
+      max-height: calc(100vh - 24px);
+      max-height: calc(100dvh - 24px);
+      box-sizing: border-box;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
 
     .worldmap-header {
       display: flex;
@@ -147,6 +160,11 @@ export function createWorldMapUI(areaManager, questSystem, inventorySystem) {
       grid-template-columns: repeat(2, 1fr);
       gap: 14px;
       margin-bottom: 16px;
+    }
+    /* 폰 세로: 지역 카드를 한 줄에 하나씩 (두 줄이면 글자가 세로로 찌그러짐) */
+    @media (max-width: 560px) {
+      .worldmap-window { padding: 18px 16px 14px; }
+      .worldmap-grid { grid-template-columns: 1fr; gap: 10px; }
     }
 
     .area-card {

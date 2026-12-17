@@ -4,6 +4,7 @@ import { createFollowCamera } from './camera/followCamera.js';
 import { createScene } from './world/scene.js';
 import { createPlayer, updatePlayer } from './character/player.js';
 import { createInput } from './systems/input.js';
+import { createTouchControls } from './systems/touchControls.js';
 import { createInteractionSystem } from './systems/interaction.js';
 import { createFlowerManager } from './world/collectibleFlower.js';
 import { createDeliveryEffectManager } from './world/deliveryEffect.js';
@@ -99,6 +100,8 @@ const player = createPlayer(charType, spawn);
 scene.add(player);
 
 const input = createInput(renderer.domElement);
+// 폰·태블릿 터치 조작(조이스틱 + 상호작용 버튼). 터치 화면에서만 보임
+const touchControls = createTouchControls(input);
 const followCamera = createFollowCamera(camera);
 
 // 로딩 화면 UI 생성
@@ -302,6 +305,9 @@ renderer.setAnimationLoop((time) => {
 
   // 상호작용 및 NPC/꽃/별장/퀘스트 업데이트
   interaction.update(player.position, input, dt);
+
+  // 창이 열려 있으면 터치 조이스틱·버튼 숨김
+  touchControls.update(interaction.isInteracting());
 
   // 대화, 보상 모달, 보관함 오픈 또는 공간 전환 중에는 플레이어 이동 제한
   let moveAxis = interaction.isInteracting() ? { x: 0, y: 0 } : input.getMoveAxis();

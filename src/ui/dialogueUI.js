@@ -1054,11 +1054,15 @@ export function createDialogueUI() {
       !isTyping && isLastLineOfNode && currentNode && Array.isArray(currentNode.choices) && currentNode.choices.length > 0;
 
     if (hasChoicesNow) {
-      shortcutsEl.innerHTML = `<kbd>↑↓</kbd> 이동 · <kbd>Enter</kbd> / <kbd>1-${currentNode.choices.length}</kbd> 선택 · <kbd>ESC</kbd> 닫기`;
+      shortcutsEl.innerHTML = isTouchMode
+        ? '원하는 답을 눌러 선택'
+        : `<kbd>↑↓</kbd> 이동 · <kbd>Enter</kbd> / <kbd>1-${currentNode.choices.length}</kbd> 선택 · <kbd>ESC</kbd> 닫기`;
       nextLabelEl.textContent = '선택지 선택';
       nextArrowEl.textContent = '✨';
     } else if (isTyping) {
-      shortcutsEl.innerHTML = `<kbd>Space</kbd> / <kbd>Enter</kbd> 전체 보기 · <kbd>ESC</kbd> 닫기`;
+      shortcutsEl.innerHTML = isTouchMode
+        ? '대화창을 터치하면 전체 보기'
+        : `<kbd>Space</kbd> / <kbd>Enter</kbd> 전체 보기 · <kbd>ESC</kbd> 닫기`;
       nextLabelEl.textContent = '대화 중...';
       nextArrowEl.textContent = '…';
     } else {

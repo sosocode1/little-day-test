@@ -193,6 +193,11 @@ export function createQuestUI() {
         padding: 9px 12px;
       }
     }
+    @media (max-width: 560px) {
+      .quest-hud-container {
+        top: 64px;
+      }
+    }
 
     /* 화면 중앙 퀘스트 저널 모달 (동화책 크림·연핑크 감성) */
     .quest-journal-backdrop {
@@ -676,6 +681,24 @@ export function createQuestUI() {
       }
       .qj-list-pane {
         max-height: 138px;
+      }
+    }
+    /* 폰 세로·가로: 오른쪽 위 퀘스트 버튼이 저널의 닫기(✕) 버튼을 가리지 않도록 저널이 열려 있는 동안 숨김 */
+    @media (max-width: 560px), (max-height: 480px) {
+      .quest-hud-container.journal-open {
+        visibility: hidden;
+      }
+    }
+    @media (max-width: 560px) {
+      .qj-tabs {
+        gap: 4px;
+      }
+      .qj-tab {
+        white-space: nowrap;
+        font-size: 11px;
+        gap: 3px;
+        padding: 0 4px;
+        letter-spacing: -0.03em;
       }
     }
 

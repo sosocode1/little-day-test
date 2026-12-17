@@ -84,6 +84,16 @@ export function createTimeUI(timeSystem, moonflowerEvent = null, weatherSystem =
       letter-spacing: -0.02em;
     }
 
+    /* 폰 세로처럼 좁은 화면: 오른쪽 월드맵 버튼과 겹치지 않도록 글자를 줄이고 아이콘만 남김 */
+    @media (max-width: 560px) {
+      .time-widget-container { left: 12px; top: 16px; }
+      .time-badge-row { gap: 6px; }
+      .time-badge-pill { padding: 0 10px; gap: 6px; }
+      .time-badge-pill .time-mode-badge { display: none; }
+      .weather-badge-pill { padding: 0 10px; }
+      .weather-badge-text { display: none; }
+    }
+
     .time-phase-tag {
       display: inline-flex;
       align-items: center;
@@ -155,6 +165,11 @@ export function createTimeUI(timeSystem, moonflowerEvent = null, weatherSystem =
       position: absolute;
       top: 48px;
       left: 0;
+      /* 폰 가로처럼 낮은 화면에서도 아래가 잘리지 않고 스크롤되게 */
+      max-height: calc(100vh - 90px);
+      max-height: calc(100dvh - 90px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       width: 280px;
       max-width: min(280px, calc(100vw - 48px));
       box-sizing: border-box;
