@@ -98,6 +98,12 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
   const boardRot = faceTo(3.2, 5.8, 0, 14);
   addObstacle(place(createNoticeBoard(), 3.2, 5.8, boardRot));
   colliders.push({ type: 'box', x: 3.2, z: 5.8, hw: 1.05, hd: 0.35, rot: boardRot });
+  // 게시판 앞면(남쪽 큰길 방향) 1.1 지점: E 키 상호작용 위치 (뒤쪽 벤치 쪽에서는 반응하지 않음)
+  const noticeBoardTrigger = {
+    x: 3.2 + Math.sin(boardRot) * 1.1,
+    z: 5.8 + Math.cos(boardRot) * 1.1,
+    radius: 1.4
+  };
 
   // 광장 벤치 2개 + 충돌 박스
   for (const s of [-1, 1]) {
@@ -137,7 +143,7 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
     group.add(createPathSegment([x * k, z * k], [x * 0.78, z * 0.78], 1.8));
   }
 
-  return { shopPeaks, fountain };
+  return { shopPeaks, fountain, noticeBoardTrigger };
 }
 
 // ---------- 2-1. 지붕 꼭대기끼리 잇는 광장 가랜드 (콜라이더 없음) ----------

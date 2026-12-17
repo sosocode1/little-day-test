@@ -13,6 +13,7 @@ import { createInventoryUI } from './ui/inventoryUI.js';
 import { createWardrobeUI } from './ui/wardrobeUI.js';
 import { createVanityUI } from './ui/vanityUI.js';
 import { createWelcomeGuideUI } from './ui/welcomeGuideUI.js';
+import { createNoticeBoardUI } from './ui/noticeBoardUI.js';
 import { createTimeUI } from './ui/timeUI.js';
 import { createTimeSystem } from './systems/timeSystem.js';
 import { createMoonflowerEvent } from './world/moonflowerEvent.js';
@@ -257,6 +258,11 @@ const interaction = createInteractionSystem(
 );
 interaction.setCamera(camera);
 interaction.setDeliveryEffect(deliveryEffect);
+
+// 광장 의뢰 게시판 창 (E 키로 열기, 📖 버튼으로 기존 퀘스트 저널 열기)
+const noticeBoardUI = createNoticeBoardUI();
+noticeBoardUI.onOpenJournal(() => questSystem.ui.openJournal());
+interaction.setNoticeBoard(world.village.noticeBoardTrigger, noticeBoardUI);
 if (typeof inventoryUI.setCanOpenPredicate === 'function') {
   inventoryUI.setCanOpenPredicate(() => !interaction.isInteracting());
 }

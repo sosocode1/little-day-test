@@ -6,6 +6,7 @@ import {
   getIdCardQuestProgress
 } from '../data/idCardQuest.js';
 import { createQuestUI } from '../ui/questUI.js';
+import { isAreaOpen } from '../data/areaAccess.js';
 
 export function createQuestSystem(inventorySystem = null) {
   const ui = createQuestUI();
@@ -228,6 +229,52 @@ export function createQuestSystem(inventorySystem = null) {
       activeCount: activeList.length,
       trackedQuestId,
       trackedQuest
+    };
+  }
+
+  // 광장 의뢰 게시판용 목록 (읽기 전용): 저널 데이터 재사용 + 아직 시작 안 한 기존 의뢰 안내
+  function buildNoticeBoardData() {
+    const journal = buildJournalData();
+    const isVisible = (q) => q.id !== LIGHTHOUSE_QUEST_DATA.id || isAreaOpen('moonlight_island');
+    const toCard = (q) => ({
+      id: q.id,
+      icon: q.icon,
+      title: q.title,
+      giverNpcName: q.giverNpcName || null,
+      status: q.status,
+      text: q.currentObjective,
+      progressText: q.progressText
+    });
+
+    const available = [];
+    const idCard = getIdCardQuestProgress(storyFlags);
+    if (!idCard.started && !idCard.completed) {
+      available.push({
+        id: ID_CARD_QUEST_DATA.id,
+        icon: ID_CARD_QUEST_DATA.icon,
+        title: ID_CARD_QUEST_DATA.title,
+        giverNpcName: ID_CARD_QUEST_DATA.giverNpcName,
+        status: 'available',
+        text: '부두의 달이에게 말을 걸어 보세요',
+        progressText: ''
+      });
+    }
+    if (state === QuestState.NOT_STARTED) {
+      available.push({
+        id: QUEST_DATA.id,
+        icon: QUEST_DATA.icon || '🌸',
+        title: QUEST_DATA.title,
+        giverNpcName: QUEST_DATA.giverNpcName || null,
+        status: 'available',
+        text: '광장의 폭시에게 말을 걸어 보세요',
+        progressText: ''
+      });
+    }
+
+    return {
+      available,
+      active: [...journal.main, ...journal.sub].filter(isVisible).map(toCard),
+      completed: journal.completed.filter(isVisible).map(toCard)
     };
   }
 
@@ -561,6 +608,9 @@ export function createQuestSystem(inventorySystem = null) {
     // --- 퀘스트 저널 및 추적 관리 API ---
     getJournalData() {
       return buildJournalData();
+    },
+    getNoticeBoardData() {
+      return buildNoticeBoardData();
     },
     getTrackedQuestId() {
       return trackedQuestId;

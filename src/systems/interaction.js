@@ -36,6 +36,8 @@ export function createInteractionSystem(
   let cooldownTimer = 0;
   let promptTapRequested = false;
   let lighthouseApproachNotifiedThisVisit = false;
+  let noticeBoardTrigger = null;
+  let noticeBoardUI = null;
 
   ui.onPromptTap(() => {
     promptTapRequested = true;
@@ -163,6 +165,11 @@ export function createInteractionSystem(
     setSaveSystem(ss) {
       saveSystem = ss;
     },
+    // 광장 의뢰 게시판 상호작용 위치({ x, z, radius })와 게시판 창 연결
+    setNoticeBoard(trigger, boardUI) {
+      noticeBoardTrigger = trigger || null;
+      noticeBoardUI = boardUI || null;
+    },
     // 대화창, 전달 확인창, 보상 모달, 퀘스트 저널, 보관함, 옷장, 화장대, 환영 가이드, 월드맵, 단서창, 퍼즐창 또는 공간 전환 중인지 여부 (플레이어 이동 잠금용)
     isInteracting() {
       return (
@@ -177,6 +184,7 @@ export function createInteractionSystem(
         (worldMapUI && worldMapUI.isOpen()) ||
         (clueUI && clueUI.isOpen()) ||
         (lighthousePuzzleUI && lighthousePuzzleUI.isOpen()) ||
+        (noticeBoardUI && noticeBoardUI.isOpen()) ||
         (spaceManager && spaceManager.isTransitioning())
       );
     },
@@ -225,6 +233,7 @@ export function createInteractionSystem(
       const isJournalOpen = questSystem && questSystem.ui.isJournalOpen && questSystem.ui.isJournalOpen();
       const isClueOpen = clueUI && clueUI.isOpen();
       const isPuzzleOpen = lighthousePuzzleUI && lighthousePuzzleUI.isOpen();
+      const isNoticeBoardOpen = Boolean(noticeBoardUI && noticeBoardUI.isOpen());
       const isNight = Boolean(timeSystem && typeof timeSystem.isNight === 'function' && timeSystem.isNight());
       const canShowOverhead =
         currentSpace === 'village' &&
@@ -238,7 +247,8 @@ export function createInteractionSystem(
         !isVanityOpen &&
         !isWorldMapOpen &&
         !isClueOpen &&
-        !isPuzzleOpen;
+        !isPuzzleOpen &&
+        !isNoticeBoardOpen;
 
       // 동물 NPC 머리 위 이름표 & 말풍선/느낌표/밤 단서 표시 갱신
       overheadUI.update({
@@ -252,6 +262,16 @@ export function createInteractionSystem(
             ? questSystem.getNpcIndicatorType(npcId, nightFlag)
             : 'talk'
       });
+
+      // 의뢰 게시판 창이 열려 있으면 E 키로 닫기 (다시 바로 열리지 않도록 짧은 대기)
+      if (isNoticeBoardOpen) {
+        ui.hidePrompt();
+        if (interactPressed) {
+          noticeBoardUI.close();
+          cooldownTimer = 0.3;
+        }
+        return;
+      }
 
       // 전환 중이거나 전달 확인창/퀘스트 저널/인벤토리/옷장/화장대/월드맵/단서창/퍼즐창이 열려 있는 경우 프롬프트 숨김 및 입력 스킵
       if (
@@ -498,7 +518,24 @@ export function createInteractionSystem(
           }
         }
 
-        // (5) 속삭이는 숲 (Whispering Forest) 입장
+        // (5) 광장 의뢰 게시판 (진행 중/받을 수 있는 의뢰 보기)
+        if (noticeBoardTrigger && noticeBoardUI && questSystem && typeof questSystem.getNoticeBoardData === 'function') {
+          const dist = Math.hypot(playerPos.x - noticeBoardTrigger.x, playerPos.z - noticeBoardTrigger.z);
+          if (dist <= noticeBoardTrigger.radius) {
+            candidates.push({
+              id: 'notice_board',
+              type: 'notice_board',
+              icon: '📋',
+              dist,
+              prompt: '의뢰 게시판 보기',
+              execute: () => {
+                noticeBoardUI.open(questSystem.getNoticeBoardData());
+              }
+            });
+          }
+        }
+
+        // (6) 속삭이는 숲 (Whispering Forest) 입장
         if (forestEntrance) {
           const dist = Math.hypot(playerPos.x - forestEntrance.x, playerPos.z - forestEntrance.z);
           if (dist <= forestEntrance.radius) {

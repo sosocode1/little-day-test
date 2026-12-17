@@ -1,6 +1,6 @@
 // LITTLE DAY 달맞이 마을 (1단계 배치 리뉴얼 — 시안 A: 아늑한 광장 상점가)
 // 소품 생성은 villageProps.js, 구역별 배치와 충돌체는 villageLayout.js에 분리했습니다.
-// createVillage() 반환 구조(group, colliders, spawn, houses, npcs, doorFronts, cottageEntrance, forestEntrance)를 유지합니다.
+// createVillage() 반환 구조(group, colliders, spawn, houses, npcs, doorFronts, cottageEntrance, forestEntrance, noticeBoardTrigger)를 유지합니다.
 
 import * as THREE from 'three';
 import { createPathSegment } from './paths.js';
@@ -60,7 +60,7 @@ export function createVillage() {
   cameraObstacles.push(northForest);
 
   // ----- 2. 탁 트인 중앙 타일 광장 + 노점 2개 + 의뢰 게시판 + 벤치 + 북쪽 가게 4채 -----
-  const { shopPeaks, fountain } = addPlazaAndShops(group, colliders, place, circle, f, cameraObstacles);
+  const { shopPeaks, fountain, noticeBoardTrigger } = addPlazaAndShops(group, colliders, place, circle, f, cameraObstacles);
 
   // ----- 3. 남쪽 큰길(가로등 2쌍 + 화단 상자 1쌍) + 새 입구 게이트 + 입도 안내소 + 부두 & 배 -----
   const { otterPos } = addSouthAvenueAndHarbor(group, colliders, place, circle, f, cameraObstacles);
@@ -225,6 +225,7 @@ export function createVillage() {
     doorFronts,
     cottageEntrance,
     forestEntrance,
+    noticeBoardTrigger,
     boundary,
     boundaryRadius: BOUNDARY_RADIUS
   };
