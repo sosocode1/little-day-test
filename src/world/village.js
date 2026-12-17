@@ -200,6 +200,10 @@ export function createVillage() {
   colliders.push(rabbitNPC.collider, foxNPC.collider, otterNPC.collider);
   const npcs = [rabbitNPC, foxNPC, otterNPC];
 
+  // 버니·폭시는 자기 자리 근처(반경 2m)를 천천히 산책 (달이는 부두 경비라 제자리)
+  rabbitNPC.enableWander({ colliders, radius: 2.0 });
+  foxNPC.enableWander({ colliders, radius: 2.0 });
+
   // 마을 이동 경계: 반경 28 원형 섬 + 남쪽 부두 끝(z = 36)까지 이어지는 통로
   const boundary = {
     type: 'island_with_dock',

@@ -236,6 +236,7 @@ function animalBody(fur, belly) {
 }
 
 function buildArms(group, fur, paw, pad) {
+  const arms = [];
   for (const s of [-1, 1]) {
     const a = new THREE.Group();
     a.position.set(s * 0.145, 0.755, 0.005);
@@ -244,10 +245,13 @@ function buildArms(group, fur, paw, pad) {
     a.add(ball(paw, [s * 0.003, -0.215, 0.015], [0.071, 0.074, 0.068]));
     a.add(ball(pad, [-s * 0.012, -0.228, 0.079], [0.028, 0.025, 0.008]));
     group.add(a);
+    arms.push(a);
   }
+  return arms; // 산책 걸음 애니메이션용 (왼쪽, 오른쪽)
 }
 
 function buildLegs(group, fur, paw, pad) {
+  const legs = [];
   for (const s of [-1, 1]) {
     const l = new THREE.Group();
     l.position.set(s * 0.115, 0.3, 0.005);
@@ -264,7 +268,9 @@ function buildLegs(group, fur, paw, pad) {
       );
     }
     group.add(l);
+    legs.push(l);
   }
+  return legs; // 산책 걸음 애니메이션용 (왼쪽, 오른쪽)
 }
 
 function finish(root, parts) {
@@ -330,10 +336,10 @@ export function buildRabbitToy() {
   tail.add(ball(FUR, [0, 0, -0.04], [0.108, 0.108, 0.098]));
   root.add(tail);
 
-  buildArms(root, FUR, FUR, PINK);
-  buildLegs(root, FUR, FUR, PINK);
+  const arms = buildArms(root, FUR, FUR, PINK);
+  const legs = buildLegs(root, FUR, FUR, PINK);
 
-  return finish(root, { headGroup: head, ears, tail, body, blink });
+  return finish(root, { headGroup: head, ears, tail, body, blink, arms, legs });
 }
 
 export function animateRabbit(model, time) {
@@ -462,10 +468,10 @@ export function buildFoxToy() {
   tail.add(swing);
   root.add(tail);
 
-  buildArms(root, FUR, DARK, 0xc98a7a);
-  buildLegs(root, FUR, DARK, 0xc98a7a);
+  const arms = buildArms(root, FUR, DARK, 0xc98a7a);
+  const legs = buildLegs(root, FUR, DARK, 0xc98a7a);
 
-  return finish(root, { headGroup: head, ears, tail, body, blink });
+  return finish(root, { headGroup: head, ears, tail, body, blink, arms, legs });
 }
 
 export function animateFox(model, time) {
