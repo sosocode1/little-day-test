@@ -1,12 +1,13 @@
 {
   "name": "little-day-test",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy:mvp": "vite build && python scripts/deploy-mvp.py"
+    "deploy:mvp": "vite build && python scripts/deploy-mvp.py",
+    "deploy:version": "python scripts/deploy-version.py"
   },
   "keywords": [],
   "author": "",

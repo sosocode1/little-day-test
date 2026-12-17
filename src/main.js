@@ -15,6 +15,7 @@ import { createInventoryUI } from './ui/inventoryUI.js';
 import { createWardrobeUI } from './ui/wardrobeUI.js';
 import { createVanityUI } from './ui/vanityUI.js';
 import { createWelcomeGuideUI } from './ui/welcomeGuideUI.js';
+import { createAboutUpdateUI } from './ui/aboutUpdateUI.js';
 import { createNoticeBoardUI } from './ui/noticeBoardUI.js';
 import { createBenchSitSystem } from './systems/benchSit.js';
 import { createTimeUI } from './ui/timeUI.js';
@@ -206,6 +207,10 @@ createAccountButton({
   lockSaving,
   showToast: (text, icon) => questSystem.ui.showToast(text, icon, 3000)
 });
+
+// 제작자 정보 · 업데이트 확인 버튼 (게임 시작 3초 뒤 자동으로 한 번 확인, 실패해도 게임은 그대로)
+const aboutUpdateUI = createAboutUpdateUI();
+setTimeout(() => aboutUpdateUI.autoCheck(), 3000);
 
 // 외형 스타일링 변경 시 자동 저장
 vanityUI.onChange(() => saveSystem.save());
