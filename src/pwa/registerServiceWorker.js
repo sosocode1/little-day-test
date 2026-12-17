@@ -3,7 +3,7 @@
 export function registerServiceWorker() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   window.addEventListener('load', () => {
-    const base = import.meta.env.BASE_URL; // '/mvp/'
+    const base = import.meta.env.BASE_URL; // '/mvp/' 또는 GitHub Pages 에선 '/little-day-test/'
     navigator.serviceWorker
       .register(`${base}sw.js`, { scope: base })
       .catch((err) => console.warn('[PWA] 서비스 워커 등록 실패:', err));
