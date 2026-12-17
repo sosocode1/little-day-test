@@ -24,7 +24,8 @@ import { createSpaceManager } from './systems/spaceManager.js';
 import { createLoadingScreen } from './ui/loadingScreen.js';
 import { createAreaManager } from './world/areaManager.js';
 import { createWorldMapUI } from './ui/worldMapUI.js';
-import { createSaveSystem, loadSavedData } from './systems/saveSystem.js';
+import { createSaveSystem, loadSavedData, lockSaving } from './systems/saveSystem.js';
+import { runLoginGate, createAccountButton } from './auth/loginGate.js';
 import { showCharacterSelect } from './ui/characterSelectUI.js';
 import { playOpeningIntro } from './opening/openingIntro.js';
 import { playBoatVoyage } from './opening/boatVoyage.js';
@@ -47,6 +48,10 @@ if (typeof window !== 'undefined' && new URLSearchParams(location.search).get('r
     localStorage.clear();
   } catch (e) {}
 }
+
+// 모험가 로그인: 구글 로그인 시 계정에 저장된 기록을 이 기기에 먼저 맞춘 뒤 게임을 시작
+// (Firebase 설정 전에는 아무 창 없이 지금처럼 바로 시작)
+await runLoginGate();
 
 const renderer = createRenderer(document.getElementById('app'));
 const camera = createCamera();
@@ -195,6 +200,12 @@ export function setStoryFog(active, durationSec = 6) {
 if (typeof window !== 'undefined') {
   window.setStoryFog = setStoryFog;
 }
+
+// 게임 중 계정 버튼 (게스트 → 구글 로그인, 로그인 → 로그아웃)
+createAccountButton({
+  lockSaving,
+  showToast: (text, icon) => questSystem.ui.showToast(text, icon, 3000)
+});
 
 // 외형 스타일링 변경 시 자동 저장
 vanityUI.onChange(() => saveSystem.save());

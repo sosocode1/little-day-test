@@ -10,6 +10,12 @@ import { isAreaOpen } from '../data/areaAccess.js';
 const SAVE_KEY = 'littleday_save_data';
 const CURRENT_VERSION = 1;
 
+// 저장 멈춤 스위치: 로그인으로 계정 기록을 내려받고 새로고침할 때, 지금 화면의 기록이 덮어쓰지 않게 함
+let savingLocked = false;
+export function lockSaving() {
+  savingLocked = true;
+}
+
 export function loadSavedData() {
   try {
     if (typeof localStorage === 'undefined') return null;
@@ -205,6 +211,7 @@ export function createSaveSystem({
 
   function doSave() {
     try {
+      if (savingLocked) return false;
       if (typeof localStorage === 'undefined') return false;
       const data = collectSaveData();
       localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -232,6 +239,10 @@ export function createSaveSystem({
         for (const id of data.world.visitedAreas) {
           localStorage.setItem(`littleday_area_visited_${id}`, '1');
         }
+      }
+      // 저장 완료 알림 (로그인한 경우 클라우드 저장이 이 신호를 듣고 계정에도 올림)
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('littleday:saved'));
       }
       return true;
     } catch (e) {
