@@ -266,7 +266,7 @@ noticeBoardUI.onOpenJournal(() => questSystem.ui.openJournal());
 interaction.setNoticeBoard(world.village.noticeBoardTrigger, noticeBoardUI);
 
 // 광장 벤치에 앉기 (E 키로 앉고, E 키나 이동키로 일어나기)
-const benchSit = createBenchSitSystem(player);
+const benchSit = createBenchSitSystem(player, followCamera);
 interaction.setBenches(world.village.benchSeats, benchSit);
 spaceManager.onSpaceChange(() => benchSit.stand());
 if (typeof inventoryUI.setCanOpenPredicate === 'function') {
@@ -316,7 +316,11 @@ renderer.setAnimationLoop((time) => {
   const activeColliders = spaceManager.getActiveColliders();
   const activeBoundary = spaceManager.getActiveBoundary();
 
-  followCamera.update(player.position, input.consumeLook(), dt, input.consumeZoom());
+  // 벤치에 앉거나 일어날 때 카메라 자동 회전 (마우스로 돌리면 자동 회전 멈춤)
+  const look = input.consumeLook();
+  benchSit.updateCamera(dt, look.dx !== 0 || look.dy !== 0);
+
+  followCamera.update(player.position, look, dt, input.consumeZoom());
   updatePlayer(player, moveAxis, followCamera.yaw, dt, activeColliders, activeBoundary);
   benchSit.update(dt);
   renderer.render(scene, camera);
