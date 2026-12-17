@@ -2,7 +2,7 @@
 // - 터치 전용 기기이거나, 화면을 손가락으로 처음 만졌을 때만 나타납니다. (PC 마우스·키보드 화면에는 보이지 않음)
 // - 라이브러리 없이 Pointer Events(마우스·터치 공통 입력 이벤트)만 사용합니다.
 
-const JOYSTICK_RADIUS = 46; // 조이스틱 손잡이가 움직일 수 있는 최대 거리(px)
+const JOYSTICK_RADIUS = 32; // 조이스틱 손잡이가 움직일 수 있는 최대 거리(px)
 const DEAD_ZONE = 0.18; // 살짝만 닿았을 때는 움직이지 않도록 하는 범위(0~1)
 
 export function createTouchControls(input) {
@@ -23,106 +23,136 @@ export function createTouchControls(input) {
     body.touch-ui .touch-controls { display: block; }
     .touch-controls.is-hidden { visibility: hidden; }
 
-    /* 조이스틱: 손가락이 닿는 영역은 보이는 원보다 넓게 잡아 누르기 쉽게 함 */
+    /* 조이스틱: 평소엔 거의 투명하게, 손가락이 닿아 있는 동안만 조금 진하게 */
     .touch-joystick-zone {
       position: absolute;
-      left: calc(8px + env(safe-area-inset-left, 0px));
-      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-      width: 168px;
-      height: 168px;
+      left: calc(10px + env(safe-area-inset-left, 0px));
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      width: 124px;
+      height: 124px;
       pointer-events: auto;
       touch-action: none;
+      opacity: 0.32;
+      transition: opacity 0.18s ease;
     }
+    .touch-joystick-zone.active { opacity: 0.75; }
     .touch-joystick-base {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 124px;
-      height: 124px;
-      margin: -62px 0 0 -62px;
+      width: 88px;
+      height: 88px;
+      margin: -44px 0 0 -44px;
       border-radius: 50%;
-      background: rgba(255, 253, 250, 0.55);
-      border: 2.5px solid rgba(255, 214, 226, 0.95);
-      box-shadow: 0 6px 18px rgba(180, 130, 150, 0.22), inset 0 0 0 8px rgba(255, 230, 239, 0.45);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      transition: background 0.15s ease;
-    }
-    .touch-joystick-zone.active .touch-joystick-base {
-      background: rgba(255, 253, 250, 0.75);
+      background: rgba(255, 253, 250, 0.5);
+      border: 2px solid rgba(255, 214, 226, 0.95);
+      box-shadow: 0 4px 12px rgba(180, 130, 150, 0.18);
     }
     .touch-joystick-knob {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 56px;
-      height: 56px;
-      margin: -28px 0 0 -28px;
+      width: 40px;
+      height: 40px;
+      margin: -20px 0 0 -20px;
       border-radius: 50%;
       background: linear-gradient(145deg, #ffb3c7, #ff86a6);
-      border: 3px solid #ffffff;
-      box-shadow: 0 4px 12px rgba(240, 100, 135, 0.38);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(240, 100, 135, 0.3);
       will-change: transform;
     }
 
-    /* 상호작용 버튼 (E 역할): 가방 버튼 바로 위 */
+    /* 상호작용 버튼 (E 역할): 가방 버튼 바로 위, 조이스틱과 같은 옅은 톤 */
     .touch-action-btn {
       position: absolute;
-      right: calc(24px + env(safe-area-inset-right, 0px));
-      bottom: calc(92px + env(safe-area-inset-bottom, 0px));
-      width: 76px;
-      height: 76px;
+      right: calc(18px + env(safe-area-inset-right, 0px));
+      bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
-      border: 3px solid #ffd6e2;
-      background: rgba(255, 253, 250, 0.94);
-      box-shadow: 0 6px 18px rgba(180, 130, 150, 0.28);
-      color: #8c435c;
+      border: 2px solid #ffd6e2;
+      background: rgba(255, 253, 250, 0.9);
+      box-shadow: 0 4px 12px rgba(180, 130, 150, 0.2);
       font-family: inherit;
-      font-weight: 800;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 1px;
       padding: 0;
       pointer-events: auto;
       touch-action: none;
       -webkit-tap-highlight-color: transparent;
-      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+      opacity: 0.4;
+      transition: transform 0.12s ease, opacity 0.18s ease, background 0.2s ease, border-color 0.2s ease;
     }
-    .touch-action-btn .touch-action-icon { font-size: 26px; line-height: 1; }
-    .touch-action-btn .touch-action-label { font-size: 10.5px; line-height: 1.1; }
-    .touch-action-btn.pressed { transform: scale(0.92); }
-    /* 근처에 대화·상호작용할 대상이 있을 때 분홍색으로 반짝임 */
+    .touch-action-btn .touch-action-icon { font-size: 24px; line-height: 1; }
+    .touch-action-btn.pressed { transform: scale(0.92); opacity: 1; }
+    /* 근처에 대화·상호작용할 대상이 있을 때만 분홍색으로 또렷하게 */
     .touch-action-btn.ready {
+      opacity: 0.92;
       background: linear-gradient(145deg, #ff98b2, #ff7297);
       border-color: #ffffff;
-      color: #ffffff;
       animation: touchActionPulse 1.4s ease-in-out infinite;
     }
     @keyframes touchActionPulse {
-      0%, 100% { box-shadow: 0 6px 18px rgba(240, 100, 135, 0.35); }
-      50% { box-shadow: 0 6px 26px rgba(240, 100, 135, 0.6); }
+      0%, 100% { box-shadow: 0 4px 12px rgba(240, 100, 135, 0.3); }
+      50% { box-shadow: 0 4px 20px rgba(240, 100, 135, 0.55); }
     }
 
     /* 폰 세로: 화면 아래 "터치하여 대화하기" 안내가 조이스틱·가방과 겹치지 않도록 위로 올림 */
     @media (max-width: 560px) {
-      body.touch-ui .interaction-prompt { bottom: calc(196px + env(safe-area-inset-bottom, 0px)); }
+      body.touch-ui .interaction-prompt { bottom: calc(142px + env(safe-area-inset-bottom, 0px)); }
     }
 
-    /* 낮은 가로 화면(폰 가로)에서는 조금 작게 */
-    @media (max-height: 480px) {
-      .touch-joystick-zone { width: 144px; height: 144px; }
-      .touch-joystick-base { width: 108px; height: 108px; margin: -54px 0 0 -54px; }
-      .touch-action-btn { width: 66px; height: 66px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
-      .touch-action-btn .touch-action-icon { font-size: 22px; }
+    /* ---------- 터치 화면 HUD: 글자 없이 아이콘만 있는 둥근 버튼 (PC 화면은 그대로) ---------- */
+    body.touch-ui .welcome-help-trigger,
+    body.touch-ui .worldmap-open-pill,
+    body.touch-ui .quest-journal-pill,
+    body.touch-ui .bag-hud-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      gap: 0;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 20px;
+      position: fixed;
+      box-sizing: border-box;
     }
-    /* 태블릿처럼 넓은 화면에서는 조금 크게 */
-    @media (min-width: 768px) and (min-height: 700px) {
-      .touch-joystick-zone { left: calc(20px + env(safe-area-inset-left, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
-      .touch-joystick-base { width: 136px; height: 136px; margin: -68px 0 0 -68px; }
-      .touch-action-btn { width: 84px; height: 84px; }
+    body.touch-ui .quest-journal-pill { position: relative; }
+    body.touch-ui .welcome-help-trigger > span:nth-child(2),
+    body.touch-ui .worldmap-open-pill > span:nth-child(2),
+    body.touch-ui .quest-journal-pill > span:nth-child(2),
+    body.touch-ui .bag-hud-label,
+    body.touch-ui .bag-hud-key {
+      display: none;
     }
+    body.touch-ui .bag-hud-icon { font-size: 22px; }
+    /* 숫자는 버튼 오른쪽 위 작은 배지로 */
+    body.touch-ui .quest-hud-count,
+    body.touch-ui .bag-hud-count {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      font-size: 10px;
+      box-sizing: border-box;
+    }
+    /* 진행 중인 퀘스트가 없으면(0) 배지 숨김 */
+    body.touch-ui .quest-hud-count:not(.has-active) { display: none; }
+    body.touch-ui .bag-hud-btn {
+      right: calc(18px + env(safe-area-inset-right, 0px));
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+    body.touch-ui .worldmap-open-pill { top: 16px; right: 14px; }
+    body.touch-ui .quest-hud-container { top: 68px; right: 14px; }
+    body.touch-ui .welcome-help-trigger { top: 68px; left: 14px; }
+    body.touch-ui .time-widget-container { top: 16px; left: 14px; }
+    body.touch-ui .time-badge-pill .time-mode-badge,
+    body.touch-ui .weather-badge-text { display: none; }
+    body.touch-ui .time-badge-pill { height: 44px; padding: 0 12px; gap: 6px; }
+    body.touch-ui .weather-badge-pill { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; box-sizing: border-box; }
   `;
   document.head.appendChild(style);
 
@@ -135,7 +165,6 @@ export function createTouchControls(input) {
     </div>
     <button type="button" class="touch-action-btn" aria-label="상호작용 (E)">
       <span class="touch-action-icon">👋</span>
-      <span class="touch-action-label">상호작용</span>
     </button>
   `;
   document.body.appendChild(root);
@@ -205,9 +234,9 @@ export function createTouchControls(input) {
     input.setTouchMoveAxis(0, 0);
   }
 
+  // (stopPropagation 하지 않음: 대화 안내가 '터치' 모드로 바뀌도록 window 의 pointerdown 이 받아야 함)
   zone.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    e.stopPropagation();
     if (stickPointerId !== null) return;
     stickPointerId = e.pointerId;
     try {
@@ -236,7 +265,6 @@ export function createTouchControls(input) {
   // ---------------- 상호작용 버튼 ----------------
   actionBtn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    e.stopPropagation();
     actionBtn.classList.add('pressed');
     input.triggerInteract();
   });

@@ -189,6 +189,20 @@ export function createWelcomeGuideUI() {
     body.touch-ui .controls-grid.guide-kbd { display: none; }
     body.touch-ui .controls-grid.guide-touch { display: flex; }
     body.touch-ui .controls-grid.guide-touch .key-desc { text-align: right; }
+    .touch-icon-badge { width: 30px; height: 26px; padding: 0; font-size: 15px; border-radius: 50%; }
+    .touch-where { font-size: 11px; color: #a88a98; margin-left: 4px; }
+    /* 폰 가로: 터치 안내를 두 줄 칸으로 나눠 시작 버튼까지 한 화면에 */
+    @media (max-height: 480px) and (min-width: 600px) {
+      body.touch-ui .controls-grid.guide-touch {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 18px;
+      }
+      .welcome-card { width: 560px; }
+    }
+    .welcome-footer-hint .hint-touch { display: none; }
+    body.touch-ui .welcome-footer-hint .hint-kbd { display: none; }
+    body.touch-ui .welcome-footer-hint .hint-touch { display: inline; }
 
     /* 폰 가로처럼 낮은 화면: 카드 안에서 스크롤되게 해서 시작 버튼이 잘리지 않게 */
     .welcome-card {
@@ -286,46 +300,54 @@ export function createWelcomeGuideUI() {
         </div>
       </div>
 
-      <!-- 폰·태블릿(터치 화면)용 조작 안내: body.touch-ui 일 때만 보임 -->
+      <!-- 폰·태블릿(터치 화면)용 조작 안내: body.touch-ui 일 때만 보임. 화면의 아이콘 버튼 뜻을 짧게 설명 -->
       <div class="controls-grid guide-touch">
         <div class="control-row">
           <div class="key-capsule">
-            <span class="key-badge">🕹️ 왼쪽 아래 조이스틱</span>
+            <span class="key-badge touch-icon-badge">🕹️</span><span class="touch-where">왼쪽 아래 동그라미</span>
           </div>
           <span class="key-desc">캐릭터 이동</span>
         </div>
-
         <div class="control-row">
           <div class="key-capsule">
-            <span class="key-badge">화면 밀기</span>
+            <span class="key-badge touch-icon-badge">👆</span><span class="touch-where">화면 밀기</span>
           </div>
-          <span class="key-desc">카메라 시점 조작</span>
+          <span class="key-desc">카메라 돌리기</span>
         </div>
-
         <div class="control-row">
           <div class="key-capsule">
-            <span class="key-badge">👋 오른쪽 아래 버튼</span>
+            <span class="key-badge touch-icon-badge">👋</span><span class="touch-where">오른쪽 아래 버튼</span>
           </div>
-          <span class="key-desc">주민 대화 &amp; 상호작용</span>
+          <span class="key-desc">대화 &amp; 상호작용</span>
         </div>
-
         <div class="control-row">
           <div class="key-capsule">
-            <span class="key-badge">🎒 내 가방</span>
+            <span class="key-badge touch-icon-badge">🎒</span>
           </div>
-          <span class="key-desc">아이템 보관함</span>
+          <span class="key-desc">내 가방</span>
         </div>
-
         <div class="control-row">
           <div class="key-capsule">
-            <span class="key-badge">🗺️ 월드맵</span>
+            <span class="key-badge touch-icon-badge">📜</span>
           </div>
-          <span class="key-desc">월드맵 &amp; 지역 이동</span>
+          <span class="key-desc">퀘스트 저널</span>
+        </div>
+        <div class="control-row">
+          <div class="key-capsule">
+            <span class="key-badge touch-icon-badge">🗺️</span>
+          </div>
+          <span class="key-desc">월드맵</span>
+        </div>
+        <div class="control-row">
+          <div class="key-capsule">
+            <span class="key-badge touch-icon-badge">💡</span>
+          </div>
+          <span class="key-desc">조작 안내 다시 보기</span>
         </div>
       </div>
 
       <button class="welcome-start-btn">🌱 모험 시작하기</button>
-      <div class="welcome-footer-hint">언제든 좌측 상단의 [💡 조작 안내] 버튼으로 다시 볼 수 있어요.</div>
+      <div class="welcome-footer-hint"><span class="hint-kbd">언제든 좌측 상단의 [💡 조작 안내] 버튼으로 다시 볼 수 있어요.</span><span class="hint-touch">언제든 왼쪽 위 💡 버튼으로 다시 볼 수 있어요.</span></div>
     </div>
   `;
   document.body.appendChild(backdrop);
