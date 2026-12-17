@@ -184,20 +184,31 @@ export function createWelcomeGuideUI() {
       transform: scale(0.98);
     }
 
-    /* 터치 화면에서는 키보드 안내 대신 터치 안내 */
-    .controls-grid.guide-touch { display: none; }
+    /* 터치 화면에서는 키보드 안내 대신 아이콘 타일 안내 */
+    .guide-touch-tiles { display: none; }
     body.touch-ui .controls-grid.guide-kbd { display: none; }
-    body.touch-ui .controls-grid.guide-touch { display: flex; }
-    body.touch-ui .controls-grid.guide-touch .key-desc { text-align: right; }
-    .touch-icon-badge { width: 30px; height: 26px; padding: 0; font-size: 15px; border-radius: 50%; }
-    .touch-where { font-size: 11px; color: #a88a98; margin-left: 4px; }
-    /* 폰 가로: 터치 안내를 두 줄 칸으로 나눠 시작 버튼까지 한 화면에 */
+    body.touch-ui .welcome-desc { display: none; }
+    body.touch-ui .guide-touch-tiles {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .guide-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 4px 8px;
+      background: #fff8fb;
+      border: 1.5px solid #ffe1ec;
+      border-radius: 16px;
+    }
+    .guide-tile-icon { font-size: 24px; line-height: 1; }
+    .guide-tile-label { font-size: 11.5px; font-weight: 800; color: #8c435c; }
+    /* 폰 가로: 한 줄에 7개 */
     @media (max-height: 480px) and (min-width: 600px) {
-      body.touch-ui .controls-grid.guide-touch {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        column-gap: 18px;
-      }
+      body.touch-ui .guide-touch-tiles { grid-template-columns: repeat(7, 1fr); margin-bottom: 12px; }
       .welcome-card { width: 560px; }
     }
     .welcome-footer-hint .hint-touch { display: none; }
@@ -300,50 +311,15 @@ export function createWelcomeGuideUI() {
         </div>
       </div>
 
-      <!-- 폰·태블릿(터치 화면)용 조작 안내: body.touch-ui 일 때만 보임. 화면의 아이콘 버튼 뜻을 짧게 설명 -->
-      <div class="controls-grid guide-touch">
-        <div class="control-row">
-          <div class="key-capsule">
-            <span class="key-badge touch-icon-badge">🕹️</span><span class="touch-where">왼쪽 아래 동그라미</span>
-          </div>
-          <span class="key-desc">캐릭터 이동</span>
-        </div>
-        <div class="control-row">
-          <div class="key-capsule">
-            <span class="key-badge touch-icon-badge">👆</span><span class="touch-where">화면 밀기</span>
-          </div>
-          <span class="key-desc">카메라 돌리기</span>
-        </div>
-        <div class="control-row">
-          <div class="key-capsule">
-            <span class="key-badge touch-icon-badge">👋</span><span class="touch-where">오른쪽 아래 버튼</span>
-          </div>
-          <span class="key-desc">대화 &amp; 상호작용</span>
-        </div>
-        <div class="control-row">
-          <div class="key-capsule">
-            <span class="key-badge touch-icon-badge">🎒</span>
-          </div>
-          <span class="key-desc">내 가방</span>
-        </div>
-        <div class="control-row">
-          <div class="key-capsule">
-            <span class="key-badge touch-icon-badge">📜</span>
-          </div>
-          <span class="key-desc">퀘스트 저널</span>
-        </div>
-        <div class="control-row">
-          <div class="key-capsule">
-            <span class="key-badge touch-icon-badge">🗺️</span>
-          </div>
-          <span class="key-desc">월드맵</span>
-        </div>
-        <div class="control-row">
-          <div class="key-capsule">
-            <span class="key-badge touch-icon-badge">💡</span>
-          </div>
-          <span class="key-desc">조작 안내 다시 보기</span>
-        </div>
+      <!-- 폰·태블릿(터치 화면)용 조작 안내: body.touch-ui 일 때만 보임. 아이콘 + 짧은 한 단어 -->
+      <div class="guide-touch-tiles">
+        <div class="guide-tile"><span class="guide-tile-icon">🕹️</span><span class="guide-tile-label">이동</span></div>
+        <div class="guide-tile"><span class="guide-tile-icon">👆</span><span class="guide-tile-label">시점</span></div>
+        <div class="guide-tile"><span class="guide-tile-icon">👋</span><span class="guide-tile-label">대화</span></div>
+        <div class="guide-tile"><span class="guide-tile-icon">🎒</span><span class="guide-tile-label">가방</span></div>
+        <div class="guide-tile"><span class="guide-tile-icon">📜</span><span class="guide-tile-label">퀘스트</span></div>
+        <div class="guide-tile"><span class="guide-tile-icon">🗺️</span><span class="guide-tile-label">지도</span></div>
+        <div class="guide-tile"><span class="guide-tile-icon">💡</span><span class="guide-tile-label">안내</span></div>
       </div>
 
       <button class="welcome-start-btn">🌱 모험 시작하기</button>

@@ -5,6 +5,7 @@ import { createScene } from './world/scene.js';
 import { createPlayer, updatePlayer } from './character/player.js';
 import { createInput } from './systems/input.js';
 import { createTouchControls } from './systems/touchControls.js';
+import { createOrientationGuard } from './systems/orientationGuard.js';
 import { createInteractionSystem } from './systems/interaction.js';
 import { createFlowerManager } from './world/collectibleFlower.js';
 import { createDeliveryEffectManager } from './world/deliveryEffect.js';
@@ -102,6 +103,8 @@ scene.add(player);
 const input = createInput(renderer.domElement);
 // 폰·태블릿 터치 조작(조이스틱 + 상호작용 버튼). 터치 화면에서만 보임
 const touchControls = createTouchControls(input);
+// 폰은 가로 화면으로 (안드로이드는 가로 고정 시도, 아이폰은 세로일 때 돌려 달라는 안내)
+createOrientationGuard();
 const followCamera = createFollowCamera(camera);
 
 // 로딩 화면 UI 생성
