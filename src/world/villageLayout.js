@@ -7,6 +7,11 @@ import { createPathSegment } from './paths.js';
 import { createFlowerBed, createForest } from './plants.js';
 import { createLamp, createBench, createRoundGate, createSign } from './props.js';
 import { createFlowerFountain } from './flowerFountain.js';
+import {
+  createFountainGroundLights,
+  FOUNTAIN_GROUND_LIGHT_POSITIONS,
+  GROUND_LIGHT_COLLIDER_RADIUS
+} from './fountainGroundLights.js';
 import { createRng } from './materials.js';
 import {
   createFence,
@@ -75,6 +80,12 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
   group.add(createTiledPlaza(7.2));
   const fountain = place(makeFountain(), 0, 0);
   circle(0, 0, 1.75);
+
+  // 꽃 분수 둘레 바닥등 8개 + 각 바닥등 충돌 원 (분수 바깥쪽 동선은 넓게 유지)
+  place(createFountainGroundLights(), 0, 0);
+  for (const [gx, gz] of FOUNTAIN_GROUND_LIGHT_POSITIONS) {
+    circle(gx, gz, GROUND_LIGHT_COLLIDER_RADIUS);
+  }
 
   // 노점 2개 + 충돌 박스
   addObstacle(place(createStall([0x4aa8e0, 0xfffaf2]), -5.3, 0.8, Math.PI / 2));

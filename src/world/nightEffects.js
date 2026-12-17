@@ -4,8 +4,11 @@ import * as THREE from 'three';
 export function createNightEffects(scene, villageGroup) {
   const lamps = [];
   const windows = [];
+  const groundLightBulbs = [];
+  const groundLightGlows = [];
+  const fountainGroundLights = [];
 
-  // 1. 마을 씬에서 가로등 및 창문 메쉬 수집
+  // 1. 마을 씬에서 가로등, 창문, 광장 분수 바닥등 메쉬/조명 수집
   villageGroup.traverse((obj) => {
     if (obj.name === 'lamp') {
       const bulb = obj.getObjectByName('lamp-bulb');
@@ -18,6 +21,12 @@ export function createNightEffects(scene, villageGroup) {
         mesh: obj,
         baseColor: obj.material.color.clone()
       });
+    } else if (obj.name === 'ground-light-bulb' && obj.isMesh) {
+      groundLightBulbs.push(obj);
+    } else if (obj.name === 'ground-light-glow' && obj.isMesh) {
+      groundLightGlows.push(obj);
+    } else if (obj.name === 'fountain-ground-light' && obj.isLight) {
+      fountainGroundLights.push(obj);
     }
   });
 
@@ -108,6 +117,27 @@ export function createNightEffects(scene, villageGroup) {
         if (lamp.light) {
           lamp.light.intensity = lightIntensity;
         }
+      }
+
+      // 2-1. 광장 분수 바닥등 점등/소등 제어
+      const groundBulbIntensity = 0.1 + nightFactor * 1.7;
+      const groundGlowVisible = nightFactor > 0.02;
+      const groundGlowOpacity = groundGlowVisible ? nightFactor * 0.55 : 0;
+      const groundLightIntensity = nightFactor * 1.5;
+
+      for (const bulb of groundLightBulbs) {
+        if (bulb.material) {
+          bulb.material.emissiveIntensity = groundBulbIntensity;
+        }
+      }
+      for (const glow of groundLightGlows) {
+        glow.visible = groundGlowVisible;
+        if (glow.material) {
+          glow.material.opacity = groundGlowOpacity;
+        }
+      }
+      for (const light of fountainGroundLights) {
+        light.intensity = groundLightIntensity;
       }
 
       // 3. 집 창문 불빛 제어 (은은한 실내 조명 연출)
