@@ -106,9 +106,23 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
   };
 
   // 광장 벤치 2개 + 충돌 박스
+  // benchSeats: 벤치 앞면(분수 쪽) 0.8 지점에 E 키로 앉는 자리 (depth = 서는 자리에서 좌석까지 거리)
+  const benchSeats = [];
   for (const s of [-1, 1]) {
-    place(makeBench(), s * 2.6, 3.6, Math.PI);
-    colliders.push({ type: 'box', x: s * 2.6, z: 3.6, hw: 0.9, hd: 0.45, rot: Math.PI });
+    const bx = s * 2.6;
+    const bz = 3.6;
+    const benchRot = Math.PI;
+    place(makeBench(), bx, bz, benchRot);
+    colliders.push({ type: 'box', x: bx, z: bz, hw: 0.9, hd: 0.45, rot: benchRot });
+    benchSeats.push({
+      id: s < 0 ? 'bench_west' : 'bench_east',
+      x: bx + Math.sin(benchRot) * 0.8,
+      z: bz + Math.cos(benchRot) * 0.8,
+      rotY: benchRot,
+      depth: 0.77,
+      radius: 1.1,
+      lookAt: { x: 0, z: 0 }
+    });
   }
 
   // 광장 북쪽 반원 동글동글 가게 4채 (A3_SHOPS: 카페 · 잡화점 2층 · 꽃집 · 우체국 2층) + 그림 간판 막대 충돌
@@ -143,7 +157,7 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
     group.add(createPathSegment([x * k, z * k], [x * 0.78, z * 0.78], 1.8));
   }
 
-  return { shopPeaks, fountain, noticeBoardTrigger };
+  return { shopPeaks, fountain, noticeBoardTrigger, benchSeats };
 }
 
 // ---------- 2-1. 지붕 꼭대기끼리 잇는 광장 가랜드 (콜라이더 없음) ----------

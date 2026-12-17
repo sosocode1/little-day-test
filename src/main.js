@@ -14,6 +14,7 @@ import { createWardrobeUI } from './ui/wardrobeUI.js';
 import { createVanityUI } from './ui/vanityUI.js';
 import { createWelcomeGuideUI } from './ui/welcomeGuideUI.js';
 import { createNoticeBoardUI } from './ui/noticeBoardUI.js';
+import { createBenchSitSystem } from './systems/benchSit.js';
 import { createTimeUI } from './ui/timeUI.js';
 import { createTimeSystem } from './systems/timeSystem.js';
 import { createMoonflowerEvent } from './world/moonflowerEvent.js';
@@ -263,6 +264,11 @@ interaction.setDeliveryEffect(deliveryEffect);
 const noticeBoardUI = createNoticeBoardUI();
 noticeBoardUI.onOpenJournal(() => questSystem.ui.openJournal());
 interaction.setNoticeBoard(world.village.noticeBoardTrigger, noticeBoardUI);
+
+// 광장 벤치에 앉기 (E 키로 앉고, E 키나 이동키로 일어나기)
+const benchSit = createBenchSitSystem(player);
+interaction.setBenches(world.village.benchSeats, benchSit);
+spaceManager.onSpaceChange(() => benchSit.stand());
 if (typeof inventoryUI.setCanOpenPredicate === 'function') {
   inventoryUI.setCanOpenPredicate(() => !interaction.isInteracting());
 }
@@ -298,7 +304,13 @@ renderer.setAnimationLoop((time) => {
   interaction.update(player.position, input, dt);
 
   // 대화, 보상 모달, 보관함 오픈 또는 공간 전환 중에는 플레이어 이동 제한
-  const moveAxis = interaction.isInteracting() ? { x: 0, y: 0 } : input.getMoveAxis();
+  let moveAxis = interaction.isInteracting() ? { x: 0, y: 0 } : input.getMoveAxis();
+
+  // 벤치에 앉아 있을 때 이동키를 누르면 일어나기만 하고, 다음 프레임부터 걷기
+  if (benchSit.isSitting() && (moveAxis.x !== 0 || moveAxis.y !== 0)) {
+    benchSit.stand();
+    moveAxis = { x: 0, y: 0 };
+  }
 
   // 현재 공간(야외 vs 별장 실내)에 맞는 콜라이더 및 경계 적용
   const activeColliders = spaceManager.getActiveColliders();
@@ -306,5 +318,6 @@ renderer.setAnimationLoop((time) => {
 
   followCamera.update(player.position, input.consumeLook(), dt, input.consumeZoom());
   updatePlayer(player, moveAxis, followCamera.yaw, dt, activeColliders, activeBoundary);
+  benchSit.update(dt);
   renderer.render(scene, camera);
 });

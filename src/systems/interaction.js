@@ -38,6 +38,8 @@ export function createInteractionSystem(
   let lighthouseApproachNotifiedThisVisit = false;
   let noticeBoardTrigger = null;
   let noticeBoardUI = null;
+  let benchSeats = [];
+  let benchSit = null;
 
   ui.onPromptTap(() => {
     promptTapRequested = true;
@@ -169,6 +171,11 @@ export function createInteractionSystem(
     setNoticeBoard(trigger, boardUI) {
       noticeBoardTrigger = trigger || null;
       noticeBoardUI = boardUI || null;
+    },
+    // 광장 벤치 앉는 자리 목록과 앉기/일어나기 시스템 연결
+    setBenches(seats, sitSystem) {
+      benchSeats = Array.isArray(seats) ? seats : [];
+      benchSit = sitSystem || null;
     },
     // 대화창, 전달 확인창, 보상 모달, 퀘스트 저널, 보관함, 옷장, 화장대, 환영 가이드, 월드맵, 단서창, 퍼즐창 또는 공간 전환 중인지 여부 (플레이어 이동 잠금용)
     isInteracting() {
@@ -302,6 +309,16 @@ export function createInteractionSystem(
       // 4. 대화창이 열려 있는 경우 (키보드 제어는 dialogueUI의 전용 단축키 핸들러가 중복 없이 처리)
       if (isDialogueOpen) {
         ui.hidePrompt();
+        return;
+      }
+
+      // 4-1. 벤치에 앉아 있는 동안에는 '일어나기'만 표시 (E 키 또는 이동키로 일어남)
+      if (benchSit && benchSit.isSitting()) {
+        ui.showPrompt('일어나기', '🪑');
+        if (interactPressed && cooldownTimer <= 0) {
+          cooldownTimer = 0.4;
+          benchSit.stand();
+        }
         return;
       }
 
@@ -535,7 +552,26 @@ export function createInteractionSystem(
           }
         }
 
-        // (6) 속삭이는 숲 (Whispering Forest) 입장
+        // (6) 광장 벤치에 앉기 (벤치 앞면 쪽에서만)
+        if (benchSit) {
+          for (const seat of benchSeats) {
+            const dist = Math.hypot(playerPos.x - seat.x, playerPos.z - seat.z);
+            if (dist <= seat.radius) {
+              candidates.push({
+                id: seat.id,
+                type: 'bench',
+                icon: '🪑',
+                dist,
+                prompt: '벤치에 앉기',
+                execute: () => {
+                  benchSit.sit(seat);
+                }
+              });
+            }
+          }
+        }
+
+        // (7) 속삭이는 숲 (Whispering Forest) 입장
         if (forestEntrance) {
           const dist = Math.hypot(playerPos.x - forestEntrance.x, playerPos.z - forestEntrance.z);
           if (dist <= forestEntrance.radius) {
