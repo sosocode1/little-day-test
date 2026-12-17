@@ -1,24 +1,12 @@
 // LITTLE DAY 감성 월드맵 UI (World Map & Fast Travel System)
 import { AREA_CONFIGS } from '../world/areaManager.js';
-import { OPEN_AREAS } from '../data/areaAccess.js';
+import { isAreaOpen } from '../data/areaAccess.js';
 
 export function createWorldMapUI(areaManager, questSystem, inventorySystem) {
   // 기존 잔존 요소 정리 (HMR 등 중복 방지)
   const existingStyle = document.getElementById('little-day-worldmap-style');
   if (existingStyle) existingStyle.remove();
   document.querySelectorAll('.worldmap-open-pill, .worldmap-overlay').forEach((el) => el.remove());
-
-  // 열린 지역이 1개뿐이면 월드맵 버튼·오버레이·M 단축키를 비활성화 (반환 인터페이스 유지)
-  if (OPEN_AREAS.length <= 1) {
-    return {
-      open() {},
-      close() {},
-      toggle() {},
-      isOpen() {
-        return false;
-      }
-    };
-  }
 
   const style = document.createElement('style');
   style.id = 'little-day-worldmap-style';
@@ -241,7 +229,8 @@ export function createWorldMapUI(areaManager, questSystem, inventorySystem) {
       color: #27ae60;
       border: 1px solid #a9dfbf;
     }
-    .area-badge.locked {
+    .area-badge.locked,
+    .area-badge.coming-soon {
       background: #f2f3f4;
       color: #7f8c8d;
       border: 1px solid #d5dbdb;
@@ -264,6 +253,11 @@ export function createWorldMapUI(areaManager, questSystem, inventorySystem) {
       color: #944d67;
       margin-bottom: 10px;
       line-height: 1.4;
+    }
+    .area-condition-box.coming-soon {
+      background: #f7f6f8;
+      border-color: #d9ced4;
+      color: #7c6872;
     }
 
     .area-action-row {
@@ -297,6 +291,17 @@ export function createWorldMapUI(areaManager, questSystem, inventorySystem) {
       color: #b89ca9;
       cursor: not-allowed;
       box-shadow: none;
+      transform: none;
+    }
+    .area-travel-btn.coming-soon {
+      background: #ece7ea;
+      color: #8b7680;
+      cursor: pointer;
+      box-shadow: none;
+      transform: none;
+    }
+    .area-travel-btn.coming-soon:hover {
+      background: #e3dce0;
       transform: none;
     }
 
@@ -368,12 +373,29 @@ export function createWorldMapUI(areaManager, questSystem, inventorySystem) {
     let html = '';
 
     for (const [id, area] of Object.entries(AREA_CONFIGS)) {
+      const isOpenArea = isAreaOpen(id);
       const isCurrent = currentId === id;
-      const isUnlocked = areaManager.isUnlocked(id);
-      const canUnlock = !isUnlocked && typeof areaManager.canUnlock === 'function' ? areaManager.canUnlock(id) : false;
+      const isUnlocked = isOpenArea && areaManager.isUnlocked(id);
+      const canUnlock =
+        isOpenArea && !isUnlocked && typeof areaManager.canUnlock === 'function' ? areaManager.canUnlock(id) : false;
+
+      const badgeClass = !isOpenArea
+        ? 'coming-soon'
+        : isCurrent
+          ? 'current'
+          : isUnlocked
+            ? 'unlocked'
+            : 'locked';
+      const badgeText = !isOpenArea
+        ? '🚧 준비 중'
+        : isCurrent
+          ? '🚩 현재 위치'
+          : isUnlocked
+            ? '✨ 해금됨'
+            : '🔒 잠김';
 
       html += `
-        <div class="area-card ${isCurrent ? 'current' : ''} ${!isUnlocked ? 'locked' : ''}">
+        <div class="area-card ${isCurrent ? 'current' : ''} ${!isOpenArea || !isUnlocked ? 'locked' : ''}">
           <div class="area-top-row">
             <div class="area-icon-title">
               <div class="area-icon">${area.icon}</div>
@@ -382,31 +404,35 @@ export function createWorldMapUI(areaManager, questSystem, inventorySystem) {
                 <span class="area-subtitle">${area.subtitle}</span>
               </div>
             </div>
-            <div class="area-badge ${isCurrent ? 'current' : isUnlocked ? 'unlocked' : 'locked'}">
-              ${isCurrent ? '🚩 현재 위치' : isUnlocked ? '✨ 해금됨' : '🔒 잠김'}
+            <div class="area-badge ${badgeClass}">
+              ${badgeText}
             </div>
           </div>
 
           <div class="area-desc">${area.description}</div>
 
           ${
-            !isUnlocked
-              ? `<div class="area-condition-box">🔒 <strong>해금 조건:</strong> ${area.conditionText}</div>`
-              : ''
+            !isOpenArea
+              ? `<div class="area-condition-box coming-soon">🚧 아직 준비 중인 지역이에요. 다음 업데이트를 기다려 주세요!</div>`
+              : !isUnlocked
+                ? `<div class="area-condition-box">🔒 <strong>해금 조건:</strong> ${area.conditionText}</div>`
+                : ''
           }
 
           <div class="area-action-row">
             ${
-              isCurrent
-                ? `<button class="area-travel-btn disabled" disabled>🚩 머무는 중</button>`
-                : isUnlocked
-                  ? `<button class="area-travel-btn" data-travel="${id}">🚀 지금 이동하기</button>`
-                  : canUnlock
-                    ? `
-                    <button class="area-travel-btn disabled" disabled>🔒 지역 잠김</button>
-                    <button class="area-unlock-btn" data-unlock="${id}">🔓 해금하기</button>
-                  `
-                    : `<button class="area-travel-btn disabled" disabled>🔒 지역 잠김</button>`
+              !isOpenArea
+                ? `<button class="area-travel-btn coming-soon" data-coming-soon="${id}">🚧 준비 중</button>`
+                : isCurrent
+                  ? `<button class="area-travel-btn disabled" disabled>🚩 머무는 중</button>`
+                  : isUnlocked
+                    ? `<button class="area-travel-btn" data-travel="${id}">🚀 지금 이동하기</button>`
+                    : canUnlock
+                      ? `
+                      <button class="area-travel-btn disabled" disabled>🔒 지역 잠김</button>
+                      <button class="area-unlock-btn" data-unlock="${id}">🔓 해금하기</button>
+                    `
+                      : `<button class="area-travel-btn disabled" disabled>🔒 지역 잠김</button>`
             }
           </div>
         </div>
@@ -414,6 +440,16 @@ export function createWorldMapUI(areaManager, questSystem, inventorySystem) {
     }
 
     gridContainer.innerHTML = html;
+
+    // 준비 중 버튼 이벤트 (월드맵은 닫지 않고 토스트만 표시)
+    gridContainer.querySelectorAll('[data-coming-soon]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (questSystem?.ui?.showToast) {
+          questSystem.ui.showToast('아직 준비 중인 곳이에요 🚧', '🚧', 2600);
+        }
+      });
+    });
 
     // 이동 버튼 이벤트
     gridContainer.querySelectorAll('[data-travel]').forEach((btn) => {

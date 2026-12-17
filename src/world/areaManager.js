@@ -308,7 +308,16 @@ export function createAreaManager({
       const config = AREA_CONFIGS[targetAreaId];
       if (!config && targetAreaId !== 'cottage') return false;
 
-      // 잠금 확인
+      // 개방 여부 확인 (준비 중 지역)
+      if (targetAreaId !== 'cottage' && !isAreaOpen(targetAreaId)) {
+        const { questSystem } = getSystems();
+        if (questSystem?.ui?.showToast) {
+          questSystem.ui.showToast('아직 준비 중인 곳이에요 🚧', '🚧', 2600);
+        }
+        return false;
+      }
+
+      // 잠금 확인 (개방되었으나 해금 조건 미충족)
       if (targetAreaId !== 'cottage' && !isUnlocked(targetAreaId)) {
         const { questSystem } = getSystems();
         if (questSystem?.ui?.showToast) {
