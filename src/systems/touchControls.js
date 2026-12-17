@@ -102,57 +102,7 @@ export function createTouchControls(input) {
     @media (max-width: 560px) {
       body.touch-ui .interaction-prompt { bottom: calc(142px + env(safe-area-inset-bottom, 0px)); }
     }
-
-    /* ---------- 터치 화면 HUD: 글자 없이 아이콘만 있는 둥근 버튼 (PC 화면은 그대로) ---------- */
-    body.touch-ui .welcome-help-trigger,
-    body.touch-ui .worldmap-open-pill,
-    body.touch-ui .quest-journal-pill,
-    body.touch-ui .bag-hud-btn {
-      width: 44px;
-      height: 44px;
-      padding: 0;
-      gap: 0;
-      justify-content: center;
-      border-radius: 50%;
-      font-size: 20px;
-      position: fixed;
-      box-sizing: border-box;
-    }
-    body.touch-ui .quest-journal-pill { position: relative; }
-    body.touch-ui .welcome-help-trigger > span:nth-child(2),
-    body.touch-ui .worldmap-open-pill > span:nth-child(2),
-    body.touch-ui .quest-journal-pill > span:nth-child(2),
-    body.touch-ui .bag-hud-label,
-    body.touch-ui .bag-hud-key {
-      display: none;
-    }
-    body.touch-ui .bag-hud-icon { font-size: 22px; }
-    /* 숫자는 버튼 오른쪽 위 작은 배지로 */
-    body.touch-ui .quest-hud-count,
-    body.touch-ui .bag-hud-count {
-      position: absolute;
-      top: -5px;
-      right: -5px;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 4px;
-      font-size: 10px;
-      box-sizing: border-box;
-    }
-    /* 진행 중인 퀘스트가 없으면(0) 배지 숨김 */
-    body.touch-ui .quest-hud-count:not(.has-active) { display: none; }
-    body.touch-ui .bag-hud-btn {
-      right: calc(18px + env(safe-area-inset-right, 0px));
-      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-    }
-    body.touch-ui .worldmap-open-pill { top: 16px; right: 14px; }
-    body.touch-ui .quest-hud-container { top: 68px; right: 14px; }
-    body.touch-ui .welcome-help-trigger { top: 68px; left: 14px; }
-    body.touch-ui .time-widget-container { top: 16px; left: 14px; }
-    body.touch-ui .time-badge-pill .time-mode-badge,
-    body.touch-ui .weather-badge-text { display: none; }
-    body.touch-ui .time-badge-pill { height: 44px; padding: 0 12px; gap: 6px; }
-    body.touch-ui .weather-badge-pill { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; box-sizing: border-box; }
+    /* HUD 버튼 아이콘 모양·위치는 src/ui/iconHud.js 에서 관리 */
   `;
   document.head.appendChild(style);
 

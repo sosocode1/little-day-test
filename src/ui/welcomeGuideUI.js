@@ -114,49 +114,6 @@ export function createWelcomeGuideUI() {
       word-break: keep-all;
     }
 
-    /* 키 조작 가이드 그리드 */
-    .controls-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      background: #fff8fb;
-      border: 1.5px solid #ffe1ec;
-      border-radius: 18px;
-      padding: 16px 18px;
-      margin-bottom: 22px;
-      text-align: left;
-    }
-    .control-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-    }
-    .key-capsule {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .key-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3px 8px;
-      min-width: 20px;
-      background: #ffffff;
-      border: 1.5px solid #ffccd9;
-      box-shadow: 0 2px 4px rgba(200, 140, 160, 0.15), 0 1px 0 #ffd6e2;
-      border-radius: 6px;
-      color: #8c435c;
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 800;
-    }
-    .key-desc {
-      color: #6a4959;
-      font-weight: 700;
-    }
-
     /* 시작하기 버튼 */
     .welcome-start-btn {
       width: 100%;
@@ -184,11 +141,9 @@ export function createWelcomeGuideUI() {
       transform: scale(0.98);
     }
 
-    /* 터치 화면에서는 키보드 안내 대신 아이콘 타일 안내 */
-    .guide-touch-tiles { display: none; }
-    body.touch-ui .controls-grid.guide-kbd { display: none; }
-    body.touch-ui .welcome-desc { display: none; }
-    body.touch-ui .guide-touch-tiles {
+    /* 조작 안내: 글 대신 아이콘 타일 (PC·터치 공통) */
+    .welcome-desc { display: none; }
+    .guide-tiles {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
@@ -206,14 +161,26 @@ export function createWelcomeGuideUI() {
     }
     .guide-tile-icon { font-size: 24px; line-height: 1; }
     .guide-tile-label { font-size: 11.5px; font-weight: 800; color: #8c435c; }
+    /* PC: 키를 작은 칩으로 */
+    .guide-tile-key {
+      padding: 1px 6px;
+      background: #ffffff;
+      border: 1.5px solid #ffccd9;
+      border-radius: 6px;
+      color: #a8667e;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .touch-only-inline { display: none; }
+    body.touch-ui .pc-only-inline { display: none; }
+    body.touch-ui .touch-only-inline { display: inline; }
+    body.touch-ui .guide-tile.pc-only,
+    body.touch-ui .guide-tile-key { display: none; }
     /* 폰 가로: 한 줄에 7개 */
     @media (max-height: 480px) and (min-width: 600px) {
-      body.touch-ui .guide-touch-tiles { grid-template-columns: repeat(7, 1fr); margin-bottom: 12px; }
+      body.touch-ui .guide-tiles { grid-template-columns: repeat(7, 1fr); margin-bottom: 12px; }
       .welcome-card { width: 560px; }
     }
-    .welcome-footer-hint .hint-touch { display: none; }
-    body.touch-ui .welcome-footer-hint .hint-kbd { display: none; }
-    body.touch-ui .welcome-footer-hint .hint-touch { display: inline; }
 
     /* 폰 가로처럼 낮은 화면: 카드 안에서 스크롤되게 해서 시작 버튼이 잘리지 않게 */
     .welcome-card {
@@ -227,7 +194,7 @@ export function createWelcomeGuideUI() {
       .welcome-badge { margin-bottom: 6px; }
       .welcome-title { font-size: 18px; margin-bottom: 4px; }
       .welcome-desc { margin-bottom: 10px; font-size: 12.5px; }
-      .controls-grid { padding: 10px 14px; gap: 6px; margin-bottom: 12px; }
+      .guide-tiles { margin-bottom: 12px; }
       .welcome-start-btn { height: 42px; }
     }
     @media (max-height: 420px) {
@@ -261,69 +228,20 @@ export function createWelcomeGuideUI() {
         따스한 햇살과 꽃들이 가득한 작은 마을에서 나만의 여유롭고 행복한 하루를 편안하게 시작해보세요.
       </p>
 
-      <div class="controls-grid guide-kbd">
-        <div class="control-row">
-          <div class="key-capsule">
-            <span class="key-badge">W</span>
-            <span class="key-badge">A</span>
-            <span class="key-badge">S</span>
-            <span class="key-badge">D</span>
-            <span style="font-size:11px;color:#a88a98;">/ 방향키</span>
-          </div>
-          <span class="key-desc">캐릭터 이동</span>
-        </div>
-
-        <div class="control-row">
-          <div class="key-capsule">
-            <span class="key-badge">마우스 드래그</span>
-          </div>
-          <span class="key-desc">카메라 시점 조작</span>
-        </div>
-
-        <div class="control-row">
-          <div class="key-capsule">
-            <span class="key-badge">E</span>
-            <span style="font-size:11px;color:#a88a98;">또는</span>
-            <span class="key-badge">Space</span>
-          </div>
-          <span class="key-desc">주민 대화 &amp; 상호작용</span>
-        </div>
-
-        <div class="control-row">
-          <div class="key-capsule">
-            <span class="key-badge">I</span>
-          </div>
-          <span class="key-desc">아이템 보관함(인벤토리)</span>
-        </div>
-
-        <div class="control-row">
-          <div class="key-capsule">
-            <span class="key-badge">M</span>
-          </div>
-          <span class="key-desc">월드맵 &amp; 지역 이동</span>
-        </div>
-
-        <div class="control-row">
-          <div class="key-capsule">
-            <span class="key-badge">ESC</span>
-          </div>
-          <span class="key-desc">열린 창 닫기</span>
-        </div>
-      </div>
-
-      <!-- 폰·태블릿(터치 화면)용 조작 안내: body.touch-ui 일 때만 보임. 아이콘 + 짧은 한 단어 -->
-      <div class="guide-touch-tiles">
-        <div class="guide-tile"><span class="guide-tile-icon">🕹️</span><span class="guide-tile-label">이동</span></div>
-        <div class="guide-tile"><span class="guide-tile-icon">👆</span><span class="guide-tile-label">시점</span></div>
-        <div class="guide-tile"><span class="guide-tile-icon">👋</span><span class="guide-tile-label">대화</span></div>
-        <div class="guide-tile"><span class="guide-tile-icon">🎒</span><span class="guide-tile-label">가방</span></div>
+      <!-- 조작 안내: 아이콘 + 한 단어. PC에서는 키를 작은 칩으로, 터치 화면에서는 터치용 아이콘으로 -->
+      <div class="guide-tiles">
+        <div class="guide-tile"><span class="guide-tile-icon"><span class="pc-only-inline">🕹️</span><span class="touch-only-inline">🕹️</span></span><span class="guide-tile-label">이동</span><span class="guide-tile-key">WASD</span></div>
+        <div class="guide-tile"><span class="guide-tile-icon"><span class="pc-only-inline">🖱️</span><span class="touch-only-inline">👆</span></span><span class="guide-tile-label">시점</span><span class="guide-tile-key">드래그</span></div>
+        <div class="guide-tile"><span class="guide-tile-icon">👋</span><span class="guide-tile-label">대화</span><span class="guide-tile-key">E</span></div>
+        <div class="guide-tile"><span class="guide-tile-icon">🎒</span><span class="guide-tile-label">가방</span><span class="guide-tile-key">I</span></div>
         <div class="guide-tile"><span class="guide-tile-icon">📜</span><span class="guide-tile-label">퀘스트</span></div>
-        <div class="guide-tile"><span class="guide-tile-icon">🗺️</span><span class="guide-tile-label">지도</span></div>
+        <div class="guide-tile"><span class="guide-tile-icon">🗺️</span><span class="guide-tile-label">지도</span><span class="guide-tile-key">M</span></div>
         <div class="guide-tile"><span class="guide-tile-icon">💡</span><span class="guide-tile-label">안내</span></div>
+        <div class="guide-tile pc-only"><span class="guide-tile-icon">✕</span><span class="guide-tile-label">닫기</span><span class="guide-tile-key">ESC</span></div>
       </div>
 
       <button class="welcome-start-btn">🌱 모험 시작하기</button>
-      <div class="welcome-footer-hint"><span class="hint-kbd">언제든 좌측 상단의 [💡 조작 안내] 버튼으로 다시 볼 수 있어요.</span><span class="hint-touch">언제든 왼쪽 위 💡 버튼으로 다시 볼 수 있어요.</span></div>
+      <div class="welcome-footer-hint">언제든 왼쪽 위 💡 버튼으로 다시 볼 수 있어요.</div>
     </div>
   `;
   document.body.appendChild(backdrop);
