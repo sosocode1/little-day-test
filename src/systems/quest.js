@@ -45,6 +45,14 @@ export function createQuestSystem(inventorySystem = null) {
   let triggeredQuestHooks = new Set();
   const questHookHandlers = new Map();
 
+  // 집 열쇠 지급 (신분증 퀘스트 완료 보상 / 옛 저장 데이터 보호용). 이미 있으면 아무 일도 안 함
+  function grantHouseKey() {
+    storyFlags.add(ID_CARD_STORY_FLAGS.HOUSE_KEY);
+    if (inventorySystem && typeof inventorySystem.addItem === 'function') {
+      inventorySystem.addItem('house_key', 1, { sourceId: 'quest_reward_house_key' });
+    }
+  }
+
   function getLighthouseQuestSnapshot() {
     const q = mainQuests[LIGHTHOUSE_QUEST_DATA.id];
     return {
@@ -570,6 +578,10 @@ export function createQuestSystem(inventorySystem = null) {
       notify();
       return true;
     },
+    // 집 문을 열 수 있는지 (신분증 퀘스트 완료 시 받는 집 열쇠)
+    hasHouseKey() {
+      return storyFlags.has(ID_CARD_STORY_FLAGS.HOUSE_KEY);
+    },
     hasStoryFlag(flag) {
       if (!flag) return false;
       return storyFlags.has(flag);
@@ -811,6 +823,8 @@ export function createQuestSystem(inventorySystem = null) {
         completedDialogues: Array.from(completedDialogues),
         seenHints: Array.from(seenHints),
         storyFlags: Array.from(storyFlags),
+        // 집 문 잠금이 생긴 뒤의 저장 데이터라는 표시 (없으면 옛 저장 → 열쇠 자동 지급)
+        houseKeyLock: true,
         discoveredClues: Array.from(discoveredClues),
         triggeredQuestHooks: Array.from(triggeredQuestHooks),
         mainQuests: {
@@ -865,6 +879,10 @@ export function createQuestSystem(inventorySystem = null) {
         storyFlags = new Set(savedData.storyFlags);
       } else {
         storyFlags = new Set();
+      }
+      // 집 문 잠금 전에 만들어진 저장 데이터(이미 집을 쓰던 사람)이거나 신분증을 이미 받았다면 열쇠를 보장
+      if (!savedData.houseKeyLock || storyFlags.has(ID_CARD_STORY_FLAGS.COMPLETED)) {
+        grantHouseKey();
       }
       if (Array.isArray(savedData.discoveredClues)) {
         discoveredClues = new Set(savedData.discoveredClues);
@@ -961,11 +979,12 @@ export function createQuestSystem(inventorySystem = null) {
     if (inventorySystem && typeof inventorySystem.addItem === 'function') {
       inventorySystem.addItem('temp_id_card', 1, { sourceId: 'quest_reward_temp_id_card' });
     }
+    grantHouseKey();
     if (trackedQuestId === ID_CARD_QUEST_DATA.id) {
       trackedQuestId = null;
     }
     renderJournalUI();
-    ui.showToast('퀘스트 완료: 임시 신분증 발급! 🪪', '🪪', 3200);
+    ui.showToast('퀘스트 완료: 임시 신분증 + 집 열쇠를 받았어요! 🪪🔑', '🔑', 3600);
     notify();
   });
 

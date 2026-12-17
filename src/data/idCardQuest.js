@@ -4,7 +4,9 @@ export const ID_CARD_STORY_FLAGS = {
   STARTED: 'id_card_started',
   STAMP_RABBIT: 'id_card_stamp_rabbit',
   STAMP_FOX: 'id_card_stamp_fox',
-  COMPLETED: 'id_card_completed'
+  COMPLETED: 'id_card_completed',
+  // 신분증 발급과 함께 받는 집 열쇠 (이 플래그가 있어야 집 문이 열림)
+  HOUSE_KEY: 'house_key_received'
 };
 
 export const ID_CARD_QUEST_HOOKS = {
@@ -23,6 +25,19 @@ export const TEMP_ID_CARD_ITEM = {
   stackable: false,
   deliverable: false,
   description: '달이가 발급해 준 달맞이 마을 임시 신분증이다. 이상하게도 처음부터 내 이름이 적혀 있다.',
+  source: '임시 신분증 발급 퀘스트 완료 보상'
+};
+
+// 신분증 퀘스트 완료 시 달이가 함께 건네주는 집 열쇠
+export const HOUSE_KEY_ITEM = {
+  id: 'house_key',
+  name: '집 열쇠',
+  type: 'collectible',
+  categoryName: '수집품',
+  icon: '🔑',
+  stackable: false,
+  deliverable: false,
+  description: '달이가 건네준 작은 빌라 열쇠다. 섬에서 지낼 내 집 문을 열 수 있다.',
   source: '임시 신분증 발급 퀘스트 완료 보상'
 };
 
@@ -47,6 +62,13 @@ export const ID_CARD_QUEST_DATA = {
       icon: TEMP_ID_CARD_ITEM.icon,
       count: 1,
       description: TEMP_ID_CARD_ITEM.description
+    },
+    {
+      itemId: HOUSE_KEY_ITEM.id,
+      name: HOUSE_KEY_ITEM.name,
+      icon: HOUSE_KEY_ITEM.icon,
+      count: 1,
+      description: HOUSE_KEY_ITEM.description
     }
   ],
   dialogues: {
@@ -63,8 +85,11 @@ export const ID_CARD_QUEST_DATA = {
     },
     complete: [
       '도장 두 개 다 받아 왔구나! 그럼 이름 칸에... 어? 벌써 적혀 있네?',
-      '아, 아, 아무것도 아니야! 자, 임시 신분증 완성!'
-    ]
+      '아, 아, 아무것도 아니야! 자, 임시 신분증 완성!',
+      '그리고 이건 네가 지낼 집 열쇠야! 광장 옆 작은 빌라, 이제 들어가 봐도 돼!'
+    ],
+    // 열쇠 없이 집 문 앞에서 E를 눌렀을 때 토스트 문구
+    doorLocked: '아직 열쇠가 없어요. 달이의 신분증 퀘스트를 끝내 보세요!'
   }
 };
 

@@ -4,6 +4,7 @@ import { resolveNpcDialogueTree } from '../data/dialogue.js';
 import { QuestState, QUEST_DATA, LIGHTHOUSE_QUEST_DATA, DIALOGUE_QUEST_HOOKS } from '../data/quest.js';
 import { LIGHTHOUSE_LORE } from '../data/lighthousePuzzle.js';
 import { isAreaOpen } from '../data/areaAccess.js';
+import { ID_CARD_QUEST_DATA } from '../data/idCardQuest.js';
 
 export function createInteractionSystem(
   npcs = [],
@@ -391,13 +392,20 @@ export function createInteractionSystem(
         if (cottageEntrance) {
           const dist = Math.hypot(playerPos.x - cottageEntrance.x, playerPos.z - cottageEntrance.z);
           if (dist <= cottageEntrance.radius) {
+            // 신분증 퀘스트를 끝내고 집 열쇠를 받기 전에는 문이 잠겨 있음 (토스트만 표시)
+            const hasKey =
+              !questSystem || typeof questSystem.hasHouseKey !== 'function' || questSystem.hasHouseKey();
             candidates.push({
               id: 'cottage_entrance',
               type: 'cottage_entrance',
-              icon: '🏡',
+              icon: hasKey ? '🏡' : '🔒',
               dist,
-              prompt: '우리 집(MY LITTLE HOME) 들어가기',
+              prompt: hasKey ? '우리 집(MY LITTLE HOME) 들어가기' : '잠긴 집 (열쇠 필요)',
               execute: () => {
+                if (!hasKey) {
+                  questSystem.ui.showToast(ID_CARD_QUEST_DATA.dialogues.doorLocked, '🔒', 2800);
+                  return;
+                }
                 if (spaceManager) spaceManager.enterCottage();
               }
             });

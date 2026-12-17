@@ -1,5 +1,5 @@
 // LITTLE DAY 아이템 데이터 정의 및 타입 상수
-import { TEMP_ID_CARD_ITEM } from './idCardQuest.js';
+import { TEMP_ID_CARD_ITEM, HOUSE_KEY_ITEM } from './idCardQuest.js';
 
 export const ItemType = {
   HEAD: 'head',       // 헤어 액세서리, 모자, 머리핀
@@ -298,7 +298,8 @@ export const ITEMS = {
   },
 
   // 달이 첫 메인 퀘스트('임시 신분증 발급') 완료 보상 아이템
-  temp_id_card: TEMP_ID_CARD_ITEM
+  temp_id_card: TEMP_ID_CARD_ITEM,
+  house_key: HOUSE_KEY_ITEM
 };
 
 export function getItem(itemId) {
