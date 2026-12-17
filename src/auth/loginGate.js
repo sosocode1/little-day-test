@@ -6,6 +6,7 @@ import { isFirebaseConfigured } from './firebaseConfig.js';
 import { getCurrentUser, signOutUser } from './authService.js';
 import { syncAfterLogin, startAutoUpload, stopCloudSync, unlinkDevice, AUTH_CHOICE_KEY } from './cloudSave.js';
 import { showLoginUI } from '../ui/loginUI.js';
+import { isKeylilHost, consumeKeylilLoginReturn, KEYLIL_CHOICE } from './keylilLogin.js';
 
 let currentUser = null;
 let currentUploadNow = null; // 지금 바로 클라우드에 올리는 함수
@@ -33,11 +34,18 @@ export function getSignedInUser() {
 
 // 게임을 만들기 전에 한 번 호출 (저장 데이터를 읽기 전에 계정 기록을 이 기기에 맞춰 둠)
 export async function runLoginGate() {
+  // keylil.com 홈페이지 로그인(PHP)을 마치고 돌아온 경우: 창 없이 바로 시작
+  if (consumeKeylilLoginReturn()) {
+    setChoice(KEYLIL_CHOICE);
+    return { mode: KEYLIL_CHOICE };
+  }
+
   const configured = isFirebaseConfigured();
   const forceShow = new URLSearchParams(location.search).get('login') === '1';
   const choice = getChoice();
 
   if (!forceShow) {
+    if (choice === KEYLIL_CHOICE && isKeylilHost()) return { mode: KEYLIL_CHOICE };
     if (!configured) return { mode: 'local' };
     if (choice === 'guest') return { mode: 'guest' };
     if (choice === 'google') {
@@ -72,6 +80,8 @@ export async function runLoginGate() {
 // lockSaving: 계정 기록을 내려받은 뒤 새로고침할 때, 지금 화면의 옛 기록이 덮어쓰지 않도록 저장을 멈추는 함수
 export function createAccountButton({ lockSaving, showToast }) {
   if (!isFirebaseConfigured()) return null;
+  // keylil.com 에서 홈페이지 로그인으로 들어온 경우에는 계정 버튼을 띄우지 않음
+  if (isKeylilHost() && getChoice() === KEYLIL_CHOICE) return null;
 
   const style = document.createElement('style');
   style.textContent = `

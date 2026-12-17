@@ -5,6 +5,7 @@
 // - 아이디/비밀번호 칸은 SNS 로그인만 쓰기로 해서 뺐습니다 (2026-12-17)
 import { isFirebaseConfigured } from '../auth/firebaseConfig.js';
 import { signInWithGoogle, describeAuthError } from '../auth/authService.js';
+import { isKeylilHost, startKeylilGoogleLogin } from '../auth/keylilLogin.js';
 
 const STYLE_ID = 'little-day-login-style';
 const LOGO_URL = `${import.meta.env.BASE_URL}favicon.svg`;
@@ -108,7 +109,11 @@ const ICONS = {
 // options.onGoogleUser(user, ui): 로그인 성공 직후 호출 (클라우드 기록 맞추기). ui.askConflict 로 선택 화면 사용 가능
 export function showLoginUI({ onGoogleUser = null, allowClose = true } = {}) {
   injectStyle();
-  const configured = isFirebaseConfigured();
+  const keylil = isKeylilHost(); // keylil.com 에서는 홈페이지(PHP) 구글 로그인 사용
+  const configured = isFirebaseConfigured() || keylil;
+  const note = keylil
+    ? '💡 <b>안내</b>: 구글 로그인과 게스트 모두 기록은 지금 이 기기에 저장돼요.'
+    : '💡 <b>안내</b>: 구글로 로그인하면 다른 PC나 폰에서도 이어서 할 수 있어요. 게스트는 지금 이 기기에만 저장돼요.';
 
   return new Promise((resolve) => {
     const overlay = document.createElement('div');
@@ -127,7 +132,7 @@ export function showLoginUI({ onGoogleUser = null, allowClose = true } = {}) {
           <label class="ld-login-keep"><input type="checkbox" class="ld-login-keep-box" checked> 로그인 상태 유지</label>
           <div class="ld-login-msg" aria-live="polite"></div>
           <button type="button" class="ld-login-btn ld-login-guest">${ICONS.pad} 게스트로 바로 게임하기</button>
-          <div class="ld-login-note">💡 <b>안내</b>: 구글로 로그인하면 다른 PC나 폰에서도 이어서 할 수 있어요. 게스트는 지금 이 기기에만 저장돼요.</div>
+          <div class="ld-login-note">${note}</div>
         </div>
         <div class="ld-login-choice">
           <p class="ld-login-choice-text"></p>
@@ -174,6 +179,13 @@ export function showLoginUI({ onGoogleUser = null, allowClose = true } = {}) {
     googleBtn.addEventListener('click', async () => {
       if (busy) return;
       if (!configured) { soon('구글 로그인'); return; }
+      if (keylil) {
+        busy = true;
+        googleBtn.disabled = true;
+        say('구글 로그인으로 이동하는 중...');
+        startKeylilGoogleLogin();
+        return;
+      }
       busy = true;
       googleBtn.disabled = true;
       say('구글 로그인 창을 여는 중...');
