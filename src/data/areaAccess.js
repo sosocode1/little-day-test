@@ -3,6 +3,7 @@
 export const OPEN_AREAS = ['village'];
 
 export function isAreaOpen(areaId) {
-  if (areaId === 'cottage') return true;
+  // 마을 안 실내(내 집, 잡화점)는 항상 들어갈 수 있음
+  if (areaId === 'cottage' || areaId === 'general_store') return true;
   return OPEN_AREAS.includes(areaId);
 }
