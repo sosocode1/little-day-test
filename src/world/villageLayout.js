@@ -128,7 +128,7 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
   // 광장 북쪽 반원 동글동글 가게 4채 (A3_SHOPS: 카페 · 잡화점 2층 · 꽃집 · 우체국 2층) + 그림 간판 막대 충돌
   const shops = [
     { a: -58, name: '카페', icon: 'cup', wall: 0xf6e2c4, roof: 0x4fae6a, door: 0x2f7d4a, stripe: [0x4fae6a, 0xfff6e6] },
-    { a: -27, name: '잡화점', icon: 'basket', style: 'tall', wall: 0xffe0cf, roof: 0xe8604c, door: 0xb8452f, stripe: [0xe8604c, 0xfff6e6] },
+    { a: -27, name: '잡화점', areaId: 'general_store', icon: 'basket', style: 'tall', wall: 0xffe0cf, roof: 0xe8604c, door: 0xb8452f, stripe: [0xe8604c, 0xfff6e6] },
     { a: 27, name: '꽃집', icon: 'flower', wall: 0xfff3c4, roof: 0xb46fd6, door: 0x7a4fb0, stripe: [0xb46fd6, 0xfff6e6] },
     { a: 58, name: '우체국', icon: 'letter', style: 'tall', wall: 0xe4f0fb, roof: 0x3a7fc7, door: 0x2a5f99, stripe: [0x3a7fc7, 0xfff6e6] }
   ];
@@ -137,6 +137,8 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
   const shopD = 4.4;
   const shopZf = shopD / 2;
   const shopPeaks = {};
+  // 가게 문 앞 E 키 지점 (areaId가 있는 가게만 실내로 들어감, 나머지는 '준비 중' 안내)
+  const shopEntrances = [];
   for (const s of shops) {
     const rad = (s.a * Math.PI) / 180;
     const x = Math.sin(rad) * r;
@@ -145,6 +147,21 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
     addObstacle(place(createRoundShop({ ...s, width: shopW, depth: shopD }), x, z, rot));
     colliders.push(roundHouseCollider(x, z, rot, { width: shopW, depth: shopD }));
     shopPeaks[s.name] = [x, roundPeakY(s), z];
+
+    // 문(앞면 shopZf) 바로 앞 디딤돌 위치에 출입 지점, 나올 때는 화분 사이 조금 더 앞에 섬
+    const [ex, ez] = localToWorld(x, z, rot, 0, shopZf + 0.75);
+    const [rx, rz] = localToWorld(x, z, rot, 0, shopZf + 1.5);
+    shopEntrances.push({
+      id: `shop_${s.icon}`,
+      name: s.name,
+      icon: s.icon,
+      areaId: s.areaId || null,
+      x: ex,
+      z: ez,
+      radius: 1.5,
+      returnPos: new THREE.Vector3(rx, 0, rz),
+      returnYaw: rot
+    });
 
     // 가게 앞 양쪽 화분 원형 콜라이더 (왼쪽 -1.0, 오른쪽 +1.0)
     for (const s of [-1, 1]) {
@@ -157,7 +174,7 @@ export function addPlazaAndShops(group, colliders, place, circle, factories = {}
     group.add(createPathSegment([x * k, z * k], [x * 0.78, z * 0.78], 1.8));
   }
 
-  return { shopPeaks, fountain, noticeBoardTrigger, benchSeats };
+  return { shopPeaks, fountain, noticeBoardTrigger, benchSeats, shopEntrances };
 }
 
 // ---------- 2-1. 지붕 꼭대기끼리 잇는 광장 가랜드 (콜라이더 없음) ----------

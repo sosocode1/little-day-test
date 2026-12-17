@@ -249,6 +249,8 @@ spaceManager.onSpaceChange((space) => {
   saveSystem.save();
   if (space === 'cottage') {
     questSystem.ui.showToast('우리 집에 돌아왔어요! 편안하게 쉬어가세요 🏡✨', '🏡', 3000);
+  } else if (space === 'general_store') {
+    questSystem.ui.showToast('잡화점에 들어왔어요! 천천히 구경해 보세요 🧺✨', '🧺', 3000);
   } else if (space === 'village') {
     questSystem.ui.showToast('마을 광장으로 나왔어요! 기분 좋은 하루를 보내세요 🌿☀️', '🌿', 2500);
   } else if (space === 'forest') {
@@ -294,6 +296,9 @@ interaction.setNoticeBoard(world.village.noticeBoardTrigger, noticeBoardUI);
 // 광장 벤치에 앉기 (E 키로 앉고, E 키나 이동키로 일어나기)
 const benchSit = createBenchSitSystem(player, followCamera);
 interaction.setBenches(world.village.benchSeats, benchSit);
+
+// 광장 가게 문 (잡화점 들어가기 / 다른 가게 '준비 중')
+interaction.setShopEntrances(world.village.shopEntrances);
 spaceManager.onSpaceChange(() => benchSit.stand());
 if (typeof inventoryUI.setCanOpenPredicate === 'function') {
   inventoryUI.setCanOpenPredicate(() => !interaction.isInteracting());

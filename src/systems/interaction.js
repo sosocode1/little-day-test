@@ -41,6 +41,7 @@ export function createInteractionSystem(
   let noticeBoardUI = null;
   let benchSeats = [];
   let benchSit = null;
+  let shopEntrances = [];
 
   ui.onPromptTap(() => {
     promptTapRequested = true;
@@ -174,6 +175,10 @@ export function createInteractionSystem(
       noticeBoardUI = boardUI || null;
     },
     // 광장 벤치 앉는 자리 목록과 앉기/일어나기 시스템 연결
+    // 광장 가게 문 (잡화점은 들어가기, 나머지는 '준비 중' 안내)
+    setShopEntrances(list) {
+      shopEntrances = Array.isArray(list) ? list : [];
+    },
     setBenches(seats, sitSystem) {
       benchSeats = Array.isArray(seats) ? seats : [];
       benchSit = sitSystem || null;
@@ -385,6 +390,25 @@ export function createInteractionSystem(
             });
           }
         }
+      } else if (currentSpace === 'general_store') {
+        // [잡화점 실내 상호작용 후보]: 구경 전용이라 나가는 문만
+        const room = areaManager ? areaManager.getCurrentArea() : null;
+        const exitTrig = room?.triggers?.exit;
+        if (exitTrig) {
+          const dist = Math.hypot(playerPos.x - exitTrig.x, playerPos.z - exitTrig.z);
+          if (dist <= exitTrig.radius) {
+            candidates.push({
+              id: 'general_store_exit',
+              type: 'indoor_trigger',
+              icon: '🚪',
+              dist,
+              prompt: exitTrig.prompt,
+              execute: () => {
+                if (spaceManager) spaceManager.exitIndoor();
+              }
+            });
+          }
+        }
       } else if (currentSpace === 'village') {
         // [마을 야외 상호작용 후보]: 별장 현관, 꽃 수집, NPC 대화, 달빛 꽃, 속삭이는 숲 입구
 
@@ -577,6 +601,27 @@ export function createInteractionSystem(
               });
             }
           }
+        }
+
+        // (6-1) 광장 가게 문: 잡화점은 들어가기, 카페·꽃집·우체국은 '준비 중' 안내
+        for (const shop of shopEntrances) {
+          const dist = Math.hypot(playerPos.x - shop.x, playerPos.z - shop.z);
+          if (dist > shop.radius) continue;
+          const canEnter = Boolean(shop.areaId);
+          candidates.push({
+            id: shop.id,
+            type: 'shop_entrance',
+            icon: canEnter ? '🧺' : '🔒',
+            dist,
+            prompt: canEnter ? `${shop.name} 들어가기` : `${shop.name} (준비 중)`,
+            execute: () => {
+              if (canEnter) {
+                if (spaceManager) spaceManager.enterIndoor(shop.areaId);
+              } else if (questSystem?.ui?.showToast) {
+                questSystem.ui.showToast('아직 준비 중인 가게예요 🔒', '🔒', 2600);
+              }
+            }
+          });
         }
 
         // (7) 속삭이는 숲 (Whispering Forest) 입장

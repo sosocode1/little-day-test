@@ -12,6 +12,7 @@ import { createForest } from './forest.js';
 import { createMoonlightIsland } from './moonlightIsland.js';
 import { createOldMansion } from './oldMansion.js';
 import { createCottageInterior } from './cottageInterior.js';
+import { createGeneralStoreInterior } from './generalStoreInterior.js';
 
 // 지역 메타데이터 정의
 export const AREA_CONFIGS = {
@@ -56,6 +57,17 @@ export const AREA_CONFIGS = {
     conditionText: '달빛 섬 탐방 또는 수집품 2종 이상 획득 시 해금'
   }
 };
+
+// 실내 공간 (마을 안 건물 내부: 월드맵 지역이 아니며 항상 들어갈 수 있음)
+// cottage = 내 집, general_store = 광장 잡화점 (구경 전용)
+export const INDOOR_CONFIGS = {
+  cottage: { id: 'cottage', name: '플레이어 별장', icon: '🏡' },
+  general_store: { id: 'general_store', name: '마을 잡화점', icon: '🧺' }
+};
+
+export function isIndoorArea(areaId) {
+  return Object.prototype.hasOwnProperty.call(INDOOR_CONFIGS, areaId);
+}
 
 export function createAreaManager({
   scene,
@@ -185,6 +197,9 @@ export function createAreaManager({
       instance = createOldMansion(timeSystem);
     } else if (areaId === 'cottage') {
       instance = createCottageInterior();
+    } else if (areaId === 'general_store') {
+      // 잡화점 실내는 처음 들어갈 때 한 번만 만들어 둠 (시작 로딩을 가볍게 유지)
+      instance = createGeneralStoreInterior();
     }
 
     if (instance) {
@@ -229,7 +244,7 @@ export function createAreaManager({
       return cottage;
     },
     isIndoor() {
-      return currentAreaId === 'cottage';
+      return isIndoorArea(currentAreaId);
     },
     isTransitioning() {
       return isTransitioning;
@@ -284,8 +299,9 @@ export function createAreaManager({
 
     // 현재 활성화된 지역의 충돌체 목록
     getActiveColliders() {
-      if (currentAreaId === 'cottage') {
-        return cottage.colliders || [];
+      if (isIndoorArea(currentAreaId)) {
+        const room = areaInstances.get(currentAreaId);
+        return (room && room.colliders) || [];
       }
       const cur = areaInstances.get(currentAreaId);
       return cur ? cur.colliders : [];
@@ -293,8 +309,9 @@ export function createAreaManager({
 
     // 현재 활성화된 지역의 경계 반경 또는 박스 (마을은 섬 + 부두 통로 경계 지원)
     getActiveBoundary() {
-      if (currentAreaId === 'cottage') {
-        return cottage.boundaryBox;
+      if (isIndoorArea(currentAreaId)) {
+        const room = areaInstances.get(currentAreaId);
+        return room ? room.boundaryBox : cottage.boundaryBox;
       }
       const cur = areaInstances.get(currentAreaId);
       if (cur && cur.boundary) return cur.boundary;
@@ -306,10 +323,11 @@ export function createAreaManager({
     async travelTo(targetAreaId, customSpawnPos = null, customYaw = 0) {
       if (isTransitioning || targetAreaId === currentAreaId) return false;
       const config = AREA_CONFIGS[targetAreaId];
-      if (!config && targetAreaId !== 'cottage') return false;
+      const targetIndoor = isIndoorArea(targetAreaId);
+      if (!config && !targetIndoor) return false;
 
       // 개방 여부 확인 (준비 중 지역)
-      if (targetAreaId !== 'cottage' && !isAreaOpen(targetAreaId)) {
+      if (!targetIndoor && !isAreaOpen(targetAreaId)) {
         const { questSystem } = getSystems();
         if (questSystem?.ui?.showToast) {
           questSystem.ui.showToast('아직 준비 중인 곳이에요 🚧', '🚧', 2600);
@@ -318,7 +336,7 @@ export function createAreaManager({
       }
 
       // 잠금 확인 (개방되었으나 해금 조건 미충족)
-      if (targetAreaId !== 'cottage' && !isUnlocked(targetAreaId)) {
+      if (!targetIndoor && !isUnlocked(targetAreaId)) {
         const { questSystem } = getSystems();
         if (questSystem?.ui?.showToast) {
           questSystem.ui.showToast(`[${config.name}]은(는) 아직 잠겨 있습니다. 해금 조건을 확인해보세요! 🔒`, '🔒', 2600);
@@ -328,11 +346,13 @@ export function createAreaManager({
 
       isTransitioning = true;
       const prevAreaId = currentAreaId;
+      const fromIndoor = isIndoorArea(prevAreaId);
 
       try {
         // 1. 로딩 화면 표시
-        const destName = config ? config.name : '플레이어 별장';
-        const destIcon = config ? config.icon : '🏡';
+        const indoorConfig = INDOOR_CONFIGS[targetAreaId];
+        const destName = config ? config.name : indoorConfig?.name || '플레이어 별장';
+        const destIcon = config ? config.icon : indoorConfig?.icon || '🏡';
         await loadingScreen.show(destName, destIcon);
 
         // 2. 이전 맵 정리: 씬에서 이전 맵 3D 그룹 분리/숨김
@@ -372,7 +392,7 @@ export function createAreaManager({
         player.rotation.y = customYaw;
 
         if (followCamera) {
-          if (targetAreaId === 'cottage') {
+          if (targetIndoor) {
             if (typeof followCamera.clearCollisionObjects === 'function') {
               followCamera.clearCollisionObjects();
             }
@@ -427,7 +447,7 @@ export function createAreaManager({
               followCamera.clearBounds();
             }
             if (typeof followCamera.setDistance === 'function') {
-              if (prevAreaId === 'cottage') {
+              if (fromIndoor) {
                 // 실내에서 야외로 나올 때 기본 야외 거리(5.0)로 복원
                 followCamera.setDistance(5.0, true);
               } else {
@@ -437,15 +457,15 @@ export function createAreaManager({
               }
             }
             if (typeof followCamera.setOrientation === 'function') {
-              if (prevAreaId === 'cottage') {
+              if (fromIndoor) {
                 // 실내에서 마을로 나올 때 캐릭터와 오두막이 시원하게 보이는 탁 트인 각도
                 followCamera.setOrientation(0.0, 0.35);
               } else {
                 followCamera.setOrientation(customYaw, 0.32);
               }
             } else {
-              followCamera.yaw = prevAreaId === 'cottage' ? 0.0 : customYaw;
-              followCamera.pitch = prevAreaId === 'cottage' ? 0.35 : 0.32;
+              followCamera.yaw = fromIndoor ? 0.0 : customYaw;
+              followCamera.pitch = fromIndoor ? 0.35 : 0.32;
             }
           }
           if (typeof followCamera.snap === 'function') {
@@ -483,9 +503,17 @@ export function createAreaManager({
       return this.travelTo('village', villageReturnPos, returnYaw);
     },
 
+    // 잡화점 실내 입장 (가게 안쪽(북쪽)을 바라보도록 Math.PI 회전)
+    async enterIndoor(areaId) {
+      if (!isIndoorArea(areaId) || areaId === 'cottage') return false;
+      const room = getOrCreateArea(areaId);
+      room.group.visible = false;
+      return this.travelTo(areaId, room.spawnPos, Math.PI);
+    },
+
     // 현재 활성화된 지역 프레임 갱신
     update(dt, isNight = false) {
-      if (currentAreaId === 'cottage') return;
+      if (isIndoorArea(currentAreaId)) return;
 
       const curArea = areaInstances.get(currentAreaId);
       if (curArea && typeof curArea.update === 'function') {

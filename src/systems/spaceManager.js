@@ -78,6 +78,25 @@ export function createSpaceManager(sceneData, player, followCamera, areaManager 
       }
     },
 
+    // 마을 가게 실내 입장 (현재는 잡화점 'general_store'만)
+    async enterIndoor(areaId, onDone = null) {
+      if (areaManager && typeof areaManager.enterIndoor === 'function') {
+        await areaManager.enterIndoor(areaId);
+        if (onDone) onDone();
+      }
+    },
+
+    // 가게 실내에서 마을로 나가기 (그 가게 문 앞으로)
+    async exitIndoor(onDone = null) {
+      if (!areaManager) return;
+      const areaId = areaManager.getCurrentAreaId();
+      const entrance = (village?.shopEntrances || []).find((e) => e.areaId === areaId);
+      const returnPos = entrance?.returnPos || village?.spawn || new THREE.Vector3(0, 0, 6);
+      const returnYaw = entrance ? entrance.returnYaw : Math.PI;
+      await areaManager.travelTo('village', returnPos, returnYaw);
+      if (onDone) onDone();
+    },
+
     // 속삭이는 숲 입장
     async enterForest(onDone = null) {
       if (areaManager) {
