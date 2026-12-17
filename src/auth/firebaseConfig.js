@@ -4,10 +4,10 @@
 //   GitHub에 올려도 괜찮습니다. (실제 보안은 Firestore 보안 규칙이 지켜 줍니다)
 // - 값이 비어 있으면 구글 로그인은 "준비 중"으로 표시되고, 게임은 지금처럼 이 기기에만 저장됩니다.
 export const firebaseConfig = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  appId: ''
+  apiKey: 'AIzaSyC_1Zc0904CNkerKLSMT9YitsAVbX9r8O8',
+  authDomain: 'fir-bc979.firebaseapp.com',
+  projectId: 'fir-bc979',
+  appId: '1:445151335863:web:5c3298b536a25d30acc432'
 };
 
 export function isFirebaseConfigured() {
